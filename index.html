@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nocxur</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <div id="hud" hidden>
+    <div id="xpWrap"><div id="xpBar"></div><span id="levelText"></span></div>
+    <div id="hudLeft">
+      <div id="hpWrap"><div id="hpBar"></div><span id="hpText"></span></div>
+      <div id="manaWrap"><div id="manaBar"></div></div>
+      <div id="manaText"></div>
+      <div id="weaponIcons"></div>
+    </div>
+    <div id="hudRight">
+      <span id="timerText">10:00</span>
+      <span id="killText"></span>
+      <span id="coinText"></span>
+      <button id="pauseBtn" class="btn small">Jeda</button>
+    </div>
+  </div>
+
+  <div id="touchBtns" hidden>
+    <button id="ultBtn" class="touchBtn ult">ULTIMATE</button>
+    <button id="dashBtn" class="touchBtn">DASH</button>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="menuCard">
+      <img src="assets/nocxur-mark.png" alt="Nocxur" width="96" height="96">
+      <h1>NOCXUR</h1>
+      <p id="tagline">Bertahan semalam. Leburkan elemen. Sambut fajar.</p>
+      <p id="wallet" class="wallet"></p>
+      <p id="menuSelection" class="sub"></p>
+      <div class="menuGrid">
+        <button class="btn big primary" data-menu="start"><span data-label>Mulai Malam</span></button>
+        <button class="btn big" data-menu="continue" id="continueBtn" hidden><span data-label>Lanjutkan dari Restore Point</span></button>
+        <button class="btn" data-menu="area"><span data-label>Area</span></button>
+        <button class="btn" data-menu="character"><span data-label>Karakter</span></button>
+        <button class="btn" data-menu="research"><span data-label>Research</span></button>
+        <button class="btn" data-menu="trial"><span data-label>Percobaan</span></button>
+        <button class="btn" data-menu="book"><span data-label>Book</span></button>
+        <button class="btn" data-menu="journal"><span data-label>Journal</span></button>
+        <button class="btn" data-menu="settings"><span data-label>Pengaturan</span></button>
+      </div>
+      <p class="hint">WASD / sentuh kiri: gerak · Spasi / tombol: dash · F: ultimate · Esc: jeda</p>
+    </div>
+  </div>
+
+  <div id="panel" hidden></div>
+  <div id="cards" hidden></div>
+  <div id="pauseOv" hidden></div>
+  <div id="result" hidden></div>
+</div>
+<script type="module" src="src/client/main.js"></script>
+</body>
+</html>

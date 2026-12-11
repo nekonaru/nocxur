@@ -41,7 +41,13 @@ test('enemy stats scale with time', () => {
 
 test('simulation spawns enemies and respects the enemy cap', () => {
   const sim = new Sim({ seed: 7 });
-  for (let i = 0; i < 60 * 30; i++) sim.update(1 / 60, {});
+  sim.player.hp = 999999; // stationary dummy: measure spawning, not player death
+  sim.player.maxHp = 999999;
+  for (let i = 0; i < 60 * 30; i++) {
+    sim.update(1 / 60, {});
+    if (sim.state === 'levelup' || sim.state === 'blessing') sim.applyChoice(sim.pendingChoices[0]);
+    else if (sim.state === 'chest') sim.chooseRelic(0);
+  }
   assert.ok(sim.enemies.length > 0);
   assert.ok(sim.enemies.length <= CAPS.enemies);
   assert.ok(sim.time > 25);

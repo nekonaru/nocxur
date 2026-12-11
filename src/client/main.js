@@ -1,0 +1,798 @@
+// Nocxur browser client: screens, HUD, card overlays, loop, and save wiring.
+// The simulation module owns all gameplay rules; this file only translates
+// input into sim calls and sim state into DOM and canvas.
+
+import {
+  AREAS, CHARACTERS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS,
+} from '../data.js';
+import { Sim } from '../sim.js';
+import { browserStorage, loadSave, persistSave } from '../save.js';
+import { t } from './strings.js';
+import { Renderer, elementColor } from './render.js';
+import { InputState } from './input.js';
+import { SoundBank } from './audio.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const storage = browserStorage();
+let save = loadSave(storage);
+const persist = () => persistSave(storage, save);
+const lang = () => save.settings.lang || 'id';
+const T = (key) => t(lang(), key);
+
+const renderer = new Renderer();
+const input = new InputState(canvas);
+const sound = new SoundBank();
+sound.enabled = save.settings.sound !== false;
+input.stickSize = save.settings.joystickSize || 1;
+input.onPause = () => togglePause();
+
+let sim = null;
+let selectedCharacter = 'lira';
+let selectedArea = 'hutanSenja';
+let selectedTrial = 'none';
+let shownCardsFor = null;
+let shownRelicsFor = null;
+let merchantOpen = false;
+let appliedResults = null;
+let lastLogIndex = 0;
+let lastHp = 100;
+let snapshotMark = 0;
+let resultShown = false;
+
+const RESTORE_KEY = 'nocxur_restore_v1';
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.width = `${window.innerWidth}px`;
+  canvas.style.height = `${window.innerHeight}px`;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function applyTextScale() {
+  document.documentElement.style.setProperty('--textscale', String(save.settings.textScale || 1));
+}
+applyTextScale();
+
+function researchEffects() {
+  const effects = {};
+  for (const node of RESEARCH_NODES) {
+    const tier = save.researchOwned[node.id] || 0;
+    if (tier > 0) effects[node.stat] = (effects[node.stat] || 0) + node.perTier * tier;
+  }
+  return effects;
+}
+
+function readRestore() {
+  try {
+    const raw = storage.getItem(RESTORE_KEY);
+    if (!raw) return null;
+    const snap = JSON.parse(raw);
+    if (!snap || snap.version !== 1) return null;
+    return snap;
+  } catch {
+    return null;
+  }
+}
+
+function writeRestorePoint() {
+  if (!sim || sim.state === 'won' || sim.state === 'lost') return;
+  const snap = {
+    version: 1,
+    character: sim.character.id,
+    area: sim.area.id,
+    trial: sim.trial.id,
+    seed: sim.seed,
+    time: Math.floor(sim.time),
+    level: sim.level,
+    xp: sim.xp,
+    kills: sim.kills,
+    mana: Math.round(sim.mana),
+    runCoins: sim.runCoins,
+    hp: Math.round(sim.player.hp),
+    x: Math.round(sim.player.x),
+    y: Math.round(sim.player.y),
+    weapons: sim.weapons.map((w) => ({ id: w.id, level: w.level, evolved: w.evolved })),
+    passives: { ...sim.passives },
+    relics: sim.relics.map((r) => ({ ...r })),
+    elitesSpawned: [...sim.elitesSpawned],
+    bossSpawned: sim.bossSpawned,
+  };
+  try { storage.setItem(RESTORE_KEY, JSON.stringify(snap)); } catch { /* storage full or blocked */ }
+}
+
+function clearRestore() {
+  try { storage.removeItem(RESTORE_KEY); } catch { /* ignore */ }
+}
+
+function newSim(seed, characterId, areaId, trialId) {
+  const s = new Sim({ characterId, areaId, trialId, seed, meta: save });
+  s.applyResearchEffects(researchEffects());
+  // class path bonus: simple permanent stat bump per character path owned
+  const path = save.classPaths[characterId] || 0;
+  if (path > 0) {
+    s.player.maxHp += path * 5;
+    s.player.hp = s.player.maxHp;
+  }
+  return s;
+}
+
+function startRun(restoreSnap = null) {
+  sound.ensure();
+  if (restoreSnap) {
+    sim = newSim(restoreSnap.seed, restoreSnap.character, restoreSnap.area, restoreSnap.trial);
+    sim.time = restoreSnap.time || 0;
+    sim.level = restoreSnap.level || 1;
+    sim.xp = restoreSnap.xp || 0;
+    sim.kills = restoreSnap.kills || 0;
+    sim.mana = restoreSnap.mana || 0;
+    sim.runCoins = restoreSnap.runCoins || 0;
+    sim.player.hp = Math.min(sim.playerStats().maxHp, restoreSnap.hp || sim.player.hp);
+    sim.player.x = restoreSnap.x || 0;
+    sim.player.y = restoreSnap.y || 0;
+    if (Array.isArray(restoreSnap.weapons) && restoreSnap.weapons.length > 0) {
+      sim.weapons = restoreSnap.weapons
+        .filter((w) => WEAPONS[w.id])
+        .map((w) => ({ id: w.id, level: w.level || 1, timer: 0.3, evolved: !!w.evolved }));
+    }
+    sim.passives = restoreSnap.passives || {};
+    sim.relics = Array.isArray(restoreSnap.relics) ? restoreSnap.relics : [];
+    sim.elitesSpawned = new Set(restoreSnap.elitesSpawned || []);
+    sim.bossSpawned = !!restoreSnap.bossSpawned;
+    sim.nextEvent.merchant = sim.time >= 300;
+    sim.nextEvent.blessing = sim.time >= 420;
+    sim.chestKillsMark = Math.floor(sim.kills / sim.area.chestKillEvery) * sim.area.chestKillEvery;
+  } else {
+    const seed = (Date.now() % 100000000) + 1;
+    sim = newSim(seed, selectedCharacter, selectedArea, selectedTrial);
+  }
+  const xpNext = sim.xpNext;
+  void xpNext;
+  appliedResults = null;
+  resultShown = false;
+  shownCardsFor = null;
+  shownRelicsFor = null;
+  merchantOpen = false;
+  lastLogIndex = 0;
+  lastHp = sim.player.hp;
+  snapshotMark = Math.floor(sim.time / 60);
+  hideAllOverlays();
+  $('menu').hidden = true;
+  $('panel').hidden = true;
+  $('hud').hidden = false;
+  $('touchBtns').hidden = false;
+  $('touchBtns').style.display = save.settings.dashEnabled === false ? 'none' : '';
+  updateMenuWallet();
+}
+
+function hideAllOverlays() {
+  $('cards').hidden = true;
+  $('result').hidden = true;
+  $('pauseOv').hidden = true;
+  merchantOpen = false;
+}
+
+function showMenu() {
+  sim = null;
+  hideAllOverlays();
+  $('hud').hidden = true;
+  $('touchBtns').hidden = true;
+  $('menu').hidden = false;
+  $('panel').hidden = true;
+  const snap = readRestore();
+  $('continueBtn').hidden = !snap;
+  updateMenuWallet();
+  renderMenuInfo();
+}
+
+function updateMenuWallet() {
+  $('wallet').textContent = `${T('coins')}: ${save.coins} · ${T('points') === 'poin' ? 'Poin Research' : 'Research points'}: ${save.researchPoints} · ${T('classPoints')}: ${save.classPoints}`;
+}
+
+function renderMenuInfo() {
+  $('menuSelection').textContent =
+    `${T('area')}: ${T(AREAS[selectedArea].nameKey)} · ${T('character')}: ${CHARACTERS[selectedCharacter].name}`;
+}
+
+function showPanel(html) {
+  const panel = $('panel');
+  panel.innerHTML = html;
+  panel.hidden = false;
+}
+
+function hidePanel() {
+  $('panel').hidden = true;
+  $('panel').innerHTML = '';
+}
+
+function panelShell(title, body) {
+  return `<div class="panelCard"><div class="panelHead"><h2>${title}</h2><button class="btn small" data-action="closePanel">${T('close')}</button></div>${body}</div>`;
+}
+
+function areaUnlocked(areaId) {
+  if (areaId === 'hutanSenja') return true;
+  return save.areasCleared.includes('hutanSenja');
+}
+
+function openAreaPanel() {
+  const rows = Object.values(AREAS).map((area) => {
+    const unlocked = areaUnlocked(area.id);
+    const cleared = save.areasCleared.includes(area.id);
+    const best = save.areaBest[area.id];
+    const bestText = best ? `${T('best')}: ${fmtTime(best)}` : '';
+    const status = !unlocked ? T('locked') : cleared ? `${T('cleared')} · ${T('infinite')}` : '';
+    const sel = selectedArea === area.id ? ' selected' : '';
+    return `<div class="rowItem${sel}"><div><b>${T(area.nameKey)}</b><div class="sub">${status} ${bestText}</div></div>
+      <button class="btn small" data-action="selectArea" data-id="${area.id}" ${unlocked ? '' : 'disabled'}>${T('area')}</button></div>`;
+  }).join('');
+  showPanel(panelShell(T('area'), rows));
+}
+
+function characterCost(charId) {
+  if (charId === 'brann') return { coins: 300, classPoints: 1 };
+  if (charId === 'sefa') return { coins: 600, classPoints: 3 };
+  return null;
+}
+
+function openCharacterPanel() {
+  const rows = Object.values(CHARACTERS).map((c) => {
+    const owned = save.unlockedCharacters.includes(c.id);
+    const cost = characterCost(c.id);
+    const costText = owned ? T('owned') : cost ? `${cost.coins} ${T('coins')} + ${cost.classPoints} ${T('classPoints')}` : '';
+    const canAfford = !owned && cost && save.coins >= cost.coins && save.classPoints >= cost.classPoints;
+    const sel = selectedCharacter === c.id ? ' selected' : '';
+    const button = owned
+      ? `<button class="btn small" data-action="selectCharacter" data-id="${c.id}">${T('character')}</button>`
+      : `<button class="btn small" data-action="unlockCharacter" data-id="${c.id}" ${canAfford ? '' : 'disabled'}>${T('unlock')}</button>`;
+    return `<div class="rowItem${sel}"><div><b style="color:${c.color}">${c.name}</b> <span class="sub">${T(c.titleKey)}</span>
+      <div class="sub">${T('w_' + c.weapon)} · ${T(c.passiveKey)}</div><div class="sub">${costText}</div></div>${button}</div>`;
+  }).join('');
+  showPanel(panelShell(T('character'), rows));
+}
+
+function openResearchPanel() {
+  const branches = {};
+  for (const node of RESEARCH_NODES) {
+    (branches[node.branch] = branches[node.branch] || []).push(node);
+  }
+  const body = Object.entries(branches).map(([branch, nodes]) => {
+    const buttons = nodes.map((node) => {
+      const tier = save.researchOwned[node.id] || 0;
+      const maxed = tier >= 5;
+      const prevOwned = tier === 0 ? (node.tier === 1 || (save.researchOwned[`${branch}_${node.tier - 1}`] || 0) > 0) : true;
+      const afford = save.researchPoints >= node.cost;
+      const label = maxed ? `${branch} ${tier}/5 ${T('maxTier')}` : `${branch} ${tier}/5 · ${node.cost} ${T('points')}`;
+      const disabled = maxed || !prevOwned || !afford ? 'disabled' : '';
+      return `<button class="btn small nodeBtn" data-action="buyResearch" data-id="${node.id}" ${disabled}>${label}</button>`;
+    }).join('');
+    return `<div class="branch"><b>${branch}</b><div class="nodeRow">${buttons}</div></div>`;
+  }).join('');
+  showPanel(panelShell(`${T('research')} · ${save.researchPoints} ${T('points')}`, body));
+}
+
+function openTrialPanel() {
+  const rows = TRIALS.map((trial) => {
+    const sel = selectedTrial === trial.id ? ' selected' : '';
+    return `<div class="rowItem${sel}"><div>${T('trial_' + trial.id)}</div>
+      <button class="btn small" data-action="selectTrial" data-id="${trial.id}">${T('trial')}</button></div>`;
+  }).join('');
+  showPanel(panelShell(T('trial'), rows));
+}
+
+function openSettingsPanel() {
+  const s = save.settings;
+  const body = `
+    <div class="setRow"><span>${T('settingsLang')}</span>
+      <button class="btn small" data-action="setLang" data-id="en" ${s.lang === 'en' ? 'disabled' : ''}>English</button>
+      <button class="btn small" data-action="setLang" data-id="id" ${s.lang === 'id' ? 'disabled' : ''}>Bahasa Indonesia</button></div>
+    <div class="setRow"><span>${T('settingsSound')}</span>
+      <button class="btn small" data-action="setSound">${s.sound ? T('on') : T('off')}</button></div>
+    <div class="setRow"><span>${T('settingsDash')}</span>
+      <button class="btn small" data-action="setDash">${s.dashEnabled === false ? T('off') : T('on')}</button></div>
+    <div class="setRow"><span>${T('settingsJoystick')}</span>
+      <input type="range" min="0.7" max="1.5" step="0.1" value="${s.joystickSize || 1}" data-setting="joystickSize"></div>
+    <div class="setRow"><span>${T('settingsText')}</span>
+      <input type="range" min="0.9" max="1.4" step="0.1" value="${s.textScale || 1}" data-setting="textScale"></div>
+    <div class="setRow"><span>${T('settingsFps')}</span>
+      <button class="btn small" data-action="setFps" data-id="30" ${s.fpsCap === 30 ? 'disabled' : ''}>30</button>
+      <button class="btn small" data-action="setFps" data-id="60" ${s.fpsCap === 60 ? 'disabled' : ''}>60</button></div>
+    <div class="setRow"><span>${T('settingsQuality')}</span>
+      <button class="btn small" data-action="setQuality" data-id="full" ${s.effectQuality === 'full' ? 'disabled' : ''}>Full</button>
+      <button class="btn small" data-action="setQuality" data-id="minimal" ${s.effectQuality === 'minimal' ? 'disabled' : ''}>Minimal</button></div>`;
+  showPanel(panelShell(T('settings'), body));
+  $('panel').addEventListener('input', (e) => {
+    const key = e.target.dataset && e.target.dataset.setting;
+    if (!key) return;
+    save.settings[key] = Number(e.target.value);
+    if (key === 'joystickSize') input.stickSize = save.settings.joystickSize;
+    if (key === 'textScale') applyTextScale();
+    persist();
+  }, { once: true });
+}
+
+const PASSIVE_DESC = {
+  en: {
+    ironHeart: '+20 max HP per level', windBoots: '+8 percent speed per level',
+    magnetStone: '+30 percent magnet per level', fireGauntlet: '+10 percent damage per level',
+    hourglass: '-8 percent cooldown per level', moonArmor: '+1 armor per level',
+    dawnLeaf: '+0.4 HP regen per level', runeMirror: '+12 percent area per level',
+    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level',
+  },
+  id: {
+    ironHeart: '+20 HP maksimum per level', windBoots: '+8 persen kecepatan per level',
+    magnetStone: '+30 persen magnet per level', fireGauntlet: '+10 persen damage per level',
+    hourglass: '-8 persen cooldown per level', moonArmor: '+1 armor per level',
+    dawnLeaf: '+0,4 regen HP per level', runeMirror: '+12 persen area per level',
+    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level',
+  },
+};
+
+const RELIC_DESC = {
+  en: {
+    dashTrail: 'Dash leaves a fire trail', killExplode: 'Kills can explode',
+    manaHarvest: 'Kills feed the ultimate meter', thornWard: 'Being hit bites back',
+    eliteSense: 'Elites drop richer chests', greedSigil: 'More coins from everything',
+    secondWind: 'Survive once at low HP', runeOfEmbers: 'Every 25 kills: ember burst',
+    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst',
+  },
+  id: {
+    dashTrail: 'Dash meninggalkan jejak api', killExplode: 'Kill bisa meledak',
+    manaHarvest: 'Kill mengisi meter ultimate', thornWard: 'Terkena hit membalas',
+    eliteSense: 'Elit menjatuhkan peti lebih kaya', greedSigil: 'Koin lebih banyak dari segalanya',
+    secondWind: 'Selamat sekali saat HP rendah', runeOfEmbers: 'Tiap 25 kill: ledakan bara',
+    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih',
+  },
+};
+
+const BLESS_TXT = {
+  en: { blessSpeed: 'Dawn Step', blessDamage: 'Dawn Flame', blessRegen: 'Dawn Bloom', desc: ' for 60 seconds' },
+  id: { blessSpeed: 'Langkah Fajar', blessDamage: 'Api Fajar', blessRegen: 'Bunga Fajar', desc: ' selama 60 detik' },
+};
+
+function humanize(id) {
+  return String(id).replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
+
+function openBookPanel() {
+  const seen = new Set([...(save.bookSeen || []), ...(sim ? [...sim.bookSeen] : [])]);
+  const weaponRows = Object.keys(WEAPONS).map((id) => {
+    const discovered = seen.has(id);
+    const w = WEAPONS[id];
+    return `<div class="rowItem"><span style="color:${elementColor(w.element)}">■</span><div><b>${discovered ? T('w_' + id) : '???'}</b>
+      <div class="sub">${discovered ? `${T('el_' + w.element)} · ${w.form}` : T('lockedEntry')}</div></div></div>`;
+  }).join('');
+  const relicRows = RELICS.map((r) => `<div class="rowItem"><div><b>${T('relic_' + r.id)}</b><div class="sub">${(RELIC_DESC[lang()] || RELIC_DESC.en)[r.id] || ''}</div></div></div>`).join('');
+  const ultRows = Object.entries({
+    lira: 'Ultimate conditions: light weapon, 50 mana, clear Hutan Senja.',
+    brann: 'Ultimate conditions: orbit weapon, 500 kills, clear Hutan Senja.',
+    sefa: 'Ultimate conditions: chain weapon, 50 mana, clear Hutan Senja.',
+  }).map(([charId, text]) => `<div class="rowItem"><div><b>${CHARACTERS[charId].name}</b><div class="sub">${text}</div></div></div>`).join('');
+  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>Relic</h3>${relicRows}<h3>Ultimate</h3>${ultRows}`));
+}
+
+function openJournalPanel() {
+  const entries = [...new Set([...(save.journal || []), ...(sim ? [...sim.journal] : [])])];
+  const rows = entries.length
+    ? entries.map((id) => `<div class="rowItem"><div>${humanize(id)}</div><span class="sub">${T('cleared')}</span></div>`).join('')
+    : `<div class="rowItem"><div>${T('lockedEntry')}</div></div>`;
+  showPanel(panelShell(T('journal'), rows));
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function cardTitle(card) {
+  if (card.kind === 'weaponNew') return `${T('weaponNew')}: ${T('w_' + card.weapon)}`;
+  if (card.kind === 'weaponUp') return `${T('weaponUp')}: ${T('w_' + card.weapon)}`;
+  if (card.kind === 'passive') return `${T('passive')}: ${T('p_' + card.passive)}`;
+  if (card.kind === 'evolution') return `${T('evolution')}: ${T('evo_' + WEAPONS[card.weapon].evolutionNameKey.replace('evo_', 'evo_').replace(/^evo_/, 'evo_'))}`;
+  if (card.kind === 'fusion') return `${T('fusion')}: ${T(card.fusion.nameKey)}`;
+  if (card.kind === 'heal') return T('healCard');
+  if (card.kind === 'blessing') return BLESS_TXT[lang()][card.id] || card.id;
+  return card.kind;
+}
+
+function cardDesc(card) {
+  const lv = sim ? (sim.weapons.find((w) => w.id === card.weapon)?.level || 1) : 1;
+  if (card.kind === 'weaponNew' || card.kind === 'weaponUp') {
+    const w = WEAPONS[card.weapon];
+    const nextLv = card.kind === 'weaponUp' ? Math.min(8, lv + 1) : 1;
+    return `${T('el_' + w.element)} · Lv ${lv} -> ${nextLv} · DMG ${Math.round(w.damage * (1 + 0.24 * (nextLv - 1)))} · CD ${w.cooldown.toFixed(1)}s`;
+  }
+  if (card.kind === 'passive') return (PASSIVE_DESC[lang()] || PASSIVE_DESC.en)[card.passive] || '';
+  if (card.kind === 'heal') return T('healCardDesc');
+  if (card.kind === 'evolution') return `${T('w_' + card.weapon)} -> ${T(WEAPONS[card.weapon].evolutionNameKey)}`;
+  if (card.kind === 'fusion') return `${T('w_' + card.aId)} + ${T('w_' + card.bId)} -> <b>${T(card.fusion.nameKey)}</b> (${T('el_' + card.fusion.element)})`;
+  if (card.kind === 'blessing') return BLESS_TXT[lang()].desc.trim();
+  return '';
+}
+
+function showCards(title, cards, footerHtml) {
+  const wrap = $('cards');
+  const cardHtml = cards.map((card, i) => `
+    <button class="choiceCard" data-card="${i}">
+      <div class="cardKind">${card.kind}</div>
+      <div class="cardTitle">${cardTitle(card)}</div>
+      <div class="cardDesc">${cardDesc(card)}</div>
+    </button>`).join('');
+  wrap.innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${title}</h2><div class="cardsRow">${cardHtml}</div>${footerHtml || ''}</div>`;
+  wrap.hidden = false;
+  wrap.querySelectorAll('[data-card]').forEach((el) => {
+    el.addEventListener('click', () => {
+      sound.click();
+      sim.applyChoice(cards[Number(el.dataset.card)]);
+      wrap.hidden = true;
+      shownCardsFor = null;
+    });
+  });
+}
+
+function showLevelUp() {
+  if (!sim || shownCardsFor === sim.pendingChoices) return;
+  shownCardsFor = sim.pendingChoices;
+  const footer = `<div class="cardsFoot">
+    <button class="btn small" id="rerollBtn">${T('reroll')} (${sim.rerollLeft})</button>
+    <button class="btn small" id="skipBtn">${T('skip')} (${sim.skipLeft})</button></div>`;
+  showCards(T('chooseUpgrade'), sim.pendingChoices, footer);
+  const rerollBtn = $('rerollBtn');
+  if (rerollBtn) rerollBtn.addEventListener('click', () => {
+    if (sim.rerollChoices()) { shownCardsFor = null; showLevelUp(); }
+  });
+  const skipBtn = $('skipBtn');
+  if (skipBtn) skipBtn.addEventListener('click', () => {
+    if (sim.skipChoices()) { $('cards').hidden = true; shownCardsFor = null; }
+  });
+  sound.levelup();
+}
+
+function showRelicSheet() {
+  if (!sim || shownRelicsFor === sim.pendingRelics) return;
+  shownRelicsFor = sim.pendingRelics;
+  const wrap = $('cards');
+  const cardHtml = sim.pendingRelics.map((relic, i) => `
+    <button class="choiceCard grade-${relic.grade}" data-relic="${i}">
+      <div class="cardKind">${T('grade_' + relic.grade)}</div>
+      <div class="cardTitle">${T('relic_' + relic.id)}</div>
+      <div class="cardDesc">${(RELIC_DESC[lang()] || RELIC_DESC.en)[relic.id] || ''}</div>
+    </button>`).join('');
+  wrap.innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${T('chooseRelic')}</h2>
+    <div class="cardsRow">${cardHtml}</div>
+    <div class="cardsFoot">
+      <button class="btn small" id="relicReroll">${T('rerollRelic')} (${sim.runCoins})</button>
+      <button class="btn small" id="relicCoins">${T('takeCoins')}</button>
+    </div></div>`;
+  wrap.hidden = false;
+  wrap.querySelectorAll('[data-relic]').forEach((el) => {
+    el.addEventListener('click', () => {
+      sim.chooseRelic(Number(el.dataset.relic));
+      wrap.hidden = true;
+      shownRelicsFor = null;
+    });
+  });
+  $('relicReroll').addEventListener('click', () => {
+    if (sim.rerollRelics()) { shownRelicsFor = null; showRelicSheet(); }
+  });
+  $('relicCoins').addEventListener('click', () => {
+    sim.runCoins += 50;
+    sim.pendingRelics = [];
+    sim.state = 'running';
+    wrap.hidden = true;
+    shownRelicsFor = null;
+  });
+}
+
+function showBlessing() {
+  if (!sim || shownCardsFor === sim.pendingChoices) return;
+  shownCardsFor = sim.pendingChoices;
+  showCards(T('blessingTitle'), sim.pendingChoices, '');
+}
+
+function showMerchant() {
+  if (!sim || merchantOpen) return;
+  merchantOpen = true;
+  sim.pause();
+  const items = MERCHANT_ITEMS.map((item) => {
+    const afford = sim.runCoins >= item.price;
+    const labelKey = item.id === 'healFull' ? 'heartsFull' : item.id === 'magnetAll' ? 'magnetAll' : item.id === 'bombClear' ? 'bombClear' : 'relicRandom';
+    return `<div class="rowItem"><div>${T(labelKey)}</div>
+      <button class="btn small" data-buy="${item.id}" ${afford ? '' : 'disabled'}>${T('buy')} · ${item.price}</button></div>`;
+  }).join('');
+  showPanel(`<div class="panelCard"><div class="panelHead"><h2>${T('merchantTitle')} (${sim.runCoins})</h2>
+    <button class="btn small" id="merchantLeave">${T('merchantLeave')}</button></div>${items}</div>`);
+  $('panel').querySelectorAll('[data-buy]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (sim.buyMerchant(el.dataset.buy)) { sound.pickup(); showMerchantRefresh(); }
+    });
+  });
+  $('merchantLeave').addEventListener('click', closeMerchant);
+}
+
+function showMerchantRefresh() {
+  merchantOpen = false;
+  showMerchant();
+}
+
+function closeMerchant() {
+  merchantOpen = false;
+  hidePanel();
+  if (sim && sim.state === 'paused') sim.resume();
+}
+
+function togglePause() {
+  if (!sim) return;
+  if (sim.state === 'running') {
+    sim.pause();
+    $('pauseOv').innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${T('pause')}</h2>
+      <div class="cardsFoot"><button class="btn" id="resumeBtn">${T('resume')}</button>
+      <button class="btn danger" id="quitBtn">${T('quitToMenu')}</button></div></div>`;
+    $('pauseOv').hidden = false;
+    $('resumeBtn').addEventListener('click', () => { sim.resume(); $('pauseOv').hidden = true; });
+    $('quitBtn').addEventListener('click', () => {
+      $('pauseOv').hidden = true;
+      finishRunToMenu();
+    });
+  } else if (sim.state === 'paused' && !merchantOpen) {
+    sim.resume();
+    $('pauseOv').hidden = true;
+  }
+}
+
+function applyResultsDelta(results) {
+  if (!appliedResults) appliedResults = { coins: 0, researchPoints: 0, classPoints: 0 };
+  const dCoins = Math.max(0, results.coins - appliedResults.coins);
+  const dResearch = Math.max(0, results.researchPoints - appliedResults.researchPoints);
+  const dClass = Math.max(0, results.classPoints - appliedResults.classPoints);
+  save.coins += dCoins;
+  save.researchPoints += dResearch;
+  save.classPoints += dClass;
+  appliedResults = { coins: results.coins, researchPoints: results.researchPoints, classPoints: results.classPoints };
+  save.stats.kills += Math.max(0, results.kills - (appliedResults.kills || 0));
+  appliedResults.kills = results.kills;
+  for (const j of results.journal || []) if (!save.journal.includes(j)) save.journal.push(j);
+  for (const b of results.bookSeen || []) if (!save.bookSeen.includes(b)) save.bookSeen.push(b);
+  if (results.won) {
+    if (!save.areasCleared.includes(results.area)) save.areasCleared.push(results.area);
+    save.stats.wins += 1;
+  }
+  const best = save.areaBest[results.area] || 0;
+  if (results.timeSurvived > best) save.areaBest[results.area] = results.timeSurvived;
+  persist();
+}
+
+function showResult() {
+  if (!sim || resultShown) return;
+  resultShown = true;
+  applyResultsDelta(sim.results());
+  save.stats.runs += 1;
+  persist();
+  clearRestore();
+  const r = sim.results();
+  $('result').innerHTML = `<div class="cardsBox resultBox">
+    <h2 class="cardsTitle">${r.won ? T('victory') : T('defeat')}</h2>
+    <div class="resultGrid">
+      <span>${T('level')}</span><b>${r.level}</b>
+      <span>${T('kills')}</span><b>${r.kills}</b>
+      <span>${T('resultCoins')}</span><b>${r.coins}</b>
+      <span>${T('resultResearch')}</span><b>${r.researchPoints}</b>
+      <span>${T('resultClass')}</span><b>${r.classPoints}</b>
+      <span>Time</span><b>${fmtTime(r.timeSurvived)}</b>
+      <span>${T('seedLabel')}</span><b>${r.seed}</b>
+    </div>
+    <div class="cardsFoot">
+      ${r.won ? `<button class="btn" id="infiniteBtn">${T('continueInfinite')}</button>` : ''}
+      <button class="btn" id="resultMenuBtn">${T('toMenu')}</button>
+    </div></div>`;
+  $('result').hidden = false;
+  const inf = $('infiniteBtn');
+  if (inf) inf.addEventListener('click', () => {
+    if (sim.continueInfinite()) {
+      $('result').hidden = true;
+      resultShown = false;
+    }
+  });
+  $('resultMenuBtn').addEventListener('click', finishRunToMenu);
+}
+
+function finishRunToMenu() {
+  if (sim && (sim.state === 'won' || sim.state === 'lost' || sim.state === 'paused' || sim.state === 'running')) {
+    applyResultsDelta(sim.results());
+  }
+  clearRestore();
+  showMenu();
+}
+
+function updateHUD() {
+  if (!sim) return;
+  const stats = sim.playerStats();
+  const hpRatio = Math.max(0, Math.min(1, sim.player.hp / stats.maxHp));
+  $('hpBar').style.width = `${hpRatio * 100}%`;
+  $('hpText').textContent = `${Math.ceil(sim.player.hp)} / ${stats.maxHp}`;
+  $('xpBar').style.width = `${Math.min(100, (sim.xp / sim.xpNext) * 100)}%`;
+  $('levelText').textContent = `${T('level')} ${sim.level}`;
+  const remain = sim.infinite ? sim.time : Math.max(0, sim.area.nightLength - sim.time);
+  $('timerText').textContent = sim.infinite ? fmtTime(sim.time) : fmtTime(remain);
+  $('killText').textContent = `${T('kills')}: ${sim.kills}`;
+  $('coinText').textContent = `${T('runCoins')}: ${sim.runCoins}`;
+  $('manaBar').style.width = `${sim.mana}%`;
+  $('manaText').textContent = sim.mana >= 100 ? T('ultimateReady') : `Mana ${Math.floor(sim.mana)}%`;
+  const dashBtn = $('dashBtn');
+  if (dashBtn) {
+    dashBtn.disabled = sim.player.dashCd > 0 || save.settings.dashEnabled === false;
+    dashBtn.textContent = sim.player.dashCd > 0 ? `${T('dash')} ${sim.player.dashCd.toFixed(1)}` : T('dash');
+  }
+  const ultBtn = $('ultBtn');
+  if (ultBtn) {
+    ultBtn.disabled = sim.mana < 100;
+    ultBtn.classList.toggle('ready', sim.mana >= 100);
+  }
+  const icons = $('weaponIcons');
+  if (icons) {
+    icons.innerHTML = sim.weapons.map((w) => {
+      const col = elementColor((WEAPONS[w.id] && WEAPONS[w.id].element) || 'light');
+      return `<span class="wChip" style="border-color:${col}">${T('w_' + w.id)} Lv${w.level}${w.evolved ? ' +' : ''}</span>`;
+    }).join('');
+  }
+}
+
+function handleLogSounds() {
+  if (!sim) return;
+  const fresh = sim.log.slice(lastLogIndex);
+  lastLogIndex = sim.log.length;
+  for (const entry of fresh) {
+    if (entry === 'dash') sound.dash();
+    else if (entry === 'ultimate') sound.ultimate();
+    else if (entry === 'levelup') sound.levelup();
+    else if (entry === 'boss:spawn') sound.boss();
+    else if (entry.startsWith('elite:')) sound.boss();
+    else if (entry === 'finalWave:spawn') sound.boss();
+  }
+  if (sim.player.hp < lastHp - 1) sound.hurt();
+  lastHp = sim.player.hp;
+}
+
+let lastTs = 0;
+let acc = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  const dtReal = Math.min(0.1, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  if (!sim) {
+    ctx.fillStyle = '#0f1b3d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+  const step = save.settings.fpsCap === 30 ? 1 / 30 : 1 / 60;
+  acc += dtReal;
+  let guard = 0;
+  while (acc >= step && guard++ < 4) {
+    acc -= step;
+    if (sim.state === 'running') {
+      sim.update(step, input.poll());
+      handleLogSounds();
+      const wholeMinute = Math.floor(sim.time / 60);
+      if (wholeMinute !== snapshotMark) {
+        snapshotMark = wholeMinute;
+        writeRestorePoint();
+      }
+      // merchant proximity opens the shop panel
+      if (!merchantOpen && sim.state === 'running') {
+        const merch = sim.drops.find((d) => d.kind === 'merchant');
+        if (merch && Math.hypot(merch.x - sim.player.x, merch.y - sim.player.y) < 80) showMerchant();
+      }
+    }
+  }
+  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal' });
+  input.drawStick(ctx);
+  updateHUD();
+  if (sim.state === 'levelup') showLevelUp();
+  else if (sim.state === 'chest') showRelicSheet();
+  else if (sim.state === 'blessing') showBlessing();
+  else if (sim.state === 'won' || sim.state === 'lost') showResult();
+}
+
+document.querySelectorAll('[data-menu]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sound.click();
+    const action = btn.dataset.menu;
+    if (action === 'start') startRun(null);
+    else if (action === 'continue') startRun(readRestore());
+    else if (action === 'area') openAreaPanel();
+    else if (action === 'character') openCharacterPanel();
+    else if (action === 'research') openResearchPanel();
+    else if (action === 'trial') openTrialPanel();
+    else if (action === 'book') openBookPanel();
+    else if (action === 'journal') openJournalPanel();
+    else if (action === 'settings') openSettingsPanel();
+  });
+});
+
+$('panel').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+  sound.click();
+  if (action === 'closePanel') hidePanel();
+  else if (action === 'selectArea') { selectedArea = id; renderMenuInfo(); hidePanel(); }
+  else if (action === 'selectCharacter') { selectedCharacter = id; renderMenuInfo(); hidePanel(); }
+  else if (action === 'selectTrial') { selectedTrial = id; hidePanel(); }
+  else if (action === 'unlockCharacter') {
+    const cost = id === 'brann' ? { coins: 300, classPoints: 1 } : { coins: 600, classPoints: 3 };
+    if (save.coins >= cost.coins && save.classPoints >= cost.classPoints) {
+      save.coins -= cost.coins;
+      save.classPoints -= cost.classPoints;
+      save.unlockedCharacters.push(id);
+      selectedCharacter = id;
+      persist();
+      openCharacterPanel();
+      updateMenuWallet();
+    }
+  } else if (action === 'buyResearch') {
+    const node = RESEARCH_NODES.find((n) => n.id === id);
+    if (node && save.researchPoints >= node.cost) {
+      save.researchPoints -= node.cost;
+      save.researchOwned[id] = (save.researchOwned[id] || 0) + 1;
+      persist();
+      openResearchPanel();
+      updateMenuWallet();
+    }
+  } else if (action === 'setLang') {
+    save.settings.lang = id;
+    persist();
+    refreshStaticTexts();
+    openSettingsPanel();
+  } else if (action === 'setSound') {
+    save.settings.sound = !save.settings.sound;
+    sound.enabled = save.settings.sound;
+    persist();
+    openSettingsPanel();
+  } else if (action === 'setDash') {
+    save.settings.dashEnabled = save.settings.dashEnabled === false ? true : false;
+    persist();
+    openSettingsPanel();
+  } else if (action === 'setFps') {
+    save.settings.fpsCap = Number(id);
+    persist();
+    openSettingsPanel();
+  } else if (action === 'setQuality') {
+    save.settings.effectQuality = id;
+    persist();
+    openSettingsPanel();
+  }
+});
+
+function refreshStaticTexts() {
+  document.querySelectorAll('[data-menu]').forEach((btn) => {
+    const action = btn.dataset.menu;
+    const label = btn.querySelector('[data-label]');
+    if (label) label.textContent = T(action === 'continue' ? 'continueRun' : action);
+  });
+  $('tagline').textContent = T('tagline');
+  updateMenuWallet();
+  renderMenuInfo();
+  $('pauseBtn').textContent = T('pause');
+  $('dashBtn').textContent = T('dash');
+  $('ultBtn').textContent = T('ultimate');
+  if (save.settings.dashEnabled === false && $('touchBtns')) $('touchBtns').style.display = '';
+}
+
+$('pauseBtn').addEventListener('click', togglePause);
+$('dashBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); input.dash = true; });
+$('dashBtn').addEventListener('pointerup', () => { input.dash = false; });
+$('dashBtn').addEventListener('pointerleave', () => { input.dash = false; });
+$('ultBtn').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (sim && sim.mana >= 100) sim.releaseUltimate();
+});
+
+refreshStaticTexts();
+showMenu();
+requestAnimationFrame(loop);

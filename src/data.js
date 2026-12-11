@@ -74,16 +74,16 @@ export const CHARACTERS = {
 };
 
 export const ENEMIES = {
-  shadow: { id: 'shadow', hp: 10, speed: 1.6, damage: 5, xp: 1, radius: 13, behavior: 'chase' },
-  bat: { id: 'bat', hp: 6, speed: 3.0, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
-  golem: { id: 'golem', hp: 60, speed: 0.9, damage: 12, xp: 4, radius: 22, behavior: 'chase' },
-  archer: { id: 'archer', hp: 14, speed: 1.2, damage: 6, xp: 3, radius: 13, behavior: 'ranged', range: 300, shootCd: 3 },
-  charger: { id: 'charger', hp: 18, speed: 1.4, damage: 15, xp: 3, radius: 15, behavior: 'charger' },
-  eliteCharger: { id: 'eliteCharger', hp: 400, speed: 1.4, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },
-  eliteSummoner: { id: 'eliteSummoner', hp: 380, speed: 1.1, damage: 16, xp: 0, radius: 28, behavior: 'ranged', range: 340, shootCd: 2.4, elite: true, summonEvery: 6 },
-  eliteTank: { id: 'eliteTank', hp: 520, speed: 0.9, damage: 22, xp: 0, radius: 34, behavior: 'chase', elite: true },
-  eliteBatQueen: { id: 'eliteBatQueen', hp: 360, speed: 2.0, damage: 14, xp: 0, radius: 26, behavior: 'zigzag', elite: true },
-  boss: { id: 'boss', hp: 4000, speed: 1.0, damage: 25, xp: 0, radius: 46, behavior: 'boss' },
+  shadow: { id: 'shadow', hp: 10, speed: 160, damage: 5, xp: 1, radius: 13, behavior: 'chase' },
+  bat: { id: 'bat', hp: 6, speed: 300, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
+  golem: { id: 'golem', hp: 60, speed: 90, damage: 12, xp: 4, radius: 22, behavior: 'chase' },
+  archer: { id: 'archer', hp: 14, speed: 120, damage: 6, xp: 3, radius: 13, behavior: 'ranged', range: 300, shootCd: 3 },
+  charger: { id: 'charger', hp: 18, speed: 140, damage: 15, xp: 3, radius: 15, behavior: 'charger' },
+  eliteCharger: { id: 'eliteCharger', hp: 400, speed: 140, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },
+  eliteSummoner: { id: 'eliteSummoner', hp: 380, speed: 110, damage: 16, xp: 0, radius: 28, behavior: 'ranged', range: 340, shootCd: 2.4, elite: true, summonEvery: 6 },
+  eliteTank: { id: 'eliteTank', hp: 520, speed: 90, damage: 22, xp: 0, radius: 34, behavior: 'chase', elite: true },
+  eliteBatQueen: { id: 'eliteBatQueen', hp: 360, speed: 200, damage: 14, xp: 0, radius: 26, behavior: 'zigzag', elite: true },
+  boss: { id: 'boss', hp: 4000, speed: 100, damage: 25, xp: 0, radius: 46, behavior: 'boss' },
 };
 
 export function scaledEnemyStats(typeId, minute, areaMul = 1) {
