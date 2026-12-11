@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## Unreleased
+
+Port Android native dari game yang sama, dibangun dengan Unity 6.3 dan dilampirkan ke rilis v0.1.0 sebagai aset.
+
+## Fitur baru
+
+- **APK Android.** Build ARM64 IL2CPP (package `com.nekonaru.nocxur`, API minimum 25) dari port Unity di `unity/`.
+- **Tes EditMode Unity.** Dua belas tes C# yang mencerminkan suite simulasi web, semuanya lulus.
+
 ## v0.1.0
 
 Rilis pertama yang bisa dimainkan: satu malam sepuluh menit yang lengkap dengan combat elemen, fusi, relik, dan research permanen, sepenuhnya offline di browser.

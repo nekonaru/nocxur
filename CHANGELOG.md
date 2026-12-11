@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Native Android port of the same game, built with Unity 6.3 and attached to the v0.1.0 release as assets.
+
+## New features
+
+- **Android APK.** ARM64 IL2CPP build (package `com.nekonaru.nocxur`, min API 25) from the Unity port under `unity/`.
+- **Unity EditMode tests.** Twelve C# tests mirroring the web simulation suite, all passing.
+
 ## v0.1.0
 
 First playable release: a complete ten minute night run with elemental combat, fusions, relics, and permanent research, fully offline in the browser.

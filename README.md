@@ -128,6 +128,14 @@
 > [!IMPORTANT]
 > Keep the terminal window open while you play. Close it or press `Ctrl+C` in it to stop the local server. Progress is saved in the browser, so use the same browser and the same localhost address to keep your save.
 
+### Android build (Unity)
+
+1. Download `Nocxur.apk` from the [Releases](https://github.com/nekonaru/nocxur/releases) page
+2. Install it on Android 7.1 (API 25) or newer and open Nocxur
+3. The APK is a debug signed test build, meant for sideload testing. A Play Store release needs your own upload keystore
+
+To build it yourself, install Unity 6.3.30f1 with the Android module from Unity Hub, then run the setup, test, and build scripts from Option B step 2 in order: `scripts/unity-setup.ps1`, `scripts/unity-test.ps1`, `scripts/unity-build.ps1`. The result is `Builds/Nocxur.apk`.
+
 ### Option B: Build from source (for development / to read or change the code)
 
 #### 1. Get the project code
@@ -233,10 +241,15 @@ nocxur/
 │       └── mvp.md                # playable MVP spec with machine checkable criteria
 ├── scripts/
 │   ├── serve.mjs                 # zero dependency local server (npm start)
-│   └── verify.mjs                # tests plus punctuation rule gate
+│   ├── verify.mjs                # tests plus punctuation rule gate
+│   ├── unity-setup.ps1           # Unity batchmode project setup
+│   ├── unity-test.ps1            # Unity EditMode tests in batchmode
+│   └── unity-build.ps1           # Unity Android APK build in batchmode
 ├── tests/
 │   ├── sim.test.js               # simulation rules and balance tests
 │   └── save.test.js              # save round trip and tamper tests
+├── unity/                      # Unity 6.3 project (native Android port, ARM64 IL2CPP)
+│   └── Assets/_Game/             # C# scripts, scenes, and the generated database asset
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                # syntax check, tests, and punctuation gate on every push

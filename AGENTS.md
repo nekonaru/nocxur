@@ -7,8 +7,8 @@
 | `AUTHOR_NAME` | `Nicolas Dwi Dharma` |
 | `AUTHOR_GITHUB` | `nekonaru` |
 | `PROJECT_KIND` | `web` |
-| `STACK` | `HTML5 Canvas (JavaScript)` |
-| `PLATFORMS` | `Web browser (desktop and mobile)` |
+| `STACK` | `HTML5 Canvas (JavaScript), Unity 6.3 (C#)` |
+| `PLATFORMS` | `Web browser (desktop and mobile), Android` |
 | `MIN_OS` | `n/a (any modern browser)` |
 | `DEFAULT_BRANCH` | `main` |
 | `LICENSE` | `MIT` |

@@ -128,6 +128,14 @@
 > [!IMPORTANT]
 > Biarkan jendela terminal tetap terbuka selama kamu bermain. Tutup jendela itu atau tekan `Ctrl+C` di dalamnya untuk menghentikan server lokal. Progres disimpan di browser, jadi pakai browser dan alamat localhost yang sama agar save kamu tetap ada.
 
+### Build Android (Unity)
+
+1. Download `Nocxur.apk` dari halaman [Rilis](https://github.com/nekonaru/nocxur/releases)
+2. Pasang di Android 7.1 (API 25) atau lebih baru lalu buka Nocxur
+3. APK ini adalah build uji dengan signature debug, dimaksudkan untuk sideload testing. Rilis Play Store membutuhkan upload keystore milikmu sendiri
+
+Untuk membangun sendiri, pasang Unity 6.3.30f1 dengan modul Android dari Unity Hub, lalu jalankan skrip setup, tes, dan build dari langkah 2 Opsi B secara berurutan: `scripts/unity-setup.ps1`, `scripts/unity-test.ps1`, `scripts/unity-build.ps1`. Hasilnya adalah `Builds/Nocxur.apk`.
+
 ### Opsi B: Build dari sumber (untuk pengembangan / untuk membaca atau mengubah kode)
 
 #### 1. Ambil kode proyek
@@ -233,10 +241,15 @@ nocxur/
 │       └── mvp.md                # spesifikasi MVP yang bisa dimainkan dengan kriteria teruji mesin
 ├── scripts/
 │   ├── serve.mjs                 # server lokal tanpa dependensi (npm start)
-│   └── verify.mjs                # gerbang tes plus aturan tanda baca
+│   ├── verify.mjs                # gerbang tes plus aturan tanda baca
+│   ├── unity-setup.ps1           # setup proyek Unity dalam batchmode
+│   ├── unity-test.ps1            # tes EditMode Unity dalam batchmode
+│   └── unity-build.ps1           # build APK Android Unity dalam batchmode
 ├── tests/
 │   ├── sim.test.js               # tes aturan simulasi dan keseimbangan
 │   └── save.test.js              # tes round trip save dan tamper
+├── unity/                      # proyek Unity 6.3 (port Android native, ARM64 IL2CPP)
+│   └── Assets/_Game/             # skrip C#, scene, dan aset database hasil generate
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                # cek sintaks, tes, dan gerbang tanda baca di setiap push
