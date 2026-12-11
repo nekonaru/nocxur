@@ -1,0 +1,249 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Nocxur.Data
+{
+    // Creates the default balance set in code. Numbers mirror src/data.js in the
+    // web build so the Unity port plays the same until designers retune assets.
+    public static class BalanceFactory
+    {
+        public static GameDatabase CreateDatabase()
+        {
+            var db = ScriptableObject.CreateInstance<GameDatabase>();
+            db.enemies = Enemies();
+            db.weapons = Weapons();
+            db.passives = Passives();
+            db.characters = Characters();
+            db.areas = Areas();
+            db.trials = Trials();
+            db.relics = Relics();
+            db.researchNodes = ResearchNodes();
+            return db;
+        }
+
+        private static EnemyData E(string id, int hp, float speed, float damage, int xp, float radius, EnemyBehavior behavior, float range = 0f, float shootCd = 0f, bool elite = false, string nameKey = null)
+        {
+            return new EnemyData { id = id, hp = hp, speed = speed, damage = damage, xp = xp, radius = radius, behavior = behavior, range = range, shootCd = shootCd, elite = elite, nameKey = nameKey };
+        }
+
+        public static EnemyData[] Enemies()
+        {
+            return new[]
+            {
+                E("shadow", 10, 160f, 5f, 1, 13f, EnemyBehavior.Chase),
+                E("bat", 6, 300f, 4f, 1, 11f, EnemyBehavior.Zigzag),
+                E("golem", 60, 90f, 12f, 4, 22f, EnemyBehavior.Chase),
+                E("archer", 14, 120f, 6f, 3, 13f, EnemyBehavior.Ranged, 300f, 3f),
+                E("charger", 18, 140f, 15f, 3, 15f, EnemyBehavior.Charger),
+                E("eliteCharger", 400, 140f, 20f, 0, 30f, EnemyBehavior.Charger, 0f, 0f, true, "elite_ashKnight"),
+                E("eliteSummoner", 380, 110f, 16f, 0, 28f, EnemyBehavior.Ranged, 340f, 2.4f, true, "elite_mistWitch"),
+                E("eliteTank", 520, 90f, 22f, 0, 34f, EnemyBehavior.Chase, 0f, 0f, true, "elite_crackedGolem"),
+                E("eliteBatQueen", 360, 200f, 14f, 0, 26f, EnemyBehavior.Zigzag, 0f, 0f, true, "elite_batQueen"),
+                E("boss", 4000, 100f, 25f, 0, 46f, EnemyBehavior.Boss),
+            };
+        }
+
+        public static void ScaleEnemy(EnemyData baseData, float minute, float areaMul, out float hp, out float damage)
+        {
+            hp = baseData.hp * (1f + 0.12f * minute) * areaMul;
+            damage = baseData.damage * (1f + 0.08f * minute) * areaMul;
+        }
+
+        private static WeaponData W(string id, ElementId element, WeaponForm form, float damage, float cooldown, int count, int pierce, float area, string paired)
+        {
+            return new WeaponData { id = id, element = element, form = form, damage = damage, cooldown = cooldown, count = count, pierce = pierce, area = area, pairedPassive = paired };
+        }
+
+        public static WeaponData[] Weapons()
+        {
+            var lightArrow = W("lightArrow", ElementId.Light, WeaponForm.Projectile, 12f, 0.8f, 1, 0, 1f, "twinEcho");
+            lightArrow.speed = 520f; lightArrow.life = 1.2f; lightArrow.evolutionKey = "evo_holyRain";
+            var flameBolt = W("flameBolt", ElementId.Fire, WeaponForm.Projectile, 18f, 1.4f, 1, 0, 1.1f, "fireGauntlet");
+            flameBolt.speed = 440f; flameBolt.life = 1.4f; flameBolt.evolutionKey = "evo_rainOfLight";
+            var earthOrbit = W("earthOrbit", ElementId.Earth, WeaponForm.Orbit, 9f, 0.5f, 2, 99, 1.5f, "runeMirror");
+            earthOrbit.orbitRadius = 66f; earthOrbit.orbitSpeed = 2.4f; earthOrbit.radius = 26f; earthOrbit.evolutionKey = "evo_eclipseRing";
+            var chain = W("chainLightning", ElementId.Lightning, WeaponForm.Chain, 14f, 1.6f, 3, 0, 1f, "hourglass");
+            chain.range = 340f; chain.jumps = 3; chain.evolutionKey = "evo_endlessStorm";
+            var aura = W("dewAura", ElementId.Water, WeaponForm.Aura, 5f, 0.8f, 1, 99, 1.6f, "dawnLeaf");
+            aura.radius = 88f; aura.evolutionKey = "evo_smallSun";
+            var mine = W("runeMine", ElementId.Earth, WeaponForm.Mine, 24f, 2.2f, 1, 0, 1.3f, "oldCrystal");
+            mine.radius = 62f; mine.triggerRadius = 44f; mine.life = 14f; mine.evolutionKey = "evo_runeField";
+            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine };
+        }
+
+        public sealed class LevelStats
+        {
+            public WeaponData data;
+            public int level;
+            public float damage;
+            public float cooldown;
+            public int count;
+            public int pierce;
+            public float area;
+            public float radius;
+            public int jumps;
+        }
+
+        public static LevelStats WeaponAtLevel(WeaponData w, int level)
+        {
+            int lv = Mathf.Clamp(level, 1, 8);
+            int bonus = (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0) + (lv >= 7 ? 1 : 0);
+            return new LevelStats
+            {
+                data = w,
+                level = lv,
+                damage = w.damage * (1f + 0.24f * (lv - 1)),
+                cooldown = w.cooldown * Mathf.Max(0.55f, 1f - 0.05f * (lv - 1)),
+                count = w.form == WeaponForm.Projectile ? w.count + bonus : w.count + (lv - 1) / 2,
+                pierce = w.pierce == 99 ? 99 : w.pierce + (lv >= 6 ? 1 : 0),
+                area = w.area * (1f + 0.06f * (lv - 1)),
+                radius = w.radius * (1f + 0.06f * (lv - 1)),
+                jumps = w.jumps + (lv - 1) / 3,
+            };
+        }
+
+        public static PassiveData[] Passives()
+        {
+            return new[]
+            {
+                new PassiveData { id = "ironHeart", maxHp = 20f },
+                new PassiveData { id = "windBoots", speedMul = 0.08f },
+                new PassiveData { id = "magnetStone", magnetMul = 0.3f },
+                new PassiveData { id = "fireGauntlet", damageMul = 0.10f },
+                new PassiveData { id = "hourglass", cooldownAdd = -0.08f },
+                new PassiveData { id = "moonArmor", armor = 1f },
+                new PassiveData { id = "dawnLeaf", regen = 0.4f },
+                new PassiveData { id = "runeMirror", areaMul = 0.12f },
+                new PassiveData { id = "oldCrystal", durationMul = 0.15f },
+                new PassiveData { id = "twinEcho", projectileAdd = 1 },
+            };
+        }
+
+        public static CharacterData[] Characters()
+        {
+            return new[]
+            {
+                new CharacterData { id = "lira", weaponId = "lightArrow", maxHpMod = 0f, speedMul = 1f, dashCdMul = 1f, passiveAreaPer5Levels = 0.1f },
+                new CharacterData { id = "brann", weaponId = "earthOrbit", maxHpMod = 40f, speedMul = 0.95f, dashCdMul = 1f, armor = 1f, hitInvuln = 0.5f },
+                new CharacterData { id = "sefa", weaponId = "chainLightning", maxHpMod = -20f, speedMul = 1.15f, dashCdMul = 0.7f },
+            };
+        }
+
+        private static SpawnBand Band(float from, float to, float rate, params string[] pool)
+        {
+            return new SpawnBand { from = from, to = to, rate = rate, pool = pool };
+        }
+
+        public static AreaData[] Areas()
+        {
+            return new[]
+            {
+                new AreaData
+                {
+                    id = "hutanSenja", nightLength = 600f, chestKillEvery = 200, finalWaveCount = 30, scalingMul = 1f,
+                    groundA = new Color(0.086f, 0.125f, 0.18f), groundB = new Color(0.063f, 0.094f, 0.141f),
+                    bands = new[]
+                    {
+                        Band(0f, 60f, 2f, "shadow"),
+                        Band(60f, 180f, 4.5f, "shadow", "bat"),
+                        Band(180f, 300f, 7.5f, "shadow", "bat", "golem", "archer"),
+                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger"),
+                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger"),
+                    },
+                },
+                new AreaData
+                {
+                    id = "reruntuhanKristal", nightLength = 600f, chestKillEvery = 180, finalWaveCount = 36, scalingMul = 1.3f,
+                    groundA = new Color(0.141f, 0.102f, 0.2f), groundB = new Color(0.102f, 0.071f, 0.149f),
+                    bands = new[]
+                    {
+                        Band(0f, 120f, 4f, "shadow", "bat", "charger"),
+                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger"),
+                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger"),
+                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger"),
+                    },
+                },
+            };
+        }
+
+        public static TrialData[] Trials()
+        {
+            return new[]
+            {
+                new TrialData { id = "none", rewardMul = 1f },
+                new TrialData { id = "swiftNight", rewardMul = 1.5f, enemySpeedMul = 1.15f },
+                new TrialData { id = "thickHides", rewardMul = 1.5f, enemyHpMul = 1.25f },
+                new TrialData { id = "hungryDark", rewardMul = 1.8f, enemySpeedMul = 1.1f, enemyHpMul = 1.15f },
+                new TrialData { id = "glassLantern", rewardMul = 1.8f, playerHpMul = 0.75f },
+                new TrialData { id = "endlessHorde", rewardMul = 2.0f, spawnMul = 1.3f },
+            };
+        }
+
+        public static RelicData[] Relics()
+        {
+            return new[]
+            {
+                new RelicData { id = "dashTrail", gradeWeights = new[] { 50, 30, 15, 5 } },
+                new RelicData { id = "killExplode", gradeWeights = new[] { 55, 28, 12, 5 } },
+                new RelicData { id = "manaHarvest", gradeWeights = new[] { 50, 32, 13, 5 } },
+                new RelicData { id = "thornWard", gradeWeights = new[] { 60, 25, 11, 4 } },
+                new RelicData { id = "eliteSense", gradeWeights = new[] { 60, 25, 10, 5 } },
+                new RelicData { id = "greedSigil", gradeWeights = new[] { 45, 35, 15, 5 } },
+                new RelicData { id = "secondWind", gradeWeights = new[] { 70, 20, 8, 2 } },
+                new RelicData { id = "runeOfEmbers", rune = true, gradeWeights = new[] { 55, 30, 11, 4 } },
+                new RelicData { id = "runeOfTides", rune = true, gradeWeights = new[] { 55, 30, 11, 4 } },
+                new RelicData { id = "runeOfDawn", rune = true, gradeWeights = new[] { 65, 24, 9, 2 } },
+            };
+        }
+
+        public static ResearchNodeData[] ResearchNodes()
+        {
+            var branches = new[]
+            {
+                new { branch = "vitality", stat = "maxHp", perTier = 5f, baseCost = 30 },
+                new { branch = "power", stat = "damageMul", perTier = 0.03f, baseCost = 40 },
+                new { branch = "magnet", stat = "magnetMul", perTier = 0.08f, baseCost = 25 },
+                new { branch = "luck", stat = "luck", perTier = 0.05f, baseCost = 45 },
+                new { branch = "speed", stat = "speedMul", perTier = 0.02f, baseCost = 30 },
+                new { branch = "armor", stat = "armor", perTier = 1f, baseCost = 50 },
+                new { branch = "regen", stat = "regen", perTier = 0.1f, baseCost = 35 },
+                new { branch = "duration", stat = "durationMul", perTier = 0.05f, baseCost = 30 },
+            };
+            var list = new List<ResearchNodeData>();
+            foreach (var b in branches)
+            {
+                for (int tier = 1; tier <= 5; tier++)
+                {
+                    list.Add(new ResearchNodeData
+                    {
+                        id = b.branch + "_" + tier,
+                        branch = b.branch,
+                        tier = tier,
+                        stat = b.stat,
+                        perTier = b.perTier,
+                        cost = Mathf.RoundToInt(b.baseCost * Mathf.Pow(1.5f, tier - 1)),
+                    });
+                }
+            }
+            return list.ToArray();
+        }
+
+        public static readonly string[] RelicGrades = { "common", "rare", "epic", "legendary" };
+        public static readonly float[] RelicGradeMul = { 1f, 1.4f, 1.9f, 2.6f };
+
+        public static Dictionary<string, ElementId> Fusions()
+        {
+            return new Dictionary<string, ElementId>
+            {
+                { "fire|water", ElementId.Steam },
+                { "earth|fire", ElementId.Lava },
+                { "fire|light", ElementId.Solar },
+                { "fire|wind", ElementId.EmberStorm },
+                { "water|wind", ElementId.Ice },
+                { "lightning|water", ElementId.Storm },
+                { "earth|light", ElementId.Crystal },
+                { "lightning|wind", ElementId.Tempest },
+            };
+        }
+    }
+}

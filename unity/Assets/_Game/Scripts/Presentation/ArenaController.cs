@@ -1,0 +1,1012 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Nocxur.Core;
+using Nocxur.Data;
+using Nocxur.Save;
+using Nocxur.Sim;
+using Nocxur.UI;
+
+namespace Nocxur.Presentation
+{
+    [Serializable]
+    public class RestoreWeapon { public string id; public int level; public bool evolved; }
+
+    [Serializable]
+    public class RestoreRelic { public string id; public int grade; }
+
+    [Serializable]
+    public class RestoreSnapshot
+    {
+        public int version = 1;
+        public string character, area, trial;
+        public int seed;
+        public float time;
+        public int level, xp, kills, runCoins, mana;
+        public float hp, x, y;
+        public RestoreWeapon[] weapons;
+        public string[] passiveIds;
+        public int[] passiveLevels;
+        public RestoreRelic[] relics;
+        public string[] elitesSpawned;
+        public bool bossSpawned;
+    }
+
+    // Arena scene controller: owns the sim, syncs pooled sprite views to it,
+    // drives HUD and card overlays, writes restore points, and applies results.
+    public sealed class ArenaController : MonoBehaviour
+    {
+        private const float Scale = 50f;
+
+        private GameDatabase db;
+        private SaveData save;
+        private GameSim sim;
+        private SpriteFactory.SpriteSet sprites;
+        private InputAdapter input = new InputAdapter();
+        private SoundBank sound;
+        private Camera cam;
+        private SpriteRenderer playerView;
+        private GameObject groundQuad;
+        private Transform viewRoot;
+        private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> gemViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> manaViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> dropViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> mineViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> hazardViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> orbViews = new Dictionary<int, GameObject>();
+        private readonly List<GameObject> pool = new List<GameObject>();
+        private Sprite quadSprite;
+        private Sprite circleSprite;
+
+        private Text hpText, levelText, timerText, killText, coinText, manaText;
+        private Image hpBar, xpBar, manaBar;
+        private Transform weaponIconsRoot;
+        private Button dashButton, ultButton, pauseButton;
+        private GameObject cardsRoot;
+        private GameObject pauseRoot;
+        private GameObject resultRoot;
+        private GameObject merchantRoot;
+        private float accumulator;
+        private int lastLogIndex;
+        private float lastHp;
+        private int snapshotMinute = -1;
+        private bool resultApplied;
+        private SimResult appliedBase;
+        private bool merchantOpen;
+        private object shownChoicesRef;
+        private object shownRelicsRef;
+
+        private static string T(string key) => Localization.T(key);
+        private static Vector3 ToWorld(float x, float y) => new Vector3(x / Scale, y / Scale, 0f);
+
+        private void Start()
+        {
+            db = Resources.Load<GameDatabase>("GameDatabase");
+            if (db == null) db = BalanceFactory.CreateDatabase();
+            save = SaveSystem.Load();
+            Localization.CurrentLang = save.settings.lang;
+            Application.targetFrameRate = save.settings.fpsCap > 0 ? save.settings.fpsCap : 60;
+            QualitySettings.vSyncCount = 0;
+            sprites = SpriteFactory.BuildAll();
+            sound = new SoundBank(gameObject);
+            sound.Enabled = save.settings.sound;
+            input.StickSize = save.settings.joystickSize;
+            input.DashAllowed = save.settings.dashEnabled;
+
+            UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.Enable();
+            cam = Camera.main;
+            if (cam == null)
+            {
+                var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+                cam = camGo.AddComponent<Camera>();
+                camGo.AddComponent<AudioListener>();
+            }
+            cam.orthographic = true;
+            cam.orthographicSize = 5.4f;
+            cam.backgroundColor = UiFactory.Midnight;
+
+            viewRoot = new GameObject("Views").transform;
+            quadSprite = SpriteFactory.Make(new[] { "WWWW", "WWWW", "WWWW", "WWWW" }, new Dictionary<char, string> { ['W'] = "#ffffff" });
+            circleSprite = MakeCircleSprite();
+
+            BuildGround();
+            BuildPlayer();
+            BuildHud();
+
+            RestoreSnapshot restore = null;
+            if (SessionConfig.ResumeFromRestore && !string.IsNullOrEmpty(SessionConfig.RestoreJson))
+            {
+                try { restore = JsonUtility.FromJson<RestoreSnapshot>(SessionConfig.RestoreJson); } catch { restore = null; }
+            }
+            sim = NewSim(restore);
+            input.DashAllowed = save.settings.dashEnabled;
+            lastHp = sim.PlayerHp;
+        }
+
+        private void InputAdapterExt() { }
+
+        private GameSim NewSim(RestoreSnapshot restore)
+        {
+            string charId = restore != null ? restore.character : SessionConfig.CharacterId;
+            string areaId = restore != null ? restore.area : SessionConfig.AreaId;
+            string trialId = restore != null ? restore.trial : SessionConfig.TrialId;
+            int seed = restore != null ? restore.seed : (int)(DateTime.Now.Ticks % 100000000);
+            var s = new GameSim(db, charId, areaId, trialId, seed == 0 ? 1 : seed);
+            s.ApplyResearchEffects(ResearchEffects());
+            int path = save.classPaths.TryGetValue(charId, out int p) ? p : 0;
+            if (path > 0)
+            {
+                var st = s.PlayerStats();
+                s.PlayerHp = st.maxHp + path * 5;
+            }
+            if (restore != null)
+            {
+                s.Time = restore.time;
+                s.Level = Math.Max(1, restore.level);
+                s.Xp = restore.xp;
+                s.XpNext = StatRules.XpForLevel(s.Level);
+                s.Kills = restore.kills;
+                s.RunCoins = restore.runCoins;
+                s.Mana = restore.mana;
+                s.PlayerX = restore.x;
+                s.PlayerY = restore.y;
+                s.PlayerHp = Math.Min(s.PlayerStats().maxHp, restore.hp > 0 ? restore.hp : s.PlayerHp);
+                if (restore.weapons != null && restore.weapons.Length > 0)
+                {
+                    s.Weapons.Clear();
+                    foreach (var wd in restore.weapons)
+                        if (db.Weapon(wd.id) != null)
+                            s.Weapons.Add(new OwnedWeapon { id = wd.id, level = wd.level, evolved = wd.evolved, timer = 0.3f });
+                    if (s.Weapons.Count == 0) s.Weapons.Add(new OwnedWeapon { id = s.Character.weaponId, level = 1, timer = 0.3f });
+                }
+                s.Passives.Clear();
+                if (restore.passiveIds != null && restore.passiveLevels != null)
+                {
+                    for (int i = 0; i < Math.Min(restore.passiveIds.Length, restore.passiveLevels.Length); i++)
+                        s.Passives[restore.passiveIds[i]] = restore.passiveLevels[i];
+                }
+                s.Relics.Clear();
+                if (restore.relics != null)
+                    foreach (var r in restore.relics) s.Relics.Add(new RelicInstance { id = r.id, grade = r.grade });
+                s.BossSpawned = restore.bossSpawned;
+            }
+            return s;
+        }
+
+        private Dictionary<string, float> ResearchEffects()
+        {
+            var effects = new Dictionary<string, float>();
+            if (db.researchNodes == null) return effects;
+            foreach (var node in db.researchNodes)
+            {
+                int tier = save.researchOwned.TryGetValue(node.id, out int tt) ? tt : 0;
+                if (tier <= 0) continue;
+                effects[node.stat] = (effects.TryGetValue(node.stat, out float cur) ? cur : 0f) + node.perTier * tier;
+            }
+            return effects;
+        }
+
+        private void BuildGround()
+        {
+            // Large ground quad with a generated two-tone tile texture, snapped
+            // to the tile grid so the pattern scrolls forever.
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+            tex.SetPixel(0, 0, simGroundA());
+            tex.SetPixel(1, 0, simGroundB());
+            tex.SetPixel(0, 1, simGroundB());
+            tex.SetPixel(1, 1, simGroundA());
+            tex.Apply();
+            groundQuad = new GameObject("Ground");
+            var sr = groundQuad.AddComponent<SpriteRenderer>();
+            var spr = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 16f);
+            sr.sprite = spr;
+            var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
+            mat.SetTextureScale("_MainTex", new Vector2(200f, 200f));
+            sr.material = mat;
+            sr.sortingOrder = -10;
+            groundQuad.transform.localScale = new Vector3(40f, 40f, 1f);
+        }
+
+        private Color simGroundA()
+        {
+            var area = db.Area(SessionConfig.AreaId) ?? db.Area("hutanSenja");
+            return area != null ? area.groundA : new Color(0.086f, 0.125f, 0.18f);
+        }
+
+        private Color simGroundB()
+        {
+            var area = db.Area(SessionConfig.AreaId) ?? db.Area("hutanSenja");
+            return area != null ? area.groundB : new Color(0.063f, 0.094f, 0.141f);
+        }
+
+        private Sprite MakeCircleSprite()
+        {
+            string[] rows =
+            {
+                ".WWWW.",
+                "WWWWWW",
+                "WWWWWW",
+                "WWWWWW",
+                "WWWWWW",
+                ".WWWW.",
+            };
+            return SpriteFactory.Make(rows, new Dictionary<char, string> { ['W'] = "#ffffff" });
+        }
+
+        private void BuildPlayer()
+        {
+            var go = new GameObject("Player");
+            playerView = go.AddComponent<SpriteRenderer>();
+            playerView.sprite = SpriteFactory.ForCharacter(sprites, SessionConfig.CharacterId);
+            playerView.sortingOrder = 10;
+            go.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
+            var lightGo = new GameObject("LanternGlow");
+            lightGo.transform.SetParent(go.transform, false);
+            var ls = lightGo.AddComponent<SpriteRenderer>();
+            ls.sprite = circleSprite;
+            ls.color = new Color(1f, 0.84f, 0.33f, 0.16f);
+            ls.sortingOrder = 9;
+            lightGo.transform.localScale = new Vector3(7f, 7f, 1f);
+        }
+
+        private void BuildHud()
+        {
+            var canvas = UiFactory.MakeCanvas();
+            var root = canvas.transform;
+
+            var xpPanel = UiFactory.Panel(root, "XpBar", new Color(0f, 0f, 0f, 0.55f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -18f), new Vector2(0f, 0f));
+            xpBar = MakeBar(xpPanel.transform, new Color(0.3f, 0.7f, 1f));
+            levelText = UiFactory.MakeText(xpPanel.transform, "", 22, Color.white, TextAnchor.MiddleLeft);
+            levelText.rectTransform.offsetMin = new Vector2(10f, 0f);
+
+            var left = UiFactory.Panel(root, "HudLeft", Color.clear, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -150f), new Vector2(420f, -26f));
+            var hpPanel = UiFactory.Panel(left.transform, "HpPanel", new Color(0f, 0f, 0f, 0.6f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -30f), new Vector2(0f, 0f));
+            hpBar = MakeBar(hpPanel.transform, new Color(0.85f, 0.25f, 0.35f));
+            hpText = UiFactory.MakeText(hpPanel.transform, "", 22, Color.white);
+            var manaPanel = UiFactory.Panel(left.transform, "ManaPanel", new Color(0f, 0f, 0f, 0.6f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -52f), new Vector2(0f, -38f));
+            manaBar = MakeBar(manaPanel.transform, UiFactory.Cyan);
+            manaText = UiFactory.MakeText(left.transform, "", 20, UiFactory.Cyan, TextAnchor.MiddleLeft);
+            manaText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            manaText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            manaText.rectTransform.offsetMin = new Vector2(0f, -82f);
+            manaText.rectTransform.offsetMax = new Vector2(0f, -56f);
+            weaponIconsRoot = UiFactory.Panel(left.transform, "Weapons", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(0f, -88f)).transform;
+
+            var right = UiFactory.Panel(root, "HudRight", Color.clear, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-520f, -70f), new Vector2(-12f, -26f));
+            timerText = UiFactory.MakeText(right.transform, "10:00", 30, Color.white, TextAnchor.MiddleRight);
+            killText = UiFactory.MakeText(right.transform, "", 24, Color.white, TextAnchor.MiddleRight);
+            killText.rectTransform.offsetMin = new Vector2(-260f, 0f);
+            coinText = UiFactory.MakeText(right.transform, "", 24, UiFactory.Gold, TextAnchor.MiddleRight);
+            coinText.rectTransform.offsetMin = new Vector2(-160f, 0f);
+            pauseButton = UiFactory.MakeButton(topRightButtonHost(right), T("pause"), TogglePause, 52f);
+            pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
+
+            var touchRoot = UiFactory.Panel(root, "TouchBtns", Color.clear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-190f, 90f), new Vector2(-16f, 260f));
+            var touchLayout = touchRoot.AddComponent<VerticalLayoutGroup>();
+            touchLayout.spacing = 14f;
+            touchLayout.childAlignment = TextAnchor.LowerCenter;
+            ultButton = UiFactory.MakeButton(touchRoot.transform, T("ultimate"), () => { if (sim != null && sim.Mana >= 100f) sim.ReleaseUltimate(); }, 76f);
+            dashButton = UiFactory.MakeButton(touchRoot.transform, T("dash"), () => { }, 76f);
+            dashButton.onClick.RemoveAllListeners();
+            AddHoldButton(dashButton, down: () => input.DashHeld = true, up: () => input.DashHeld = false);
+            if (save.settings.dashEnabled == false) touchRoot.SetActive(false);
+
+            cardsRoot = MakeOverlay(root, "Cards");
+            pauseRoot = MakeOverlay(root, "Pause");
+            resultRoot = MakeOverlay(root, "Result");
+            merchantRoot = MakeOverlay(root, "Merchant");
+        }
+
+        private Transform topRightButtonHost(Transform right)
+        {
+            var host = UiFactory.Panel(right, "PauseHost", Color.clear, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-120f, -26f), new Vector2(0f, 26f));
+            return host.transform;
+        }
+
+        private Image MakeBar(Transform parent, Color color)
+        {
+            var go = new GameObject("Bar");
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.color = color;
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillOrigin = (int)Image.OriginHorizontal.Left;
+            img.fillAmount = 1f;
+            UiFactory.SetRect(img.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            return img;
+        }
+
+        private GameObject MakeOverlay(Transform parent, string name)
+        {
+            var go = UiFactory.Panel(parent, name, new Color(0.016f, 0.012f, 0.047f, 0.66f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            go.SetActive(false);
+            return go;
+        }
+
+        private void AddHoldButton(Button btn, System.Action down, System.Action up)
+        {
+            var trigger = btn.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            var downEntry = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerDown };
+            downEntry.callback.AddListener((_) => down());
+            trigger.triggers.Add(downEntry);
+            var upEntry = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerUp };
+            upEntry.callback.AddListener((_) => up());
+            trigger.triggers.Add(upEntry);
+            var exitEntry = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerExit };
+            exitEntry.callback.AddListener((_) => up());
+            trigger.triggers.Add(exitEntry);
+        }
+
+        private void Update()
+        {
+            if (sim == null) return;
+            HandleTouchStick();
+            if (input.PausePressed && (sim.State == SimState.Running || sim.State == SimState.Paused))
+                TogglePause();
+            else
+                input.PausePressed = false;
+
+            float step = save.settings.fpsCap == 30 ? 1f / 30f : 1f / 60f;
+            accumulator += Math.Min(Time.deltaTime, 0.1f);
+            int guard = 0;
+            while (accumulator >= step && guard++ < 4)
+            {
+                accumulator -= step;
+                if (sim.State == SimState.Running)
+                {
+                    sim.Update(step, input.Poll());
+                    HandleLogSounds();
+                    int wholeMinute = (int)(sim.Time / 60f);
+                    if (wholeMinute != snapshotMinute) { snapshotMinute = wholeMinute; WriteRestorePoint(); }
+                    CheckMerchantProximity();
+                }
+            }
+
+            SyncViews();
+            UpdateHud();
+            HandleStateOverlays();
+        }
+
+        private void HandleTouchStick()
+        {
+            float maxRadius = 160f * (save.settings.joystickSize > 0 ? save.settings.joystickSize : 1f);
+            bool anyLeft = false;
+            foreach (var touch in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
+            {
+                Vector2 pos = touch.screenPosition;
+                if (pos.x < Screen.width * 0.55f && touch.phase != UnityEngine.InputSystem.TouchPhase.Canceled)
+                {
+                    anyLeft = true;
+                    if (input.GetStick() == null) input.SetStick(new TouchscreenStick());
+                    input.GetStick().UpdateFromTouch(touch.fingerIndex, pos, maxRadius);
+                }
+            }
+            if (!anyLeft) input.SetStick(null);
+        }
+
+        private void HandleLogSounds()
+        {
+            for (int i = lastLogIndex; i < sim.Log.Count; i++)
+            {
+                string entry = sim.Log[i];
+                if (entry == "dash") sound.DashSound();
+                else if (entry == "ultimate") sound.UltimateSound();
+                else if (entry == "levelup") sound.LevelUp();
+                else if (entry == "boss:spawn" || entry.StartsWith("elite:") || entry == "finalWave:spawn") sound.BossAlarm();
+                else if (entry == "merchant:spawn") sound.Pickup();
+            }
+            lastLogIndex = sim.Log.Count;
+            if (sim.PlayerHp < lastHp - 1f) sound.Hurt();
+            lastHp = sim.PlayerHp;
+        }
+
+        private void CheckMerchantProximity()
+        {
+            if (merchantOpen || sim.State != SimState.Running) return;
+            foreach (var d in sim.Drops)
+            {
+                if (d.kind != "merchant") continue;
+                float dist = Vector2.Distance(new Vector2(d.x, d.y), new Vector2(sim.PlayerX, sim.PlayerY));
+                if (dist < 80f) ShowMerchant();
+            }
+        }
+
+        private GameObject GetFromPool(Sprite sprite, float scaleX, float scaleY, Color color, int order)
+        {
+            GameObject go = null;
+            for (int i = pool.Count - 1; i >= 0; i--)
+            {
+                if (!pool[i].activeSelf) { go = pool[i]; pool.RemoveAt(i); break; }
+            }
+            if (go == null)
+            {
+                go = new GameObject("View");
+                go.transform.SetParent(viewRoot, false);
+                go.AddComponent<SpriteRenderer>();
+            }
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingOrder = order;
+            go.transform.localScale = new Vector3(scaleX, scaleY, 1f);
+            go.SetActive(true);
+            return go;
+        }
+
+        private void ReleaseToPool(GameObject go)
+        {
+            if (go == null) return;
+            go.SetActive(false);
+            pool.Add(go);
+        }
+
+        private void SyncDictionary<T>(Dictionary<int, GameObject> views, List<T> items, Func<T, int> idOf, Action<T, GameObject> place)
+        {
+            var seen = new HashSet<int>();
+            foreach (var item in items)
+            {
+                int id = idOf(item);
+                seen.Add(id);
+                if (!views.TryGetValue(id, out var go))
+                {
+                    go = new GameObject("View");
+                    go.transform.SetParent(viewRoot, false);
+                    go.AddComponent<SpriteRenderer>();
+                    views[id] = go;
+                }
+                place(item, go);
+            }
+            var stale = new List<int>();
+            foreach (var kv in views) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
+            foreach (int key in stale) { ReleaseToPoolFromDict(views[key]); views.Remove(key); }
+        }
+
+        private void ReleaseToPoolFromDict(GameObject go)
+        {
+            // Views in dictionaries are owned, destroy instead of pooling mixed types.
+            Destroy(go);
+        }
+
+        private Color ElementColor(ElementId element)
+        {
+            switch (element)
+            {
+                case ElementId.Fire: return new Color(1f, 0.48f, 0.24f);
+                case ElementId.Water: return new Color(0.3f, 0.7f, 1f);
+                case ElementId.Earth: return new Color(0.79f, 0.56f, 0.31f);
+                case ElementId.Wind: return new Color(0.56f, 0.89f, 0.53f);
+                case ElementId.Lightning: return new Color(1f, 0.89f, 0.37f);
+                case ElementId.Light: return new Color(1f, 0.95f, 0.69f);
+                case ElementId.Ice: return new Color(0.65f, 0.93f, 1f);
+                default: return Color.white;
+            }
+        }
+
+        private void SyncViews()
+        {
+            var p = ToWorld(sim.PlayerX, sim.PlayerY);
+            playerView.transform.position = p;
+            float bob = sim.PlayerHp > 0f && (Math.Abs(sim.MoveXNow) + Math.Abs(sim.MoveYNow) > 0.1f) ? Mathf.Sin(Time.time * 10f) * 0.03f : 0f;
+            playerView.transform.position += new Vector3(0f, bob, 0f);
+
+            // Camera follow with light smoothing
+            if (cam != null)
+            {
+                Vector3 target = new Vector3(p.x, p.y, -10f);
+                cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                if (groundQuad != null)
+                {
+                    float tile = 1.25f;
+                    groundQuad.transform.position = new Vector3(Mathf.Round(p.x / tile) * tile, Mathf.Round(p.y / tile) * tile, -1f);
+                }
+            }
+
+            SyncDictionary(enemyViews, sim.Enemies, e => e.id, (e, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = SpriteFactory.ForEnemy(sprites, e.type);
+                float s = e.elite ? 1.7f : e.type == "boss" ? 2.6f : 1.1f;
+                go.transform.localScale = new Vector3(s, s, 1f);
+                go.transform.position = ToWorld(e.x, e.y);
+                sr.sortingOrder = 5;
+                if (e.hitFlash > 0.4f) sr.color = new Color(1.6f, 1.6f, 1.6f, 1f);
+                else sr.color = Color.white;
+            });
+
+            SyncDictionary(projectileViews, sim.Projectiles, pr => pr.id, (pr, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = quadSprite;
+                sr.color = ElementColor(pr.element);
+                float s = (pr.radius * 2f) / Scale * 2f;
+                go.transform.localScale = new Vector3(s, s * 0.4f, 1f);
+                go.transform.position = ToWorld(pr.x, pr.y);
+                go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(pr.vy, pr.vx) * Mathf.Rad2Deg);
+                sr.sortingOrder = 7;
+            });
+
+            SyncDictionary(bulletViews, sim.EnemyBullets, b => b.id, (b, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = circleSprite;
+                sr.color = new Color(1f, 0.35f, 0.24f);
+                float s = (b.radius * 2f) / Scale * 2.2f;
+                go.transform.localScale = new Vector3(s, s, 1f);
+                go.transform.position = ToWorld(b.x, b.y);
+                sr.sortingOrder = 7;
+            });
+
+            SyncDictionary(gemViews, sim.Gems, g => g.id, (g, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = quadSprite;
+                sr.color = g.value >= 25 ? new Color(1f, 0.35f, 0.82f) : g.value >= 5 ? new Color(0.48f, 0.84f, 1f) : new Color(0.3f, 0.7f, 1f);
+                float s = g.value >= 25 ? 0.34f : g.value >= 5 ? 0.26f : 0.19f;
+                go.transform.localScale = new Vector3(s, s, 1f);
+                go.transform.position = ToWorld(g.x, g.y);
+                sr.sortingOrder = 3;
+            });
+
+            SyncDictionary(manaViews, sim.ManaBalls, m => m.id, (m, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = circleSprite;
+                sr.color = UiFactory.Cyan;
+                float s = m.value >= 25 ? 0.55f : 0.38f;
+                go.transform.localScale = new Vector3(s, s, 1f);
+                go.transform.position = ToWorld(m.x, m.y);
+                sr.sortingOrder = 3;
+            });
+
+            SyncDictionary(dropViews, sim.Drops, d => d.id, (d, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                go.transform.position = ToWorld(d.x, d.y);
+                sr.sortingOrder = 6;
+                if (d.kind == "merchant")
+                {
+                    sr.sprite = sprites.lantern;
+                    sr.color = Color.white;
+                    go.transform.localScale = new Vector3(2.2f, 2.7f, 1f);
+                }
+                else if (d.kind == "chest" || d.kind == "treasure")
+                {
+                    sr.sprite = quadSprite;
+                    sr.color = new Color(0.65f, 0.42f, 0.18f);
+                    go.transform.localScale = new Vector3(0.85f, 0.6f, 1f);
+                }
+                else
+                {
+                    sr.sprite = quadSprite;
+                    sr.color = d.kind == "meat" ? new Color(0.91f, 0.42f, 0.42f) : d.kind == "magnet" ? new Color(1f, 0.3f, 0.43f) : new Color(0.17f, 0.14f, 0.22f);
+                    go.transform.localScale = new Vector3(0.4f, 0.4f, 1f);
+                }
+            });
+
+            SyncDictionary(mineViews, sim.Mines, m => m.id, (m, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = quadSprite;
+                sr.color = ElementColor(m.element);
+                go.transform.localScale = new Vector3(0.35f, 0.35f, 1f);
+                go.transform.position = ToWorld(m.x, m.y);
+                sr.sortingOrder = 4;
+            });
+
+            SyncDictionary(hazardViews, sim.Hazards, h => h.id, (h, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = circleSprite;
+                float s = (h.radius * 2f) / Scale;
+                go.transform.localScale = new Vector3(s, s, 1f);
+                go.transform.position = ToWorld(h.x, h.y);
+                sr.color = h.done ? new Color(1f, 0.35f, 0.16f, 0.4f) : new Color(1f, 0.85f, 0.3f, 0.35f + 0.2f * Mathf.Sin(Time.time * 20f));
+                sr.sortingOrder = 2;
+            });
+
+            // Orbit orbs
+            var wantedOrbs = new List<Vector2Like>();
+            foreach (var w in sim.Weapons) wantedOrbs.AddRange(w.orbPoints);
+            SyncDictionary(orbViews, wantedOrbs, o => wantedOrbs.IndexOf(o) + 100000, (o, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = circleSprite;
+                sr.color = new Color(0.8f, 0.58f, 0.3f);
+                go.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+                go.transform.position = ToWorld(o.x, o.y);
+                sr.sortingOrder = 8;
+            });
+        }
+
+        private void UpdateHud()
+        {
+            var stats = sim.PlayerStats();
+            hpBar.fillAmount = Mathf.Clamp01(sim.PlayerHp / stats.maxHp);
+            hpText.text = $"{Mathf.Ceil(sim.PlayerHp)} / {stats.maxHp:0}";
+            xpBar.fillAmount = Mathf.Clamp01((float)sim.Xp / Math.Max(1, sim.XpNext));
+            levelText.text = $"{T("level")} {sim.Level}";
+            float remain = sim.Infinite ? sim.Time : Mathf.Max(0f, sim.Area.nightLength - sim.Time);
+            timerText.text = FormatTime((int)remain);
+            killText.text = $"{T("kills")}: {sim.Kills}";
+            coinText.text = $"{sim.RunCoins}";
+            manaBar.fillAmount = sim.Mana / 100f;
+            manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"Mana {Mathf.Floor(sim.Mana)}%";
+            if (dashButton != null)
+            {
+                dashButton.interactable = sim.dashCd <= 0f && save.settings.dashEnabled;
+                var label = dashButton.GetComponentInChildren<Text>();
+                if (label != null) label.text = sim.dashCd > 0f ? $"{T("dash")} {sim.dashCd:0.0}" : T("dash");
+            }
+            if (ultButton != null)
+            {
+                ultButton.interactable = sim.Mana >= 100f;
+                var img = ultButton.GetComponent<Image>();
+                if (img != null) img.color = sim.Mana >= 100f ? UiFactory.Cyan : UiFactory.ButtonBg;
+            }
+            if (weaponIconsRoot != null)
+                weaponIconsRoot.GetComponent<HorizontalLayoutGroup>().SetLayoutDirty();
+        }
+
+        private static string FormatTime(int sec)
+        {
+            return $"{sec / 60:00}:{sec % 60:00}";
+        }
+
+        private void HandleStateOverlays()
+        {
+            if (sim.State == SimState.LevelUp) ShowLevelUp();
+            else if (sim.State == SimState.Chest) ShowRelicSheet();
+            else if (sim.State == SimState.Blessing) ShowBlessing();
+            else if (sim.State == SimState.Won || sim.State == SimState.Lost) ShowResult();
+        }
+
+        private void ClearChildren(GameObject root)
+        {
+            foreach (Transform child in root.transform) Destroy(child.gameObject);
+        }
+
+        private void ShowCards(string title, List<Card> cards, string footerLabel, System.Action footerAction)
+        {
+            ClearChildren(cardsRoot);
+            cardsRoot.SetActive(true);
+            var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 620f);
+            var list = UiFactory.VerticalList(box.transform);
+            var titleText = UiFactory.MakeText(list.transform, title, 40, UiFactory.Gold);
+            titleText.GetComponent<LayoutElement>().preferredHeight = 60f;
+            var rowGo = new GameObject("Row");
+            rowGo.transform.SetParent(list.transform, false);
+            var row = rowGo.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 14f;
+            rowGo.AddComponent<LayoutElement>().preferredHeight = 300f;
+            foreach (var card in cards)
+            {
+                var captured = card;
+                var btn = UiFactory.MakeButton(rowGo.transform, CardTitle(captured) + "\n" + CardDesc(captured), () =>
+                {
+                    sim.ApplyChoice(captured);
+                    cardsRoot.SetActive(false);
+                    shownChoicesRef = null;
+                }, 300f);
+                btn.GetComponent<LayoutElement>().preferredWidth = 330f;
+            }
+            if (!string.IsNullOrEmpty(footerLabel) && footerAction != null)
+                UiFactory.MakeButton(list.transform, footerLabel, footerAction, 60f);
+            var footRow = new GameObject("FootRow");
+            footRow.transform.SetParent(list.transform, false);
+            var footLayout = footRow.AddComponent<HorizontalLayoutGroup>();
+            footLayout.spacing = 12f;
+            footRow.AddComponent<LayoutElement>().preferredHeight = 64f;
+            UiFactory.MakeButton(footRow.transform, $"{T("reroll")} ({sim.RerollLeft})", () =>
+            {
+                if (sim.RerollChoices()) { shownChoicesRef = null; ShowLevelUp(); }
+            }, 60f);
+            UiFactory.MakeButton(footRow.transform, $"{T("skip")} ({sim.SkipLeft})", () =>
+            {
+                if (sim.SkipChoices()) cardsRoot.SetActive(false);
+            }, 60f);
+            void _unused() { }
+            _unused();
+        }
+
+        private string CardTitle(Card card)
+        {
+            switch (card.kind)
+            {
+                case "weaponNew": return T("weaponNew") + ": " + T("w_" + card.weapon);
+                case "weaponUp": return T("weaponUp") + ": " + T("w_" + card.weapon);
+                case "passive": return T("passive") + ": " + T("p_" + card.passive);
+                case "evolution":
+                    var wd = db.Weapon(card.weapon);
+                    return T("evolution") + ": " + (wd != null ? T(wd.evolutionKey) : card.weapon);
+                case "fusion": return T("fusion") + ": " + T("fusion_" + card.fusionElement.ToString().ToLowerInvariant());
+                case "heal": return T("healCard");
+                case "blessing": return BlessingName(card.blessingId);
+                default: return card.kind;
+            }
+        }
+
+        private string BlessingName(string id)
+        {
+            bool en = Localization.CurrentLang == "en";
+            switch (id)
+            {
+                case "blessSpeed": return en ? "Dawn Step" : "Langkah Fajar";
+                case "blessDamage": return en ? "Dawn Flame" : "Api Fajar";
+                default: return en ? "Dawn Bloom" : "Bunga Fajar";
+            }
+        }
+
+        private string CardDesc(Card card)
+        {
+            if (card.kind == "weaponNew" || card.kind == "weaponUp")
+            {
+                var wd = db.Weapon(card.weapon);
+                if (wd == null) return "";
+                var owned = sim.Weapons.Find(w => w.id == card.weapon);
+                int lv = owned != null ? owned.level : 1;
+                int nextLv = card.kind == "weaponUp" ? Math.Min(8, lv + 1) : 1;
+                float dmg = wd.damage * (1f + 0.24f * (nextLv - 1));
+                return $"{T("el_" + ElementKey(wd.element))} · Lv {lv} -> {nextLv} · DMG {dmg:0} · CD {wd.cooldown:0.0}s";
+            }
+            if (card.kind == "passive") return PassiveDesc(card.passive);
+            if (card.kind == "heal") return T("healCardDesc");
+            if (card.kind == "evolution")
+            {
+                var wd = db.Weapon(card.weapon);
+                return wd != null ? T("w_" + card.weapon) + " -> " + T(wd.evolutionKey) : "";
+            }
+            if (card.kind == "fusion") return $"{T("w_" + card.aId)} + {T("w_" + card.bId)}";
+            if (card.kind == "blessing") return "60s";
+            return "";
+        }
+
+        private string ElementKey(ElementId element)
+        {
+            return element.ToString().ToLowerInvariant();
+        }
+
+        private string PassiveDesc(string id)
+        {
+            bool en = Localization.CurrentLang == "en";
+            var table = en
+                ? new Dictionary<string, string> { { "ironHeart", "+20 max HP per level" }, { "windBoots", "+8 percent speed" }, { "magnetStone", "+30 percent magnet" }, { "fireGauntlet", "+10 percent damage" }, { "hourglass", "-8 percent cooldown" }, { "moonArmor", "+1 armor" }, { "dawnLeaf", "+0.4 regen" }, { "runeMirror", "+12 percent area" }, { "oldCrystal", "+15 percent duration" }, { "twinEcho", "+1 projectile" } }
+                : new Dictionary<string, string> { { "ironHeart", "+20 HP maksimum per level" }, { "windBoots", "+8 persen kecepatan" }, { "magnetStone", "+30 persen magnet" }, { "fireGauntlet", "+10 persen damage" }, { "hourglass", "-8 persen cooldown" }, { "moonArmor", "+1 armor" }, { "dawnLeaf", "+0,4 regen" }, { "runeMirror", "+12 persen area" }, { "oldCrystal", "+15 persen durasi" }, { "twinEcho", "+1 proyektil" } };
+            return table.TryGetValue(id, out var v) ? v : "";
+        }
+
+        private void ShowLevelUp()
+        {
+            if (shownChoicesRef == sim.PendingChoices) return;
+            shownChoicesRef = sim.PendingChoices;
+            sound.LevelUp();
+            ShowCards(T("chooseUpgrade"), sim.PendingChoices, null, null);
+        }
+
+        private void ShowBlessing()
+        {
+            if (shownChoicesRef == sim.PendingChoices) return;
+            shownChoicesRef = sim.PendingChoices;
+            ShowCards(T("blessingTitle"), sim.PendingChoices, null, null);
+        }
+
+        private void ShowRelicSheet()
+        {
+            if (shownRelicsRef == sim.PendingRelics) return;
+            shownRelicsRef = sim.PendingRelics;
+            ClearChildren(cardsRoot);
+            cardsRoot.SetActive(true);
+            var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 620f);
+            var list = UiFactory.VerticalList(box.transform);
+            var titleText = UiFactory.MakeText(list.transform, T("chooseRelic"), 40, UiFactory.Gold);
+            titleText.GetComponent<LayoutElement>().preferredHeight = 60f;
+            var rowGo = new GameObject("Row");
+            rowGo.transform.SetParent(list.transform, false);
+            var row = rowGo.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 14f;
+            rowGo.AddComponent<LayoutElement>().preferredHeight = 300f;
+            for (int i = 0; i < sim.PendingRelics.Count; i++)
+            {
+                int index = i;
+                var relic = sim.PendingRelics[i];
+                var btn = UiFactory.MakeButton(rowGo.transform, $"{T("grade_" + relic.grade)}\n{T("relic_" + relic.id)}", () =>
+                {
+                    sim.ChooseRelic(index);
+                    cardsRoot.SetActive(false);
+                    shownRelicsRef = null;
+                }, 300f);
+                btn.GetComponent<LayoutElement>().preferredWidth = 330f;
+            }
+            var footRow = new GameObject("FootRow");
+            footRow.transform.SetParent(list.transform, false);
+            var footLayout = footRow.AddComponent<HorizontalLayoutGroup>();
+            footLayout.spacing = 12f;
+            footRow.AddComponent<LayoutElement>().preferredHeight = 64f;
+            UiFactory.MakeButton(footRow.transform, $"{T("rerollRelic")} ({sim.RunCoins})", () =>
+            {
+                if (sim.RerollRelics()) { shownRelicsRef = null; ShowRelicSheet(); }
+            }, 60f);
+            UiFactory.MakeButton(footRow.transform, T("takeCoins"), () =>
+            {
+                sim.RunCoins += 50;
+                sim.PendingRelics.Clear();
+                sim.State = SimState.Running;
+                cardsRoot.SetActive(false);
+                shownRelicsRef = null;
+            }, 60f);
+        }
+
+        private void ShowMerchant()
+        {
+            if (merchantOpen) return;
+            merchantOpen = true;
+            sim.Pause();
+            ClearChildren(merchantRoot);
+            merchantRoot.SetActive(true);
+            var box = UiFactory.CenterPanel(merchantRoot.transform, "Box", 720f, 640f);
+            var list = UiFactory.VerticalList(box.transform);
+            var title = UiFactory.MakeText(list.transform, $"{T("merchantTitle")} ({sim.RunCoins})", 36, UiFactory.Gold);
+            title.GetComponent<LayoutElement>().preferredHeight = 56f;
+            var items = new[] { "healFull", "magnetAll", "bombClear", "relicRandom" };
+            foreach (var itemId in items)
+            {
+                int price = GameSim.MerchantPrice(itemId);
+                string labelKey = itemId == "healFull" ? "heartsFull" : itemId == "magnetAll" ? "magnetAll" : itemId == "bombClear" ? "bombClear" : "relicRandom";
+                var btn = UiFactory.MakeButton(list.transform, $"{T(labelKey)} · {price}", () =>
+                {
+                    if (sim.BuyMerchant(itemId)) { sound.Pickup(); merchantOpen = false; merchantRoot.SetActive(false); ShowMerchant(); }
+                }, 60f);
+                btn.interactable = sim.RunCoins >= price;
+            }
+            UiFactory.MakeButton(list.transform, T("merchantLeave"), CloseMerchant, 60f);
+        }
+
+        private void CloseMerchant()
+        {
+            merchantOpen = false;
+            merchantRoot.SetActive(false);
+            ClearChildren(merchantRoot);
+            if (sim.State == SimState.Paused) sim.Resume();
+        }
+
+        private void TogglePause()
+        {
+            if (sim == null) return;
+            if (sim.State == SimState.Running)
+            {
+                sim.Pause();
+                ClearChildren(pauseRoot);
+                pauseRoot.SetActive(true);
+                var box = UiFactory.CenterPanel(pauseRoot.transform, "Box", 620f, 420f);
+                var list = UiFactory.VerticalList(box.transform);
+                var title = UiFactory.MakeText(list.transform, T("pause"), 40, UiFactory.Gold);
+                title.GetComponent<LayoutElement>().preferredHeight = 60f;
+                UiFactory.MakeButton(list.transform, T("resume"), () => { sim.Resume(); pauseRoot.SetActive(false); }, 64f);
+                UiFactory.MakeButton(list.transform, T("quitToMenu"), () => { pauseRoot.SetActive(false); FinishToMenu(); }, 64f);
+            }
+            else if (sim.State == SimState.Paused && !merchantOpen)
+            {
+                sim.Resume();
+                pauseRoot.SetActive(false);
+            }
+        }
+
+        private void ApplyResultsDelta(SimResult results)
+        {
+            if (appliedBase == null) appliedBase = new SimResult();
+            save.coins += Math.Max(0, results.coins - appliedBase.coins);
+            save.researchPoints += Math.Max(0, results.researchPoints - appliedBase.researchPoints);
+            save.classPoints += Math.Max(0, results.classPoints - appliedBase.classPoints);
+            save.totalKills += Math.Max(0, results.kills - appliedBase.kills);
+            foreach (var j in results.journal) if (!save.journal.Contains(j)) save.journal.Add(j);
+            foreach (var b in results.bookSeen) if (!save.bookSeen.Contains(b)) save.bookSeen.Add(b);
+            if (results.won && appliedBase.won == false)
+            {
+                if (!save.areasCleared.Contains(results.area)) save.areasCleared.Add(results.area);
+                save.totalWins += 1;
+            }
+            int best = save.areaBest.TryGetValue(results.area, out int bv) ? bv : 0;
+            if (results.timeSurvived > best) save.areaBest[results.area] = results.timeSurvived;
+            appliedBase = results;
+            SaveSystem.Persist(save);
+        }
+
+        private void ShowResult()
+        {
+            if (resultApplied && resultRoot.activeSelf) return;
+            resultApplied = true;
+            var results = sim.Results();
+            ApplyResultsDelta(results);
+            save.totalRuns += 1;
+            SaveSystem.Persist(save);
+            SaveSystem.ClearRestore();
+
+            ClearChildren(resultRoot);
+            resultRoot.SetActive(true);
+            var box = UiFactory.CenterPanel(resultRoot.transform, "Box", 720f, 700f);
+            var list = UiFactory.VerticalList(box.transform);
+            var title = UiFactory.MakeText(list.transform, results.won ? T("victory") : T("defeat"), 38, UiFactory.Gold);
+            title.GetComponent<LayoutElement>().preferredHeight = 64f;
+            foreach (var pair in new[]
+            {
+                (T("level"), results.level.ToString()),
+                (T("kills"), results.kills.ToString()),
+                (T("resultCoins"), results.coins.ToString()),
+                (T("resultResearch"), results.researchPoints.ToString()),
+                (T("resultClass"), results.classPoints.ToString()),
+                ("Time", FormatTime(results.timeSurvived)),
+                (T("seedLabel"), results.seed.ToString()),
+            })
+            {
+                var row = UiFactory.MakeText(list.transform, $"{pair.Item1}: {pair.Item2}", 28, UiFactory.TextWhite, TextAnchor.MiddleCenter);
+                row.GetComponent<LayoutElement>().preferredHeight = 44f;
+            }
+            if (results.won)
+            {
+                UiFactory.MakeButton(list.transform, T("continueInfinite"), () =>
+                {
+                    if (sim.ContinueInfinite()) { resultRoot.SetActive(false); resultApplied = false; }
+                }, 64f);
+            }
+            UiFactory.MakeButton(list.transform, T("toMenu"), FinishToMenu, 64f);
+        }
+
+        private void FinishToMenu()
+        {
+            if (sim != null) ApplyResultsDelta(sim.Results());
+            SaveSystem.ClearRestore();
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        private void WriteRestorePoint()
+        {
+            if (sim == null) return;
+            var snap = new RestoreSnapshot
+            {
+                character = sim.Character.id,
+                area = sim.Area.id,
+                trial = sim.Trial.id,
+                seed = sim.Seed,
+                time = sim.Time,
+                level = sim.Level,
+                xp = sim.Xp,
+                kills = sim.Kills,
+                mana = (int)sim.Mana,
+                runCoins = sim.RunCoins,
+                hp = sim.PlayerHp,
+                x = sim.PlayerX,
+                y = sim.PlayerY,
+                bossSpawned = sim.BossSpawned,
+                elitesSpawned = new List<string>().ToArray(),
+            };
+            var weapons = new List<RestoreWeapon>();
+            foreach (var w in sim.Weapons) weapons.Add(new RestoreWeapon { id = w.id, level = w.level, evolved = w.evolved });
+            snap.weapons = weapons.ToArray();
+            var pIds = new List<string>();
+            var pLevels = new List<int>();
+            foreach (var kv in sim.Passives) { pIds.Add(kv.Key); pLevels.Add(kv.Value); }
+            snap.passiveIds = pIds.ToArray();
+            snap.passiveLevels = pLevels.ToArray();
+            var relics = new List<RestoreRelic>();
+            foreach (var r in sim.Relics) relics.Add(new RestoreRelic { id = r.id, grade = r.grade });
+            snap.relics = relics.ToArray();
+            SaveSystem.WriteRestore(JsonUtility.ToJson(snap));
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && sim != null && sim.State == SimState.Running) WriteRestorePoint();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (sim != null && sim.State == SimState.Running) WriteRestorePoint();
+        }
+    }
+
+}
