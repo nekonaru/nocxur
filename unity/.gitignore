@@ -5,6 +5,7 @@ Obj/
 Logs/
 UserSettings/
 MemoryCaptures/
+.utmp/
 
 # Builds
 Builds/
