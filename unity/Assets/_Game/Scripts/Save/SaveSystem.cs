@@ -41,7 +41,7 @@ namespace Nocxur.Save
     }
 
     [Serializable]
-    private class WrappedSave
+    public sealed class WrappedSave
     {
         public string payload;
         public string checksum;
