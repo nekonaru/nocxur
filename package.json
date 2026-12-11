@@ -6,7 +6,7 @@
   "description": "Survive a ten minute night of escalating waves, fuse elemental skills, and grow permanent power between runs. Fully offline.",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/",
+    "test": "node --test",
     "verify": "node scripts/verify.mjs"
   },
   "engines": {

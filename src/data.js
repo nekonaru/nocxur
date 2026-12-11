@@ -1,0 +1,317 @@
+// Balance data for Nocxur. Mirrors the ScriptableObject plan in the design doc:
+// every number that tunes gameplay lives here, never inside system code.
+
+export const CAPS = {
+  enemies: 300,
+  projectiles: 150,
+  enemyBullets: 100,
+  damageTexts: 30,
+  summons: 6,
+  mines: 24,
+};
+
+export const STAT_LIMITS = {
+  cooldownMul: [0.4, 2.5],
+  projectileCount: [1, 12],
+  pierce: [0, 10],
+  areaMul: [0.5, 2.5],
+  lifesteal: [0, 0.05],
+  critChance: [0, 0.6],
+  summons: [0, 6],
+  chainJumps: [1, 8],
+  armor: [0, 15],
+};
+
+export function resolveStat(id, base, add, mul) {
+  const lim = STAT_LIMITS[id];
+  const value = (base + add) * mul;
+  if (!lim) return value;
+  return Math.min(lim[1], Math.max(lim[0], value));
+}
+
+export function xpForLevel(level) {
+  return Math.floor(5 + 4 * level + 0.35 * level * level);
+}
+
+export function damageAfterArmor(rawDamage, armor) {
+  return Math.max(1, rawDamage - armor);
+}
+
+export const MAX_WEAPON_LEVEL = 8;
+export const MAX_PASSIVE_LEVEL = 5;
+export const WEAPON_SLOTS = 5;
+export const PASSIVE_SLOTS = 5;
+export const RELIC_SLOTS = 2;
+
+export const CHARACTERS = {
+  lira: {
+    id: 'lira',
+    name: 'Lira',
+    titleKey: 'char_lira_title',
+    weapon: 'lightArrow',
+    passiveKey: 'char_lira_passive',
+    mods: { maxHp: 0, speed: 1.0, dashCdMul: 1.0, passiveAreaPer5Levels: 0.1 },
+    color: '#5ee6e6',
+  },
+  brann: {
+    id: 'brann',
+    name: 'Brann',
+    titleKey: 'char_brann_title',
+    weapon: 'earthOrbit',
+    passiveKey: 'char_brann_passive',
+    mods: { maxHp: 40, speed: 0.95, dashCdMul: 1.0, armor: 1, hitInvuln: 0.5 },
+    color: '#f6c453',
+  },
+  sefa: {
+    id: 'sefa',
+    name: 'Sefa',
+    titleKey: 'char_sefa_title',
+    weapon: 'chainLightning',
+    passiveKey: 'char_sefa_passive',
+    mods: { maxHp: -20, speed: 1.15, dashCdMul: 0.7 },
+    color: '#b78cff',
+  },
+};
+
+export const ENEMIES = {
+  shadow: { id: 'shadow', hp: 10, speed: 1.6, damage: 5, xp: 1, radius: 13, behavior: 'chase' },
+  bat: { id: 'bat', hp: 6, speed: 3.0, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
+  golem: { id: 'golem', hp: 60, speed: 0.9, damage: 12, xp: 4, radius: 22, behavior: 'chase' },
+  archer: { id: 'archer', hp: 14, speed: 1.2, damage: 6, xp: 3, radius: 13, behavior: 'ranged', range: 300, shootCd: 3 },
+  charger: { id: 'charger', hp: 18, speed: 1.4, damage: 15, xp: 3, radius: 15, behavior: 'charger' },
+  eliteCharger: { id: 'eliteCharger', hp: 400, speed: 1.4, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },
+  eliteSummoner: { id: 'eliteSummoner', hp: 380, speed: 1.1, damage: 16, xp: 0, radius: 28, behavior: 'ranged', range: 340, shootCd: 2.4, elite: true, summonEvery: 6 },
+  eliteTank: { id: 'eliteTank', hp: 520, speed: 0.9, damage: 22, xp: 0, radius: 34, behavior: 'chase', elite: true },
+  eliteBatQueen: { id: 'eliteBatQueen', hp: 360, speed: 2.0, damage: 14, xp: 0, radius: 26, behavior: 'zigzag', elite: true },
+  boss: { id: 'boss', hp: 4000, speed: 1.0, damage: 25, xp: 0, radius: 46, behavior: 'boss' },
+};
+
+export function scaledEnemyStats(typeId, minute, areaMul = 1) {
+  const base = ENEMIES[typeId];
+  return {
+    ...base,
+    hp: base.hp * (1 + 0.12 * minute) * areaMul,
+    damage: base.damage * (1 + 0.08 * minute) * areaMul,
+  };
+}
+
+export const WEAPONS = {
+  lightArrow: {
+    id: 'lightArrow', element: 'light', form: 'projectile',
+    damage: 12, cooldown: 0.8, count: 1, pierce: 0, area: 1, speed: 520, life: 1.2, bounce: 0,
+    pairedPassive: 'twinEcho', evolutionNameKey: 'evo_holyRain',
+  },
+  flameBolt: {
+    id: 'flameBolt', element: 'fire', form: 'projectile',
+    damage: 18, cooldown: 1.4, count: 1, pierce: 0, area: 1.1, speed: 440, life: 1.4, bounce: 0,
+    pairedPassive: 'fireGauntlet', evolutionNameKey: 'evo_rainOfLight',
+  },
+  earthOrbit: {
+    id: 'earthOrbit', element: 'earth', form: 'orbit',
+    damage: 9, cooldown: 0.5, count: 2, pierce: 99, area: 1.5, orbitRadius: 66, orbitSpeed: 2.4,
+    pairedPassive: 'runeMirror', evolutionNameKey: 'evo_eclipseRing',
+  },
+  chainLightning: {
+    id: 'chainLightning', element: 'lightning', form: 'chain',
+    damage: 14, cooldown: 1.6, count: 3, pierce: 0, area: 1, range: 340, jumps: 3,
+    pairedPassive: 'hourglass', evolutionNameKey: 'evo_endlessStorm',
+  },
+  dewAura: {
+    id: 'dewAura', element: 'water', form: 'aura',
+    damage: 5, cooldown: 0.8, count: 1, pierce: 99, area: 1.6, radius: 88,
+    pairedPassive: 'dawnLeaf', evolutionNameKey: 'evo_smallSun',
+  },
+  runeMine: {
+    id: 'runeMine', element: 'earth', form: 'mine',
+    damage: 24, cooldown: 2.2, count: 1, pierce: 0, area: 1.3, radius: 62, trigger: 44, life: 14,
+    pairedPassive: 'oldCrystal', evolutionNameKey: 'evo_runeField',
+  },
+};
+
+export function weaponLevelStats(weaponId, level) {
+  const w = WEAPONS[weaponId];
+  const lv = Math.max(1, Math.min(MAX_WEAPON_LEVEL, level));
+  const bonusProjectiles = [3, 5, 7].filter((t) => lv >= t).length;
+  return {
+    ...w,
+    level: lv,
+    damage: w.damage * (1 + 0.24 * (lv - 1)),
+    cooldown: w.cooldown * Math.max(0.55, 1 - 0.05 * (lv - 1)),
+    count: w.form === 'projectile' ? w.count + bonusProjectiles : w.count + Math.floor((lv - 1) / 2),
+    jumps: w.jumps ? w.jumps + Math.floor((lv - 1) / 3) : 0,
+    pierce: w.pierce === 99 ? 99 : w.pierce + (lv >= 6 ? 1 : 0),
+    area: w.area * (1 + 0.06 * (lv - 1)),
+    radius: (w.radius || 0) * (1 + 0.06 * (lv - 1)),
+  };
+}
+
+export const PASSIVES = {
+  ironHeart: { id: 'ironHeart', perLevel: { maxHp: 20 } },
+  windBoots: { id: 'windBoots', perLevel: { speedMul: 0.08 } },
+  magnetStone: { id: 'magnetStone', perLevel: { magnetMul: 0.3 } },
+  fireGauntlet: { id: 'fireGauntlet', perLevel: { damageMul: 0.10 } },
+  hourglass: { id: 'hourglass', perLevel: { cooldownAdd: -0.08 } },
+  moonArmor: { id: 'moonArmor', perLevel: { armor: 1 } },
+  dawnLeaf: { id: 'dawnLeaf', perLevel: { regen: 0.4 } },
+  runeMirror: { id: 'runeMirror', perLevel: { areaMul: 0.12 } },
+  oldCrystal: { id: 'oldCrystal', perLevel: { durationMul: 0.15 } },
+  twinEcho: { id: 'twinEcho', perLevel: { projectileAdd: 1 } },
+};
+
+export const EVOLUTIONS = {
+  lightArrow: { nameKey: 'evo_holyRain', damageMul: 2.0, countAdd: 2, descKey: 'evo_holyRain_desc' },
+  flameBolt: { nameKey: 'evo_rainOfLight', damageMul: 2.0, countAdd: 2, descKey: 'evo_rainOfLight_desc' },
+  earthOrbit: { nameKey: 'evo_eclipseRing', damageMul: 1.8, areaMul: 1.5, descKey: 'evo_eclipseRing_desc' },
+  chainLightning: { nameKey: 'evo_endlessStorm', damageMul: 1.7, cooldownMul: 0.6, descKey: 'evo_endlessStorm_desc' },
+  dewAura: { nameKey: 'evo_smallSun', damageMul: 2.2, healOnTick: 0.03, descKey: 'evo_smallSun_desc' },
+  runeMine: { nameKey: 'evo_runeField', damageMul: 1.8, chainExplode: true, descKey: 'evo_runeField_desc' },
+};
+
+export const FUSIONS = {
+  'fire|water': { element: 'steam', nameKey: 'fusion_steam' },
+  'earth|fire': { element: 'lava', nameKey: 'fusion_lava' },
+  'fire|light': { element: 'solar', nameKey: 'fusion_solar' },
+  'fire|wind': { element: 'emberStorm', nameKey: 'fusion_emberStorm' },
+  'water|wind': { element: 'ice', nameKey: 'fusion_ice' },
+  'lightning|water': { element: 'storm', nameKey: 'fusion_storm' },
+  'earth|light': { element: 'crystal', nameKey: 'fusion_crystal' },
+  'lightning|wind': { element: 'tempest', nameKey: 'fusion_tempest' },
+};
+
+export function fusionKey(a, b) {
+  return [a, b].sort().join('|');
+}
+
+export const ELEMENT_STATUS = {
+  fire: 'burn',
+  water: 'wet',
+  earth: 'hindered',
+  wind: 'knocked',
+  lightning: 'shocked',
+  light: 'dazzled',
+  ice: 'frozen',
+  lava: 'burn',
+  steam: 'confused',
+  solar: 'burn',
+  emberStorm: 'burn',
+  storm: 'shocked',
+  crystal: 'hindered',
+  tempest: 'knocked',
+};
+
+export const TRIALS = [
+  { id: 'none', rewardMul: 1, enemySpeedMul: 1, enemyHpMul: 1 },
+  { id: 'swiftNight', rewardMul: 1.5, enemySpeedMul: 1.15, enemyHpMul: 1 },
+  { id: 'thickHides', rewardMul: 1.5, enemySpeedMul: 1, enemyHpMul: 1.25 },
+  { id: 'hungryDark', rewardMul: 1.8, enemySpeedMul: 1.1, enemyHpMul: 1.15 },
+  { id: 'glassLantern', rewardMul: 1.8, enemySpeedMul: 1, enemyHpMul: 1, playerHpMul: 0.75 },
+  { id: 'endlessHorde', rewardMul: 2.0, enemySpeedMul: 1, enemyHpMul: 1, spawnMul: 1.3 },
+];
+
+export const AREAS = {
+  hutanSenja: {
+    id: 'hutanSenja',
+    nameKey: 'area_hutanSenja',
+    nightLength: 600,
+    chestKillEvery: 200,
+    finalWaveCount: 30,
+    scalingMul: 1,
+    groundA: '#16202e',
+    groundB: '#101826',
+    spawnBands: [
+      { from: 0, to: 60, rate: 2, pool: ['shadow'] },
+      { from: 60, to: 180, rate: 4.5, pool: ['shadow', 'bat'] },
+      { from: 180, to: 300, rate: 7.5, pool: ['shadow', 'bat', 'golem', 'archer'] },
+      { from: 300, to: 480, rate: 11, pool: ['shadow', 'bat', 'golem', 'archer', 'charger'] },
+      { from: 480, to: 600, rate: 16, pool: ['shadow', 'bat', 'golem', 'archer', 'charger'] },
+    ],
+  },
+  reruntuhanKristal: {
+    id: 'reruntuhanKristal',
+    nameKey: 'area_reruntuhan',
+    nightLength: 600,
+    chestKillEvery: 180,
+    finalWaveCount: 36,
+    scalingMul: 1.3,
+    groundA: '#241a33',
+    groundB: '#1a1226',
+    spawnBands: [
+      { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'charger'] },
+      { from: 120, to: 300, rate: 8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger'] },
+      { from: 300, to: 480, rate: 12, pool: ['shadow', 'bat', 'golem', 'archer', 'charger'] },
+      { from: 480, to: 600, rate: 18, pool: ['shadow', 'bat', 'golem', 'archer', 'charger'] },
+    ],
+  },
+};
+
+export function spawnBandFor(area, t) {
+  const bands = AREAS[area].spawnBands;
+  for (const band of bands) {
+    if (t >= band.from && t < band.to) return band;
+  }
+  return bands[bands.length - 1];
+}
+
+export const ELITE_SCHEDULE = [
+  { at: 120, type: 'eliteCharger', nameKey: 'elite_ashKnight' },
+  { at: 240, type: 'eliteSummoner', nameKey: 'elite_mistWitch' },
+  { at: 360, type: 'eliteTank', nameKey: 'elite_crackedGolem' },
+  { at: 480, type: 'eliteBatQueen', nameKey: 'elite_batQueen' },
+];
+
+const RESEARCH_BRANCHES = [
+  { branch: 'vitality', stat: 'maxHp', perTier: 5, baseCost: 30 },
+  { branch: 'power', stat: 'damageMul', perTier: 0.03, baseCost: 40 },
+  { branch: 'magnet', stat: 'magnetMul', perTier: 0.08, baseCost: 25 },
+  { branch: 'luck', stat: 'luck', perTier: 0.05, baseCost: 45 },
+  { branch: 'speed', stat: 'speedMul', perTier: 0.02, baseCost: 30 },
+  { branch: 'armor', stat: 'armor', perTier: 1, baseCost: 50 },
+  { branch: 'regen', stat: 'regen', perTier: 0.1, baseCost: 35 },
+  { branch: 'duration', stat: 'durationMul', perTier: 0.05, baseCost: 30 },
+];
+
+export const RESEARCH_NODES = RESEARCH_BRANCHES.flatMap((b) =>
+  [1, 2, 3, 4, 5].map((tier) => ({
+    id: `${b.branch}_${tier}`,
+    branch: b.branch,
+    tier,
+    stat: b.stat,
+    perTier: b.perTier,
+    cost: Math.round(b.baseCost * Math.pow(1.5, tier - 1)),
+  })),
+);
+
+export const RELICS = [
+  { id: 'dashTrail', gradeWeights: [50, 30, 15, 5] },
+  { id: 'killExplode', gradeWeights: [55, 28, 12, 5] },
+  { id: 'manaHarvest', gradeWeights: [50, 32, 13, 5] },
+  { id: 'thornWard', gradeWeights: [60, 25, 11, 4] },
+  { id: 'eliteSense', gradeWeights: [60, 25, 10, 5] },
+  { id: 'greedSigil', gradeWeights: [45, 35, 15, 5] },
+  { id: 'secondWind', gradeWeights: [70, 20, 8, 2] },
+  { id: 'runeOfEmbers', gradeWeights: [55, 30, 11, 4], rune: true },
+  { id: 'runeOfTides', gradeWeights: [55, 30, 11, 4], rune: true },
+  { id: 'runeOfDawn', gradeWeights: [65, 24, 9, 2], rune: true },
+];
+
+export const RELIC_GRADES = ['common', 'rare', 'epic', 'legendary'];
+export const RELIC_GRADE_MUL = [1, 1.4, 1.9, 2.6];
+
+export const MERCHANT_ITEMS = [
+  { id: 'healFull', price: 40 },
+  { id: 'magnetAll', price: 35 },
+  { id: 'bombClear', price: 60 },
+  { id: 'relicRandom', price: 120 },
+];
+
+export const BLESSINGS = [
+  { id: 'blessSpeed', duration: 60 },
+  { id: 'blessDamage', duration: 60 },
+  { id: 'blessRegen', duration: 60 },
+];
+
+export const ULTIMATES = {
+  lira: { nameKey: 'ult_lira', conditions: ['hasLightWeapon', 'manaBalls50', 'clearHutan'] },
+  brann: { nameKey: 'ult_brann', conditions: ['hasOrbitWeapon', 'kills500', 'clearHutan'] },
+  sefa: { nameKey: 'ult_sefa', conditions: ['hasChainWeapon', 'manaBalls50', 'clearHutan'] },
+};

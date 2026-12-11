@@ -18,7 +18,7 @@ function walk(dir) {
 }
 
 console.log('Running unit tests...');
-execFileSync(process.execPath, ['--test', 'tests/'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test'], { stdio: 'inherit' });
 
 console.log('Checking punctuation rule...');
 let violations = 0;
