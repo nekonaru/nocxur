@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Nocxur.Data;
 using Nocxur.Presentation;
@@ -168,19 +169,41 @@ namespace Nocxur.EditorTools
             PlayerSettings.companyName = "NekoNaru";
             PlayerSettings.productName = "Nocxur";
             PlayerSettings.bundleVersion = "0.1.0";
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Landscape;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-            PlayerSettings.useOnDemandRendering = false;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.nekonaru.nocxur");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
-            try { PlayerSettings.activeInputHandler = 2; } catch { /* both input systems */ }
-            try { PlayerSettings.Android.useAlternateAndroidInput = false; } catch { }
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
+            SetActiveInputHandlerBoth();
             QualitySettings.vSyncCount = 0;
+        }
+
+        private static void SetActiveInputHandlerBoth()
+        {
+            // Unity 6 removed PlayerSettings.activeInputHandler. The serialized
+            // project settings asset still carries m_ActiveInputHandler:
+            // 0 = old, 1 = new, 2 = both. We need both for keyboard testing in
+            // the editor plus Input System touch and UI on device.
+            try
+            {
+                var asset = AssetDatabase.LoadMainAssetAtPath("ProjectSettings/ProjectSettings.asset");
+                if (asset == null) return;
+                var so = new SerializedObject(asset);
+                var prop = so.FindProperty("m_ActiveInputHandler");
+                if (prop != null)
+                {
+                    prop.intValue = 2;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Nocxur setup: could not set active input handler (" + e.Message + ").");
+            }
         }
     }
 }
