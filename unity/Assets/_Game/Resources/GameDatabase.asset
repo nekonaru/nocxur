@@ -1,0 +1,767 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: GameDatabase
+  m_EditorClassIdentifier: Nocxur.Runtime:Nocxur.Data:GameDatabase
+  enemies:
+  - id: shadow
+    hp: 10
+    speed: 160
+    damage: 5
+    xp: 1
+    radius: 13
+    behavior: 0
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
+  - id: bat
+    hp: 6
+    speed: 300
+    damage: 4
+    xp: 1
+    radius: 11
+    behavior: 1
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
+  - id: golem
+    hp: 60
+    speed: 90
+    damage: 12
+    xp: 4
+    radius: 22
+    behavior: 0
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
+  - id: archer
+    hp: 14
+    speed: 120
+    damage: 6
+    xp: 3
+    radius: 13
+    behavior: 2
+    range: 300
+    shootCd: 3
+    elite: 0
+    nameKey: 
+  - id: charger
+    hp: 18
+    speed: 140
+    damage: 15
+    xp: 3
+    radius: 15
+    behavior: 3
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
+  - id: eliteCharger
+    hp: 400
+    speed: 140
+    damage: 20
+    xp: 0
+    radius: 30
+    behavior: 3
+    range: 0
+    shootCd: 0
+    elite: 1
+    nameKey: elite_ashKnight
+  - id: eliteSummoner
+    hp: 380
+    speed: 110
+    damage: 16
+    xp: 0
+    radius: 28
+    behavior: 2
+    range: 340
+    shootCd: 2.4
+    elite: 1
+    nameKey: elite_mistWitch
+  - id: eliteTank
+    hp: 520
+    speed: 90
+    damage: 22
+    xp: 0
+    radius: 34
+    behavior: 0
+    range: 0
+    shootCd: 0
+    elite: 1
+    nameKey: elite_crackedGolem
+  - id: eliteBatQueen
+    hp: 360
+    speed: 200
+    damage: 14
+    xp: 0
+    radius: 26
+    behavior: 1
+    range: 0
+    shootCd: 0
+    elite: 1
+    nameKey: elite_batQueen
+  - id: boss
+    hp: 4000
+    speed: 100
+    damage: 25
+    xp: 0
+    radius: 46
+    behavior: 4
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
+  weapons:
+  - id: lightArrow
+    element: 6
+    form: 0
+    damage: 12
+    cooldown: 0.8
+    count: 1
+    pierce: 0
+    area: 1
+    speed: 520
+    life: 1.2
+    range: 0
+    jumps: 0
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: twinEcho
+    evolutionKey: evo_holyRain
+  - id: flameBolt
+    element: 1
+    form: 0
+    damage: 18
+    cooldown: 1.4
+    count: 1
+    pierce: 0
+    area: 1.1
+    speed: 440
+    life: 1.4
+    range: 0
+    jumps: 0
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: fireGauntlet
+    evolutionKey: evo_rainOfLight
+  - id: earthOrbit
+    element: 3
+    form: 1
+    damage: 9
+    cooldown: 0.5
+    count: 2
+    pierce: 99
+    area: 1.5
+    speed: 0
+    life: 0
+    range: 0
+    jumps: 0
+    radius: 26
+    orbitRadius: 66
+    orbitSpeed: 2.4
+    triggerRadius: 0
+    pairedPassive: runeMirror
+    evolutionKey: evo_eclipseRing
+  - id: chainLightning
+    element: 5
+    form: 2
+    damage: 14
+    cooldown: 1.6
+    count: 3
+    pierce: 0
+    area: 1
+    speed: 0
+    life: 0
+    range: 340
+    jumps: 3
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: hourglass
+    evolutionKey: evo_endlessStorm
+  - id: dewAura
+    element: 2
+    form: 3
+    damage: 5
+    cooldown: 0.8
+    count: 1
+    pierce: 99
+    area: 1.6
+    speed: 0
+    life: 0
+    range: 0
+    jumps: 0
+    radius: 88
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: dawnLeaf
+    evolutionKey: evo_smallSun
+  - id: runeMine
+    element: 3
+    form: 4
+    damage: 24
+    cooldown: 2.2
+    count: 1
+    pierce: 0
+    area: 1.3
+    speed: 0
+    life: 14
+    range: 0
+    jumps: 0
+    radius: 62
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 44
+    pairedPassive: oldCrystal
+    evolutionKey: evo_runeField
+  passives:
+  - id: ironHeart
+    maxHp: 20
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: windBoots
+    maxHp: 0
+    speedMul: 0.08
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: magnetStone
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0.3
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: fireGauntlet
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0.1
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: hourglass
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: -0.08
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: moonArmor
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 1
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: dawnLeaf
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0.4
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+  - id: runeMirror
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0.12
+    durationMul: 0
+    projectileAdd: 0
+  - id: oldCrystal
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0.15
+    projectileAdd: 0
+  - id: twinEcho
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 1
+  characters:
+  - id: lira
+    weaponId: lightArrow
+    maxHpMod: 0
+    speedMul: 1
+    dashCdMul: 1
+    armor: 0
+    hitInvuln: 0
+    passiveAreaPer5Levels: 0.1
+  - id: brann
+    weaponId: earthOrbit
+    maxHpMod: 40
+    speedMul: 0.95
+    dashCdMul: 1
+    armor: 1
+    hitInvuln: 0.5
+    passiveAreaPer5Levels: 0
+  - id: sefa
+    weaponId: chainLightning
+    maxHpMod: -20
+    speedMul: 1.15
+    dashCdMul: 0.7
+    armor: 0
+    hitInvuln: 0
+    passiveAreaPer5Levels: 0
+  areas:
+  - id: hutanSenja
+    nightLength: 600
+    chestKillEvery: 200
+    finalWaveCount: 30
+    scalingMul: 1
+    groundA: {r: 0.086, g: 0.125, b: 0.18, a: 1}
+    groundB: {r: 0.063, g: 0.094, b: 0.141, a: 1}
+    bands:
+    - from: 0
+      to: 60
+      rate: 2
+      pool:
+      - shadow
+    - from: 60
+      to: 180
+      rate: 4.5
+      pool:
+      - shadow
+      - bat
+    - from: 180
+      to: 300
+      rate: 7.5
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+    - from: 300
+      to: 480
+      rate: 11
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+      - charger
+    - from: 480
+      to: 600
+      rate: 16
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+      - charger
+  - id: reruntuhanKristal
+    nightLength: 600
+    chestKillEvery: 180
+    finalWaveCount: 36
+    scalingMul: 1.3
+    groundA: {r: 0.141, g: 0.102, b: 0.2, a: 1}
+    groundB: {r: 0.102, g: 0.071, b: 0.149, a: 1}
+    bands:
+    - from: 0
+      to: 120
+      rate: 4
+      pool:
+      - shadow
+      - bat
+      - charger
+    - from: 120
+      to: 300
+      rate: 8
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+      - charger
+    - from: 300
+      to: 480
+      rate: 12
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+      - charger
+    - from: 480
+      to: 600
+      rate: 18
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+      - charger
+  trials:
+  - id: none
+    rewardMul: 1
+    enemySpeedMul: 1
+    enemyHpMul: 1
+    spawnMul: 1
+    playerHpMul: 1
+  - id: swiftNight
+    rewardMul: 1.5
+    enemySpeedMul: 1.15
+    enemyHpMul: 1
+    spawnMul: 1
+    playerHpMul: 1
+  - id: thickHides
+    rewardMul: 1.5
+    enemySpeedMul: 1
+    enemyHpMul: 1.25
+    spawnMul: 1
+    playerHpMul: 1
+  - id: hungryDark
+    rewardMul: 1.8
+    enemySpeedMul: 1.1
+    enemyHpMul: 1.15
+    spawnMul: 1
+    playerHpMul: 1
+  - id: glassLantern
+    rewardMul: 1.8
+    enemySpeedMul: 1
+    enemyHpMul: 1
+    spawnMul: 1
+    playerHpMul: 0.75
+  - id: endlessHorde
+    rewardMul: 2
+    enemySpeedMul: 1
+    enemyHpMul: 1
+    spawnMul: 1.3
+    playerHpMul: 1
+  relics:
+  - id: dashTrail
+    rune: 0
+    gradeWeights: 320000001e0000000f00000005000000
+  - id: killExplode
+    rune: 0
+    gradeWeights: 370000001c0000000c00000005000000
+  - id: manaHarvest
+    rune: 0
+    gradeWeights: 32000000200000000d00000005000000
+  - id: thornWard
+    rune: 0
+    gradeWeights: 3c000000190000000b00000004000000
+  - id: eliteSense
+    rune: 0
+    gradeWeights: 3c000000190000000a00000005000000
+  - id: greedSigil
+    rune: 0
+    gradeWeights: 2d000000230000000f00000005000000
+  - id: secondWind
+    rune: 0
+    gradeWeights: 46000000140000000800000002000000
+  - id: runeOfEmbers
+    rune: 1
+    gradeWeights: 370000001e0000000b00000004000000
+  - id: runeOfTides
+    rune: 1
+    gradeWeights: 370000001e0000000b00000004000000
+  - id: runeOfDawn
+    rune: 1
+    gradeWeights: 41000000180000000900000002000000
+  researchNodes:
+  - id: vitality_1
+    branch: vitality
+    tier: 1
+    stat: maxHp
+    perTier: 5
+    cost: 30
+  - id: vitality_2
+    branch: vitality
+    tier: 2
+    stat: maxHp
+    perTier: 5
+    cost: 45
+  - id: vitality_3
+    branch: vitality
+    tier: 3
+    stat: maxHp
+    perTier: 5
+    cost: 68
+  - id: vitality_4
+    branch: vitality
+    tier: 4
+    stat: maxHp
+    perTier: 5
+    cost: 101
+  - id: vitality_5
+    branch: vitality
+    tier: 5
+    stat: maxHp
+    perTier: 5
+    cost: 152
+  - id: power_1
+    branch: power
+    tier: 1
+    stat: damageMul
+    perTier: 0.03
+    cost: 40
+  - id: power_2
+    branch: power
+    tier: 2
+    stat: damageMul
+    perTier: 0.03
+    cost: 60
+  - id: power_3
+    branch: power
+    tier: 3
+    stat: damageMul
+    perTier: 0.03
+    cost: 90
+  - id: power_4
+    branch: power
+    tier: 4
+    stat: damageMul
+    perTier: 0.03
+    cost: 135
+  - id: power_5
+    branch: power
+    tier: 5
+    stat: damageMul
+    perTier: 0.03
+    cost: 202
+  - id: magnet_1
+    branch: magnet
+    tier: 1
+    stat: magnetMul
+    perTier: 0.08
+    cost: 25
+  - id: magnet_2
+    branch: magnet
+    tier: 2
+    stat: magnetMul
+    perTier: 0.08
+    cost: 38
+  - id: magnet_3
+    branch: magnet
+    tier: 3
+    stat: magnetMul
+    perTier: 0.08
+    cost: 56
+  - id: magnet_4
+    branch: magnet
+    tier: 4
+    stat: magnetMul
+    perTier: 0.08
+    cost: 84
+  - id: magnet_5
+    branch: magnet
+    tier: 5
+    stat: magnetMul
+    perTier: 0.08
+    cost: 127
+  - id: luck_1
+    branch: luck
+    tier: 1
+    stat: luck
+    perTier: 0.05
+    cost: 45
+  - id: luck_2
+    branch: luck
+    tier: 2
+    stat: luck
+    perTier: 0.05
+    cost: 68
+  - id: luck_3
+    branch: luck
+    tier: 3
+    stat: luck
+    perTier: 0.05
+    cost: 101
+  - id: luck_4
+    branch: luck
+    tier: 4
+    stat: luck
+    perTier: 0.05
+    cost: 152
+  - id: luck_5
+    branch: luck
+    tier: 5
+    stat: luck
+    perTier: 0.05
+    cost: 228
+  - id: speed_1
+    branch: speed
+    tier: 1
+    stat: speedMul
+    perTier: 0.02
+    cost: 30
+  - id: speed_2
+    branch: speed
+    tier: 2
+    stat: speedMul
+    perTier: 0.02
+    cost: 45
+  - id: speed_3
+    branch: speed
+    tier: 3
+    stat: speedMul
+    perTier: 0.02
+    cost: 68
+  - id: speed_4
+    branch: speed
+    tier: 4
+    stat: speedMul
+    perTier: 0.02
+    cost: 101
+  - id: speed_5
+    branch: speed
+    tier: 5
+    stat: speedMul
+    perTier: 0.02
+    cost: 152
+  - id: armor_1
+    branch: armor
+    tier: 1
+    stat: armor
+    perTier: 1
+    cost: 50
+  - id: armor_2
+    branch: armor
+    tier: 2
+    stat: armor
+    perTier: 1
+    cost: 75
+  - id: armor_3
+    branch: armor
+    tier: 3
+    stat: armor
+    perTier: 1
+    cost: 112
+  - id: armor_4
+    branch: armor
+    tier: 4
+    stat: armor
+    perTier: 1
+    cost: 169
+  - id: armor_5
+    branch: armor
+    tier: 5
+    stat: armor
+    perTier: 1
+    cost: 253
+  - id: regen_1
+    branch: regen
+    tier: 1
+    stat: regen
+    perTier: 0.1
+    cost: 35
+  - id: regen_2
+    branch: regen
+    tier: 2
+    stat: regen
+    perTier: 0.1
+    cost: 52
+  - id: regen_3
+    branch: regen
+    tier: 3
+    stat: regen
+    perTier: 0.1
+    cost: 79
+  - id: regen_4
+    branch: regen
+    tier: 4
+    stat: regen
+    perTier: 0.1
+    cost: 118
+  - id: regen_5
+    branch: regen
+    tier: 5
+    stat: regen
+    perTier: 0.1
+    cost: 177
+  - id: duration_1
+    branch: duration
+    tier: 1
+    stat: durationMul
+    perTier: 0.05
+    cost: 30
+  - id: duration_2
+    branch: duration
+    tier: 2
+    stat: durationMul
+    perTier: 0.05
+    cost: 45
+  - id: duration_3
+    branch: duration
+    tier: 3
+    stat: durationMul
+    perTier: 0.05
+    cost: 68
+  - id: duration_4
+    branch: duration
+    tier: 4
+    stat: durationMul
+    perTier: 0.05
+    cost: 101
+  - id: duration_5
+    branch: duration
+    tier: 5
+    stat: durationMul
+    perTier: 0.05
+    cost: 152
