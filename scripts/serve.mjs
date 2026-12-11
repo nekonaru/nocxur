@@ -24,12 +24,17 @@ const server = createServer(async (req, res) => {
     let path = decodeURIComponent(url.pathname);
     if (path === '/') path = '/index.html';
     const filePath = normalize(join(root, path));
-    if (!filePath.startsWith(root)) {
+    const segments = filePath.slice(root.length).split(/[\\/]+/).filter(Boolean);
+    if (!filePath.startsWith(root) || segments.some((s) => s.startsWith('.'))) {
       res.writeHead(403).end('Forbidden');
       return;
     }
     const body = await readFile(filePath);
-    res.writeHead(200, { 'Content-Type': types[extname(filePath)] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': types[extname(filePath)] || 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'",
+    });
     res.end(body);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
