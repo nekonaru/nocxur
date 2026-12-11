@@ -43,7 +43,7 @@
 
 ## About
 
-**Nocxur** is a landscape roguelike survival game for the browser. You are the last Lantern Keeper holding one arena through a ten minute night: weapons fire on their own, you steer, dodge, and dash. Kills drop XP gems and mana balls, level ups offer 1 of 3 cards, and the night ends at dawn with a final boss and a final wave. Between runs, coins, research points, and class points unlock permanent growth, new characters, and new areas. The full design, including the fusion and element systems, lives in [`docs/design/nocxur-v2.3.md`](docs/design/nocxur-v2.3.md).
+**Nocxur** is a landscape roguelike survival game for the browser. You are the last Lantern Keeper holding one arena through a ten minute night: weapons fire on their own, you steer, dodge, and dash. Kills drop XP gems and mana balls, level ups offer 1 of 3 cards, and the night ends at dawn with a final boss and a final wave. Between runs, coins, research points, and class points unlock permanent growth, new characters, and new areas.
 
 > _"Survive the night. Fuse the elements. Welcome the dawn."_
 
@@ -228,10 +228,8 @@ nocxur/
 │       ├── input.js              # keyboard and touch joystick input
 │       ├── audio.js              # tiny WebAudio sound effects with a concurrency cap
 │       └── strings.js            # English (source) and Indonesian UI strings
-├── docs/
-│   ├── design/
-│   │   └── nocxur-v2.3.md        # full design document v2.3
-│   └── specs/
+└── docs/
+    └── specs/
 │       └── mvp.md                # playable MVP spec with machine checkable criteria
 ├── scripts/
 │   ├── serve.mjs                 # zero dependency local server (npm start)
@@ -352,7 +350,7 @@ Survive to minute 10, defeat the final boss (Penjaga Kegelapan), then clear the 
 
 ## Disclaimer
 
-Nocxur is an independent original project. It is not affiliated with or endorsed by LEME or the makers of Magic Survival. Level design patterns inspired by the survival roguelike genre are implemented from original code, art, text, and numbers in this repository.
+Nocxur is an independent original project. All code, art, text, names, and numbers in this repository were created for Nocxur.
 
 ---
 

@@ -1,9 +1,9 @@
 # Spec: Nocxur playable MVP (v0.1.0)
 
-Source design: `docs/design/nocxur-v2.3.md` (merged Nocxur x Magic Survival design).
+Status: playable MVP shipped as v0.1.0, with the native Unity port living under `unity/`.
 Engine note: no Unity Editor exists in the working environment, so the MVP ships as a
-zero-dependency HTML5 Canvas game. Module boundaries mirror the design document
-(data, simulation, renderer, input, UI, save) so the systems port to Unity later.
+zero-dependency HTML5 Canvas game. Module boundaries separate data, simulation,
+renderer, input, UI, and save so the systems port to Unity later.
 
 ## Goal
 
@@ -15,7 +15,7 @@ elites and a final boss gate the win, and results feed permanent progression
 ## Done criteria (machine checkable)
 
 1. `node --test tests/` passes. Tests cover: seeded RNG determinism, XP curve growth,
-   stat clamps from section 18.10, armor damage formula, time scaling of enemy HP,
+   stat clamps from the safe limit table, armor damage formula, time scaling of enemy HP,
    level-up card uniqueness, fusion eligibility, element reaction conduction,
    mana meter fill and ultimate release, boss phase thresholds, save checksum
    tamper detection.

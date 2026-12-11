@@ -1,5 +1,5 @@
 // Tiny WebAudio synth for UI and combat blips. Style: short square and triangle tones.
-// A hard concurrent cap mirrors the design rule for simultaneous sounds.
+// A hard concurrent cap limits simultaneous sounds.
 
 export class SoundBank {
   constructor() {

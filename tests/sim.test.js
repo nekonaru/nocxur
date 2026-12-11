@@ -19,7 +19,7 @@ test('xp curve grows with level', () => {
   assert.equal(xpForLevel(1), 9);
 });
 
-test('stat clamps from design section 18.10 hold', () => {
+test('stat clamps hold at safe limits', () => {
   assert.equal(resolveStat('cooldownMul', 1, -10, 1), STAT_LIMITS.cooldownMul[0]);
   assert.equal(resolveStat('projectileCount', 99, 0, 1), STAT_LIMITS.projectileCount[1]);
   assert.equal(resolveStat('areaMul', 1, 0, 10), STAT_LIMITS.areaMul[1]);

@@ -43,7 +43,7 @@
 
 ## Tentang
 
-**Nocxur** adalah game roguelike survival lanskap untuk browser. Kamu adalah Penjaga Lentera terakhir yang bertahan satu arena selama satu malam sepuluh menit: senjata menembak sendiri, kamu yang mengemudi, menghindar, dan dash. Musuh yang mati menjatuhkan permata XP dan mana ball, naik level memberi pilihan 1 dari 3 kartu, dan malam berakhir di fajar dengan bos akhir dan final wave. Antar run, koin, poin research, dan poin class membuka pertumbuhan permanen, karakter baru, dan area baru. Desain lengkapnya, termasuk sistem fusi dan elemen, ada di [`docs/design/nocxur-v2.3.md`](docs/design/nocxur-v2.3.md).
+**Nocxur** adalah game roguelike survival lanskap untuk browser. Kamu adalah Penjaga Lentera terakhir yang bertahan satu arena selama satu malam sepuluh menit: senjata menembak sendiri, kamu yang mengemudi, menghindar, dan dash. Musuh yang mati menjatuhkan permata XP dan mana ball, naik level memberi pilihan 1 dari 3 kartu, dan malam berakhir di fajar dengan bos akhir dan final wave. Antar run, koin, poin research, dan poin class membuka pertumbuhan permanen, karakter baru, dan area baru.
 
 > _"Bertahan semalam. Leburkan elemen. Sambut fajar."_
 
@@ -228,10 +228,8 @@ nocxur/
 │       ├── input.js              # input keyboard dan joystick sentuh
 │       ├── audio.js              # efek suara WebAudio mungil dengan batas bersamaan
 │       └── strings.js            # string UI Inggris (sumber) dan Indonesia
-├── docs/
-│   ├── design/
-│   │   └── nocxur-v2.3.md        # dokumen desain lengkap v2.3
-│   └── specs/
+└── docs/
+    └── specs/
 │       └── mvp.md                # spesifikasi MVP yang bisa dimainkan dengan kriteria teruji mesin
 ├── scripts/
 │   ├── serve.mjs                 # server lokal tanpa dependensi (npm start)
@@ -352,7 +350,7 @@ Bertahan sampai menit 10, kalahkan bos akhir (Penjaga Kegelapan), lalu clear fin
 
 ## Sangkalan
 
-Nocxur adalah proyek orisinal yang independen. Proyek ini tidak terafiliasi dengan atau didukung oleh LEME maupun pembuat Magic Survival. Pola desain level yang terinspirasi konvensi genre roguelike survival diimplementasikan dari kode, seni, teks, dan angka asli di repo ini.
+Nocxur adalah proyek independen yang orisinal. Seluruh kode, seni, teks, nama, dan angka di repo ini dibuat untuk Nocxur.
 
 ---
 

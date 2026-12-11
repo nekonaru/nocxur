@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Nocxur.Core
 {
-    // Single home for the safe-limit table from design section 18.10.
+    // Single home for the safe-limit table.
     // Every stat in the game resolves through here, never ad hoc.
     public static class StatRules
     {

@@ -1,5 +1,5 @@
-// Balance data for Nocxur. Mirrors the ScriptableObject plan in the design doc:
-// every number that tunes gameplay lives here, never inside system code.
+// Balance data for Nocxur: every number that tunes gameplay lives here,
+// never inside system code.
 
 export const CAPS = {
   enemies: 300,

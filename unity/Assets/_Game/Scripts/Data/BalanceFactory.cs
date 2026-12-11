@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nocxur.Data
 {
     // Creates the default balance set in code. Numbers mirror src/data.js in the
-    // web build so the Unity port plays the same until designers retune assets.
+    // web build so the Unity build plays the same until assets are retuned.
     public static class BalanceFactory
     {
         public static GameDatabase CreateDatabase()
