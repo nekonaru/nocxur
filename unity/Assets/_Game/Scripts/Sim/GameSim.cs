@@ -296,7 +296,7 @@ namespace Nocxur.Sim
 
         private (float, float) SpawnPos()
         {
-            float a = Rng.Next() * Math.PI * 2f;
+            float a = (float)(Rng.Next() * Math.PI * 2f);
             float d = Rng.Range(620f, 780f);
             return (PlayerX + (float)Math.Cos(a) * d, PlayerY + (float)Math.Sin(a) * d);
         }
@@ -551,7 +551,7 @@ namespace Nocxur.Sim
                     owned.orbPoints.Clear();
                     for (int i = 0; i < w.count; i++)
                     {
-                        float a = owned.orbitAngle + i * Math.PI * 2f / w.count;
+                        float a = (float)(owned.orbitAngle + i * Math.PI * 2f / w.count);
                         float ox = PlayerX + (float)Math.Cos(a) * wdata.orbitRadius * stats.areaMul;
                         float oy = PlayerY + (float)Math.Sin(a) * wdata.orbitRadius * stats.areaMul;
                         owned.orbPoints.Add(new Vector2Like(ox, oy));
@@ -724,7 +724,7 @@ namespace Nocxur.Sim
                             int n = phase == 1 ? 10 : 14;
                             for (int i = 0; i < n && EnemyBullets.Count < CapEnemyBullets; i++)
                             {
-                                float a = i * Math.PI * 2f / n + Time;
+                                float a = (float)(i * Math.PI * 2f / n + Time);
                                 EnemyBullets.Add(new Bullet { id = NextId(), x = e.x, y = e.y, vx = (float)Math.Cos(a) * 150f, vy = (float)Math.Sin(a) * 150f, damage = e.damage * 0.6f, radius = 9f, life = 5f });
                             }
                             if (phase >= 2)

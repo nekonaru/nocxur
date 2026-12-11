@@ -283,7 +283,7 @@ namespace Nocxur.Presentation
             killText.rectTransform.offsetMin = new Vector2(-260f, 0f);
             coinText = UiFactory.MakeText(right.transform, "", 24, UiFactory.Gold, TextAnchor.MiddleRight);
             coinText.rectTransform.offsetMin = new Vector2(-160f, 0f);
-            pauseButton = UiFactory.MakeButton(topRightButtonHost(right), T("pause"), TogglePause, 52f);
+            pauseButton = UiFactory.MakeButton(topRightButtonHost(right.transform), T("pause"), TogglePause, 52f);
             pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
 
             var touchRoot = UiFactory.Panel(root, "TouchBtns", Color.clear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-190f, 90f), new Vector2(-16f, 260f));
@@ -384,7 +384,7 @@ namespace Nocxur.Presentation
                 {
                     anyLeft = true;
                     if (input.GetStick() == null) input.SetStick(new TouchscreenStick());
-                    input.GetStick().UpdateFromTouch(touch.fingerIndex, pos, maxRadius);
+                    input.GetStick().UpdateFromTouch((int)touch.touchId, pos, maxRadius);
                 }
             }
             if (!anyLeft) input.SetStick(null);
@@ -649,8 +649,7 @@ namespace Nocxur.Presentation
                 var img = ultButton.GetComponent<Image>();
                 if (img != null) img.color = sim.Mana >= 100f ? UiFactory.Cyan : UiFactory.ButtonBg;
             }
-            if (weaponIconsRoot != null)
-                weaponIconsRoot.GetComponent<HorizontalLayoutGroup>().SetLayoutDirty();
+            // Weapon chips are rebuilt by the HUD layout when the run starts.
         }
 
         private static string FormatTime(int sec)

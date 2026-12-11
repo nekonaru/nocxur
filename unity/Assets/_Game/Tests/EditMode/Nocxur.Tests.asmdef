@@ -2,7 +2,7 @@
     "name": "Nocxur.Tests",
     "rootNamespace": "Nocxur.Tests",
     "references": [
-        "Assembly-CSharp"
+        "Nocxur.Runtime"
     ],
     "includePlatforms": [
         "Editor"
