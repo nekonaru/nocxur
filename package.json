@@ -1,0 +1,15 @@
+{
+  "name": "nocxur",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Survive a ten minute night of escalating waves, fuse elemental skills, and grow permanent power between runs. Fully offline.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

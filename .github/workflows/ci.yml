@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Syntax check all JavaScript
+        run: |
+          for f in $(find src scripts tests -name '*.mjs' -o -name '*.js'); do node --check "$f"; done
+      - name: Verify (tests and dash rule)
+        run: npm run verify
