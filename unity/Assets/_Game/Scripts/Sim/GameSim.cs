@@ -873,12 +873,13 @@ namespace Nocxur.Sim
             bool reacted = false;
             if (element == ElementId.Lightning && enemy.wet > 0f)
             {
+                int chained = 0;
                 foreach (var t in EnemiesWithin(enemy.x, enemy.y, 240f))
                 {
-                    if (t.dead || t.wet <= 0f) continue;
+                    if (t.dead || t.id == enemy.id || t.wet <= 0f || chained >= 3) continue;
                     DamageEnemy(t, dmg * 0.5f, ElementId.Storm, stats, true);
                     reacted = true;
-                    break;
+                    chained++;
                 }
             }
             else if (element == ElementId.Earth && enemy.frozen > 0f)
