@@ -374,5 +374,47 @@ namespace Nocxur.Tests
             Assert.Greater(sim.Time, 55f);
         }
 
+        [Test]
+        public void BomberExplodesNearPlayer()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 67);
+            sim.PlayerHp = 1000f;
+            var bomber = sim.SpawnEnemy("bomber", sim.PlayerX + 40f, sim.PlayerY);
+            var bystander = sim.SpawnEnemy("golem", sim.PlayerX + 90f, sim.PlayerY);
+            float hpBefore = bystander.hp;
+            for (int i = 0; i < 120 && !bomber.dead; i++) sim.Update(0.05f, InputFrame.None);
+            Assert.IsTrue(bomber.dead);
+            Assert.Less(bystander.hp, hpBefore);
+        }
+
+        [Test]
+        public void BossChargesInPhase2()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 71);
+            var boss = sim.SpawnEnemy("boss", sim.PlayerX + 300f, sim.PlayerY);
+            boss.hp = boss.maxHp * 0.5f;
+            bool sawWindup = false;
+            for (int i = 0; i < 600; i++)
+            {
+                sim.Update(0.05f, InputFrame.None);
+                if (sim.State == SimState.LevelUp || sim.State == SimState.Blessing) sim.ApplyChoice(sim.PendingChoices[0]);
+                else if (sim.State == SimState.Chest) sim.ChooseRelic(0);
+                else if (sim.State == SimState.Kurnia) sim.ApplyChoice(sim.PendingKurnia[0]);
+                if (boss.chargeState == "windup" || boss.chargeState == "charging") { sawWindup = true; break; }
+                if (boss.dead) break;
+            }
+            Assert.IsTrue(sawWindup);
+        }
+
+        [Test]
+        public void LiraUltimateHeals()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 73);
+            sim.PlayerHp = 20f;
+            sim.Mana = 100f;
+            Assert.IsTrue(sim.ReleaseUltimate());
+            Assert.Greater(sim.PlayerHp, 20f);
+        }
+
     }
 }

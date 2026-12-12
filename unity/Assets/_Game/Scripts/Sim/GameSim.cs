@@ -46,6 +46,8 @@ namespace Nocxur.Sim
         public string chargeState = "chase";
         public float chargeTimer;
         public float chargeDirX, chargeDirY;
+        public float fuseTimer;
+        public float bossChargeCd = 4f;
         public float hitFlash;
         public float orbitHitCd;
         public float reactionCd;
@@ -832,8 +834,34 @@ namespace Nocxur.Sim
                     else if (e.behavior == EnemyBehavior.Boss)
                     {
                         int phase = BossPhaseOf(e.maxHp > 0f ? e.hp / e.maxHp : 1f);
-                        float bossSpeed = e.speed * speedMul * (phase == 3 ? 1.25f : 1f);
-                        e.x += ux * bossSpeed * dt; e.y += uy * bossSpeed * dt;
+                        if (phase >= 2)
+                        {
+                            e.bossChargeCd -= dt;
+                            e.chargeTimer -= dt;
+                            if (e.chargeState == "chase")
+                            {
+                                e.x += ux * e.speed * speedMul * dt;
+                                e.y += uy * e.speed * speedMul * dt;
+                                if (e.bossChargeCd <= 0f && dist < 520f) { e.chargeState = "windup"; e.chargeTimer = 0.8f; }
+                            }
+                            else if (e.chargeState == "windup")
+                            {
+                                e.chargeDirX = ux; e.chargeDirY = uy;
+                                if (e.chargeTimer <= 0f) { e.chargeState = "charging"; e.chargeTimer = 0.55f; }
+                            }
+                            else if (e.chargeState == "charging")
+                            {
+                                e.x += e.chargeDirX * e.speed * 5f * dt;
+                                e.y += e.chargeDirY * e.speed * 5f * dt;
+                                if (e.chargeTimer <= 0f) { e.chargeState = "rest"; e.chargeTimer = 1.2f; e.bossChargeCd = 5f; }
+                            }
+                            else if (e.chargeTimer <= 0f) e.chargeState = "chase";
+                        }
+                        else
+                        {
+                            float bossSpeed = e.speed * speedMul;
+                            e.x += ux * bossSpeed * dt; e.y += uy * bossSpeed * dt;
+                        }
                         e.bossTimer -= dt;
                         if (e.bossTimer <= 0f)
                         {
@@ -856,6 +884,35 @@ namespace Nocxur.Sim
                             }
                         }
                     }
+                    else if (e.type == "bomber")
+                    {
+                        if (dist < 85f)
+                        {
+                            e.fuseTimer += dt;
+                            e.x += ux * e.speed * 0.15f * dt;
+                            e.y += uy * e.speed * 0.15f * dt;
+                            if (e.fuseTimer >= 0.7f && !e.dead)
+                            {
+                                float boomRadius = 130f;
+                                if (invuln <= 0f && dist < boomRadius + 16f)
+                                {
+                                    float dmg = StatRules.DamageAfterArmor(e.damage, stats.armor);
+                                    PlayerHp -= dmg;
+                                    AddText(PlayerX, PlayerY - 26f, dmg, "#ff7a7a");
+                                }
+                                foreach (var other in EnemiesWithin(e.x, e.y, boomRadius))
+                                    if (other.id != e.id) DamageEnemy(other, 45f, ElementId.Fire, stats, true);
+                                Log.Add("bomber:explode");
+                                KillEnemy(e, stats);
+                            }
+                        }
+                        else
+                        {
+                            e.fuseTimer = Math.Max(0f, e.fuseTimer - dt * 2f);
+                            e.x += ux * e.speed * speedMul * dt;
+                            e.y += uy * e.speed * speedMul * dt;
+                        }
+                    }
                     else
                     {
                         e.x += ux * e.speed * speedMul * dt;
@@ -863,7 +920,7 @@ namespace Nocxur.Sim
                     }
                 }
 
-                if (dist < e.radius + 16f && invuln <= 0f && hitInvulnTimer <= 0f)
+                if (!e.dead && dist < e.radius + 16f && invuln <= 0f && hitInvulnTimer <= 0f)
                 {
                     float dmg = StatRules.DamageAfterArmor(e.damage, stats.armor);
                     PlayerHp -= dmg;
@@ -1474,6 +1531,19 @@ namespace Nocxur.Sim
             float dmg = 180f + Level * 14f;
             var element = Character.weaponId == "chainLightning" ? ElementId.Lightning : ElementId.Light;
             foreach (var e in new List<Enemy>(Enemies)) DamageEnemy(e, dmg, element, stats, true);
+            if (Character.id == "lira")
+            {
+                PlayerHp = Math.Min(stats.maxHp, PlayerHp + stats.maxHp * 0.25f);
+            }
+            else if (Character.id == "brann")
+            {
+                PlayerHp = Math.Min(stats.maxHp, PlayerHp + stats.maxHp * 0.1f);
+                invuln = Math.Max(invuln, 3f);
+            }
+            else if (Character.id == "sefa")
+            {
+                Mana = 30f;
+            }
             Log.Add("ultimate");
             return true;
         }

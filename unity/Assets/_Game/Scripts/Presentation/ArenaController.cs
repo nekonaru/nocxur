@@ -82,6 +82,11 @@ namespace Nocxur.Presentation
         private SimResult appliedBase;
         public GameSim SimForTests => sim;
         private bool merchantOpen;
+        private Image fadeImage;
+        private float fadeAlpha = 1f;
+        private Image hurtVignette;
+        private float hurtFlash;
+        private float lastHpView = 100f;
         private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
         private readonly Dictionary<int, Vector2> prevEnemyPos = new Dictionary<int, Vector2>();
@@ -486,6 +491,11 @@ namespace Nocxur.Presentation
             pauseRoot = MakeOverlay(root, "Pause");
             resultRoot = MakeOverlay(root, "Result");
             merchantRoot = MakeOverlay(root, "Merchant");
+            hurtVignette = MakeRadialVignette(root, new Color(0.72f, 0.08f, 0.08f));
+            fadeImage = UiFactory.MakeText(root, "", 10, Color.black).GetComponent<Image>();
+            fadeImage.color = new Color(0f, 0f, 0f, 1f);
+            fadeImage.raycastTarget = false;
+            UiFactory.SetRect(fadeImage.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             for (int i = 0; i < 30; i++)
             {
                 var dt = UiFactory.MakeText(root, "", 30, Color.white);
@@ -668,11 +678,10 @@ namespace Nocxur.Presentation
                 seen.Add(id);
                 if (!views.TryGetValue(id, out var go))
                 {
-                    go = new GameObject("View");
-                    go.transform.SetParent(viewRoot, false);
-                    go.AddComponent<SpriteRenderer>();
+                    go = GetFromPool(quadSprite, 1f, 1f, Color.white, 0);
                     views[id] = go;
                 }
+                go.transform.rotation = Quaternion.identity;
                 place(item, go);
             }
             var stale = new List<int>();
@@ -682,8 +691,8 @@ namespace Nocxur.Presentation
 
         private void ReleaseToPoolFromDict(GameObject go)
         {
-            // Views in dictionaries are owned, destroy instead of pooling mixed types.
-            Destroy(go);
+            // Views are pooled and reconfigured by place() on reuse.
+            ReleaseToPool(go);
         }
 
         private Color ElementColor(ElementId element)
@@ -859,6 +868,31 @@ namespace Nocxur.Presentation
             var stale = new List<long>();
             foreach (var kv in decorViews) if (!wanted.Contains(kv.Key)) stale.Add(kv.Key);
             foreach (long key in stale) { Destroy(decorViews[key]); decorViews.Remove(key); }
+        }
+
+        private Image MakeRadialVignette(Transform parent, Color edgeColor)
+        {
+            var tex = new Texture2D(128, 128, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < 128; y++)
+            {
+                for (int x = 0; x < 128; x++)
+                {
+                    float dx = (x - 64f) / 64f;
+                    float dy = (y - 64f) / 64f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01((d - 0.5f) / 0.5f);
+                    tex.SetPixel(x, y, new Color(edgeColor.r, edgeColor.g, edgeColor.b, a));
+                }
+            }
+            tex.Apply();
+            var go = new GameObject("HurtVignette");
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = Sprite.Create(tex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 16f);
+            img.color = new Color(1f, 1f, 1f, 0f);
+            img.raycastTarget = false;
+            UiFactory.SetRect(img.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            return img;
         }
 
         private void SyncViews()
@@ -1084,6 +1118,23 @@ namespace Nocxur.Presentation
             coinText.text = $"{sim.RunCoins}";
             manaBar.fillAmount = sim.Mana / 100f;
             manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"Mana {Mathf.Floor(sim.Mana)}%";
+            if (fadeImage != null && fadeImage.gameObject.activeSelf)
+            {
+                fadeAlpha = Mathf.Max(0f, fadeAlpha - Time.deltaTime * 2.2f);
+                fadeImage.color = new Color(0f, 0f, 0f, fadeAlpha);
+                if (fadeAlpha <= 0f) fadeImage.gameObject.SetActive(false);
+            }
+            if (sim.PlayerHp < lastHpView - 0.5f) hurtFlash = Mathf.Min(1f, hurtFlash + 0.55f);
+            lastHpView = sim.PlayerHp;
+            hurtFlash = Mathf.Max(0f, hurtFlash - Time.deltaTime * 1.6f);
+            if (hurtVignette != null)
+            {
+                float lowHp = sim.PlayerHp < stats.maxHp * 0.3f ? 0.16f + 0.1f * Mathf.Sin(Time.time * 6f) : 0f;
+                float alpha = Mathf.Min(0.75f, hurtFlash * 0.55f + lowHp);
+                var hc = hurtVignette.color;
+                hc.a = alpha;
+                hurtVignette.color = hc;
+            }
             if (dashButton != null)
             {
                 dashButton.interactable = sim.dashCd <= 0f && save.settings.dashEnabled;

@@ -35,6 +35,7 @@ namespace Nocxur.Data
                 E("golem", 60, 90f, 12f, 4, 22f, EnemyBehavior.Chase),
                 E("archer", 14, 120f, 6f, 3, 13f, EnemyBehavior.Ranged, 300f, 3f),
                 E("charger", 18, 140f, 15f, 3, 15f, EnemyBehavior.Charger),
+                E("bomber", 14, 220f, 18f, 2, 14f, EnemyBehavior.Chase),
                 E("eliteCharger", 400, 140f, 20f, 0, 30f, EnemyBehavior.Charger, 0f, 0f, true, "elite_ashKnight"),
                 E("eliteSummoner", 380, 110f, 16f, 0, 28f, EnemyBehavior.Ranged, 340f, 2.4f, true, "elite_mistWitch"),
                 E("eliteTank", 520, 90f, 22f, 0, 34f, EnemyBehavior.Chase, 0f, 0f, true, "elite_crackedGolem"),
@@ -167,8 +168,8 @@ namespace Nocxur.Data
                         Band(0f, 60f, 2f, "shadow"),
                         Band(60f, 180f, 4.5f, "shadow", "bat"),
                         Band(180f, 300f, 7.5f, "shadow", "bat", "golem", "archer"),
-                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger"),
-                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger"),
+                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
+                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
                     },
                 },
                 new AreaData
@@ -178,9 +179,9 @@ namespace Nocxur.Data
                     bands = new[]
                     {
                         Band(0f, 120f, 4f, "shadow", "bat", "charger"),
-                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger"),
-                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger"),
-                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger"),
+                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
+                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
+                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
                     },
                 },
             };

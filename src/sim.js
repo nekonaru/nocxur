@@ -684,7 +684,7 @@ export class Sim {
         }
       }
       // Contact damage with i-frames
-      if (dist < e.radius + p.radius && p.invuln <= 0 && p.hitInvulnTimer <= 0) {
+      if (!e.dead && dist < e.radius + p.radius && p.invuln <= 0 && p.hitInvulnTimer <= 0) {
         const dmg = damageAfterArmor(e.damage, stats.armor);
         p.hp -= dmg;
         this.addText(p.x, p.y - 26, dmg, '#ff7a7a');

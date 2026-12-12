@@ -20,6 +20,8 @@ namespace Nocxur.UI
         private Text walletText;
         private Text selectionText;
         private Button continueButton;
+        private Image fadeImage;
+        private float fadeAlpha = 1f;
 
         private static string T(string key) => Localization.T(key);
 
@@ -116,6 +118,10 @@ namespace Nocxur.UI
             var hint = UiFactory.MakeText(list.transform, hintText, 24, new Color(0.56f, 0.63f, 0.79f));
             hint.GetComponent<LayoutElement>().preferredHeight = 84f;
 
+            fadeImage = UiFactory.MakeText(root, "", 10, Color.black).GetComponent<Image>();
+            fadeImage.color = new Color(0f, 0f, 0f, 1f);
+            fadeImage.raycastTarget = false;
+            UiFactory.SetRect(fadeImage.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             panelRoot = new GameObject("PanelRoot");
             panelRoot.transform.SetParent(root, false);
             panelRoot.SetActive(false);
@@ -124,6 +130,16 @@ namespace Nocxur.UI
             var pimg = panelRoot.AddComponent<Image>();
             pimg.color = new Color(0.016f, 0.012f, 0.047f, 0.72f);
             pimg.raycastTarget = true;
+        }
+
+        private void Update()
+        {
+            if (fadeImage != null && fadeImage.gameObject.activeSelf)
+            {
+                fadeAlpha = Mathf.Max(0f, fadeAlpha - Time.deltaTime * 2.2f);
+                fadeImage.color = new Color(0f, 0f, 0f, fadeAlpha);
+                if (fadeAlpha <= 0f) fadeImage.gameObject.SetActive(false);
+            }
         }
 
         private void RefreshMenuTexts()
