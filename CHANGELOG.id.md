@@ -20,7 +20,7 @@ Jenis musuh baru, steering separasi, malam harian, dan kenyamanan mobile, dirili
 
 ## Perbaikan bug
 
-- **Kunci lokalisasi duplikat.** String Malam Harian dan getaran terinsert ke kamus yang salah dan membuat startup crash dengan error kunci duplikat.
+- **Kunci lokalisasi duplikat.** String Malam Harian dan getaran masuk ke kamus yang salah dan membuat startup crash dengan error kunci duplikat.
 - **Skala quad tanah.** Quad tanah diskala terlalu besar, sehingga satu pengulangan tekstur memenuhi seperlima layar sebagai blok kasar.
 
 ## v0.6.0
