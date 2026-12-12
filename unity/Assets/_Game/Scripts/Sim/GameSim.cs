@@ -47,6 +47,7 @@ namespace Nocxur.Sim
         public float chargeTimer;
         public float chargeDirX, chargeDirY;
         public float fuseTimer;
+        public float armor;
         public float bossChargeCd = 4f;
         public float hitFlash;
         public float orbitHitCd;
@@ -96,6 +97,7 @@ namespace Nocxur.Sim
 
     public sealed class Bullet
     {
+        public bool poison;
         public int id; public float x, y, vx, vy, damage, radius, life;
     }
 
@@ -340,7 +342,7 @@ namespace Nocxur.Sim
                 id = NextId(), type = typeId, hp = hp, maxHp = hp,
                 speed = baseData.speed * (Trial.enemySpeedMul > 0 ? Trial.enemySpeedMul : 1f),
                 damage = damage, xp = baseData.xp, radius = baseData.radius,
-                behavior = baseData.behavior, elite = baseData.elite,
+                behavior = baseData.behavior, elite = baseData.elite, armor = baseData.armor,
                 x = pos.Item1, y = pos.Item2,
                 range = baseData.range, shootCd = baseData.shootCd,
                 shootTimer = Rng.Range(1f, 2.5f),
@@ -494,6 +496,7 @@ namespace Nocxur.Sim
             RebuildGrid();
             UpdateWeapons(dt, stats);
             UpdateEnemies(dt, stats);
+            SeparateEnemies();
             UpdateProjectiles(dt);
             UpdatePickups(dt, stats);
             UpdateZones(dt, stats);
@@ -798,7 +801,7 @@ namespace Nocxur.Sim
                         if (e.shootTimer <= 0f && dist < 560f && EnemyBullets.Count < CapEnemyBullets)
                         {
                             e.shootTimer = (e.shootCd > 0f ? e.shootCd : 3f) * (e.dazzled > 0f ? 1.6f : 1f) * (FogTimer > 0f ? 0.8f : 1f);
-                            EnemyBullets.Add(new Bullet { id = NextId(), x = e.x, y = e.y, vx = ux * 190f, vy = uy * 190f, damage = e.damage, radius = 8f, life = 4f });
+                            EnemyBullets.Add(new Bullet { id = NextId(), x = e.x, y = e.y, vx = ux * 190f, vy = uy * 190f, damage = e.damage, radius = 8f, life = 4f, poison = e.type == "spitter" });
                         }
                         if (e.summonEvery > 0f)
                         {
@@ -949,6 +952,11 @@ namespace Nocxur.Sim
                     AddText(PlayerX, PlayerY - 26f, b.damage, "#ff7a7a");
                 }
             }
+            foreach (var b in EnemyBullets)
+            {
+                if (b.life <= 0f && b.poison)
+                    Zones.Add(new Zone { id = NextId(), kind = "poison", x = b.x, y = b.y, radius = 46f, life = 3f });
+            }
             EnemyBullets.RemoveAll(b => b.life <= 0f);
 
             foreach (var hz in Hazards)
@@ -997,6 +1005,7 @@ namespace Nocxur.Sim
             if (crit) dmg *= 1.8f;
             // Fusion element override for fused weapons is presentation level; base element drives status.
             if (element == ElementId.Lightning && enemy.dazzled > 0f) dmg *= 1.5f;
+            if (enemy.armor > 0f) dmg = Math.Max(1f, dmg - enemy.armor);
             enemy.hp -= dmg;
             enemy.hitFlash = 1f;
             AddText(enemy.x, enemy.y - enemy.radius - 6f, dmg, crit ? "#ffd84d" : "#ffffff");
@@ -1179,6 +1188,38 @@ namespace Nocxur.Sim
             }
         }
 
+        public void SeparateEnemies()
+        {
+            if (grid == null) return;
+            foreach (var bucket in grid.Values)
+            {
+                for (int i = 0; i < bucket.Count; i++)
+                {
+                    for (int j = i + 1; j < bucket.Count; j++)
+                    {
+                        var a = bucket[i];
+                        var b = bucket[j];
+                        if (a.dead || b.dead) continue;
+                        float dx = b.x - a.x;
+                        float dy = b.y - a.y;
+                        float minDist = a.radius + b.radius;
+                        float d2 = dx * dx + dy * dy;
+                        if (d2 > 0.01f && d2 < minDist * minDist)
+                        {
+                            float d = (float)Math.Sqrt(d2);
+                            float push = (minDist - d) * 0.25f;
+                            float ux = dx / d;
+                            float uy = dy / d;
+                            a.x -= ux * push;
+                            a.y -= uy * push;
+                            b.x += ux * push;
+                            b.y += uy * push;
+                        }
+                    }
+                }
+            }
+        }
+
         private void UpdateProjectiles(float dt)
         {
             var stats = PlayerStats();
@@ -1235,6 +1276,21 @@ namespace Nocxur.Sim
             {
                 z.life -= dt;
                 z.tick -= dt;
+                if (z.kind == "poison" && z.tick <= 0f)
+                {
+                    z.tick = 0.5f;
+                    if (invuln <= 0f)
+                    {
+                        float dx = PlayerX - z.x;
+                        float dy = PlayerY - z.y;
+                        if (dx * dx + dy * dy < (z.radius + 16f) * (z.radius + 16f))
+                        {
+                            float dmgTick = StatRules.DamageAfterArmor(6f, stats.armor);
+                            PlayerHp -= dmgTick;
+                            AddText(PlayerX, PlayerY - 26f, dmgTick, "#9fe388");
+                        }
+                    }
+                }
                 if (z.kind == "dashTrail" && z.tick <= 0f)
                 {
                     z.tick = 0.5f;

@@ -11,6 +11,7 @@ namespace Nocxur.Save
         public string lang = "id";
         public bool sound = true;
         public bool dashEnabled = true;
+        public bool vibration = true;
         public float joystickSize = 1f;
         public float textScale = 1f;
         public int fpsCap = 60;

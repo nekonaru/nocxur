@@ -417,5 +417,44 @@ namespace Nocxur.Tests
             Assert.Greater(sim.PlayerHp, 20f);
         }
 
+        [Test]
+        public void BruteArmorReducesDamage()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 79);
+            var brute = sim.SpawnEnemy("brute", sim.PlayerX + 60f, sim.PlayerY);
+            float hpBefore = brute.hp;
+            sim.DamageEnemy(brute, 10f, ElementId.Fire, sim.PlayerStats());
+            Assert.AreEqual(7f, hpBefore - brute.hp, 0.001f);
+        }
+
+        [Test]
+        public void SpitterPoisonLeavesZone()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 83);
+            sim.EnemyBullets.Add(new Bullet { id = 4242, x = sim.PlayerX + 200f, y = sim.PlayerY, vx = 0f, vy = 0f, damage = 10f, radius = 8f, life = 0.01f, poison = true });
+            sim.Update(0.05f, InputFrame.None);
+            Assert.IsTrue(sim.Zones.Exists(z => z.kind == "poison"));
+        }
+
+        [Test]
+        public void SeparationPushesEnemiesApart()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 89);
+            var a = sim.SpawnEnemy("shadow", 100f, 100f);
+            var b = sim.SpawnEnemy("shadow", 104f, 100f);
+            sim.RebuildGrid();
+            sim.SeparateEnemies();
+            float dist = (float)System.Math.Sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+            Assert.Greater(dist, 4f);
+        }
+
+        [Test]
+        public void DailySeedMatchesDate()
+        {
+            int seed = BalanceFactory.DailySeed();
+            var now = System.DateTime.Now;
+            Assert.AreEqual(now.Year * 10000 + now.Month * 100 + now.Day, seed);
+        }
+
     }
 }

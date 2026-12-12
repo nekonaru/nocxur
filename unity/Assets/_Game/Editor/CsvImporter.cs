@@ -74,6 +74,7 @@ namespace Nocxur.EditorTools
                 entry.damage = F(parts, h, "damage", entry.damage);
                 entry.xp = I(parts, h, "xp", entry.xp);
                 entry.radius = F(parts, h, "radius", entry.radius);
+                entry.armor = F(parts, h, "armor", entry.armor);
                 string behavior = Col(parts, h, "behavior");
                 if (Enum.TryParse(behavior, true, out EnemyBehavior parsed)) entry.behavior = parsed;
                 entry.range = F(parts, h, "range", entry.range);

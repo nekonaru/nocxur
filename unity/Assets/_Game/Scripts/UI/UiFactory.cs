@@ -90,6 +90,12 @@ namespace Nocxur.UI
             return canvas;
         }
 
+        public static void ApplyTextScale(float scale)
+        {
+            foreach (var scaler in Object.FindObjectsOfType<CanvasScaler>())
+                scaler.scaleFactor = Mathf.Max(0.7f, scale);
+        }
+
         public static GameObject Panel(Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
         {
             var go = new GameObject(name);

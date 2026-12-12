@@ -137,6 +137,7 @@ namespace Nocxur.Presentation
             BuildVignette();
             BuildPlayer();
             BuildHud();
+            UiFactory.ApplyTextScale(save.settings.textScale);
 
             RestoreSnapshot restore = null;
             if (SessionConfig.ResumeFromRestore && !string.IsNullOrEmpty(SessionConfig.RestoreJson))
@@ -158,6 +159,7 @@ namespace Nocxur.Presentation
             string trialId = restore != null ? restore.trial : SessionConfig.TrialId;
             int seed = restore != null ? restore.seed : (int)(DateTime.Now.Ticks % 100000000);
             int pathTier = save.classPaths.TryGetValue(charId, out int pt) ? pt : 0;
+            if (restore == null && SessionConfig.DailyNight) seed = BalanceFactory.DailySeed();
             var s = new GameSim(db, charId, areaId, trialId, seed == 0 ? 1 : seed, new HashSet<string>(save.bookmarksFusion), pathTier);
             s.ApplyResearchEffects(ResearchEffects());
             int path = save.classPaths.TryGetValue(charId, out int p) ? p : 0;
@@ -1157,7 +1159,11 @@ namespace Nocxur.Presentation
                 fadeImage.color = new Color(0f, 0f, 0f, fadeAlpha);
                 if (fadeAlpha <= 0f) fadeImage.gameObject.SetActive(false);
             }
-            if (sim.PlayerHp < lastHpView - 0.5f) hurtFlash = Mathf.Min(1f, hurtFlash + 0.55f);
+            if (sim.PlayerHp < lastHpView - 0.5f)
+            {
+                hurtFlash = Mathf.Min(1f, hurtFlash + 0.55f);
+                if (save.settings.vibration) Handheld.Vibrate();
+            }
             lastHpView = sim.PlayerHp;
             hurtFlash = Mathf.Max(0f, hurtFlash - Time.deltaTime * 1.6f);
             if (hurtVignette != null)

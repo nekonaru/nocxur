@@ -16,6 +16,7 @@ namespace Nocxur.Data
         public float damage;
         public int xp;
         public float radius;
+        public float armor;
         public EnemyBehavior behavior;
         public float range;
         public float shootCd;

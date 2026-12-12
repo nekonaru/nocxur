@@ -21,9 +21,9 @@ namespace Nocxur.Data
             return db;
         }
 
-        private static EnemyData E(string id, int hp, float speed, float damage, int xp, float radius, EnemyBehavior behavior, float range = 0f, float shootCd = 0f, bool elite = false, string nameKey = null)
+        private static EnemyData E(string id, int hp, float speed, float damage, int xp, float radius, EnemyBehavior behavior, float range = 0f, float shootCd = 0f, bool elite = false, string nameKey = null, float armor = 0f)
         {
-            return new EnemyData { id = id, hp = hp, speed = speed, damage = damage, xp = xp, radius = radius, behavior = behavior, range = range, shootCd = shootCd, elite = elite, nameKey = nameKey };
+            return new EnemyData { id = id, hp = hp, speed = speed, damage = damage, xp = xp, radius = radius, behavior = behavior, range = range, shootCd = shootCd, elite = elite, nameKey = nameKey, armor = armor };
         }
 
         public static EnemyData[] Enemies()
@@ -36,6 +36,8 @@ namespace Nocxur.Data
                 E("archer", 14, 120f, 6f, 3, 13f, EnemyBehavior.Ranged, 300f, 3f),
                 E("charger", 18, 140f, 15f, 3, 15f, EnemyBehavior.Charger),
                 E("bomber", 14, 220f, 18f, 2, 14f, EnemyBehavior.Chase),
+                E("brute", 220, 70f, 20f, 6, 26f, EnemyBehavior.Chase, 0f, 0f, false, null, 3f),
+                E("spitter", 20, 110f, 10f, 3, 13f, EnemyBehavior.Ranged, 340f, 3.4f),
                 E("eliteCharger", 400, 140f, 20f, 0, 30f, EnemyBehavior.Charger, 0f, 0f, true, "elite_ashKnight"),
                 E("eliteSummoner", 380, 110f, 16f, 0, 28f, EnemyBehavior.Ranged, 340f, 2.4f, true, "elite_mistWitch"),
                 E("eliteTank", 520, 90f, 22f, 0, 34f, EnemyBehavior.Chase, 0f, 0f, true, "elite_crackedGolem"),
@@ -251,6 +253,12 @@ namespace Nocxur.Data
                 }
             }
             return list.ToArray();
+        }
+
+        public static int DailySeed()
+        {
+            var now = System.DateTime.Now;
+            return now.Year * 10000 + now.Month * 100 + now.Day;
         }
 
         public static readonly string[] RelicGrades = { "common", "rare", "epic", "legendary" };

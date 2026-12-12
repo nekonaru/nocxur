@@ -32,6 +32,7 @@ namespace Nocxur.UI
             save = SaveSystem.Load();
             Localization.CurrentLang = save.settings.lang;
             Application.targetFrameRate = save.settings.fpsCap > 0 ? save.settings.fpsCap : 60;
+            UiFactory.ApplyTextScale(save.settings.textScale);
             QualitySettings.vSyncCount = 0;
 
             var canvas = UiFactory.MakeCanvas();
@@ -106,6 +107,11 @@ namespace Nocxur.UI
 
             UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 88f);
             continueButton = UiFactory.MakeButton(list.transform, T("continueRun"), ContinueRun, 64f);
+            UiFactory.MakeButton(list.transform, T("dailyNight"), () =>
+            {
+                SessionConfig.DailyNight = true;
+                StartNight();
+            }, 76f);
             UiFactory.MakeButton(list.transform, T("area"), OpenAreaPanel, 64f);
             UiFactory.MakeButton(list.transform, T("character"), OpenCharacterPanel, 64f);
             UiFactory.MakeButton(list.transform, T("research"), OpenResearchPanel, 64f);
@@ -169,6 +175,7 @@ namespace Nocxur.UI
         private void StartNight()
         {
             SessionConfig.ResumeFromRestore = false;
+            if (!SessionConfig.DailyNight) SessionConfig.DailyNight = false;
             SessionConfig.RestoreJson = null;
             Persist();
             SceneManager.LoadScene("Arena");
@@ -178,6 +185,7 @@ namespace Nocxur.UI
         {
             var json = SaveSystem.ReadRestore();
             if (json == null) return;
+            SessionConfig.DailyNight = false;
             SessionConfig.ResumeFromRestore = true;
             SessionConfig.RestoreJson = json;
             SceneManager.LoadScene("Arena");
@@ -458,6 +466,12 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsVibration")}: {(save.settings.vibration ? T("on") : T("off"))}", () =>
+                {
+                    save.settings.vibration = !save.settings.vibration;
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
                 UiFactory.MakeButton(list, $"{T("settingsDash")}: {(save.settings.dashEnabled ? T("on") : T("off"))}", () =>
                 {
                     save.settings.dashEnabled = !save.settings.dashEnabled;
@@ -480,6 +494,7 @@ namespace Nocxur.UI
                 var txt = UiFactory.MakeButton(list, $"{T("settingsText")}: {save.settings.textScale:0.0}", () =>
                 {
                     save.settings.textScale = save.settings.textScale >= 1.4f ? 0.9f : save.settings.textScale + 0.1f;
+                    UiFactory.ApplyTextScale(save.settings.textScale);
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);

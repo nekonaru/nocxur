@@ -9,5 +9,6 @@ namespace Nocxur.Core
         public static string TrialId = "none";
         public static string RestoreJson;
         public static bool ResumeFromRestore;
+        public static bool DailyNight;
     }
 }
