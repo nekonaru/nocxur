@@ -391,6 +391,7 @@ namespace Nocxur.Tests
         public void BossChargesInPhase2()
         {
             var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 71);
+            sim.PlayerHp = 999999f;
             var boss = sim.SpawnEnemy("boss", sim.PlayerX + 300f, sim.PlayerY);
             boss.hp = boss.maxHp * 0.5f;
             bool sawWindup = false;

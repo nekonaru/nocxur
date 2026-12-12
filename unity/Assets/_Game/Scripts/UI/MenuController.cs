@@ -118,7 +118,9 @@ namespace Nocxur.UI
             var hint = UiFactory.MakeText(list.transform, hintText, 24, new Color(0.56f, 0.63f, 0.79f));
             hint.GetComponent<LayoutElement>().preferredHeight = 84f;
 
-            fadeImage = UiFactory.MakeText(root, "", 10, Color.black).GetComponent<Image>();
+            var fadeGo = new GameObject("Fade");
+            fadeGo.transform.SetParent(root, false);
+            fadeImage = fadeGo.AddComponent<Image>();
             fadeImage.color = new Color(0f, 0f, 0f, 1f);
             fadeImage.raycastTarget = false;
             UiFactory.SetRect(fadeImage.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

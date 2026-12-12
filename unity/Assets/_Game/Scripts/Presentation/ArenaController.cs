@@ -492,7 +492,9 @@ namespace Nocxur.Presentation
             resultRoot = MakeOverlay(root, "Result");
             merchantRoot = MakeOverlay(root, "Merchant");
             hurtVignette = MakeRadialVignette(root, new Color(0.72f, 0.08f, 0.08f));
-            fadeImage = UiFactory.MakeText(root, "", 10, Color.black).GetComponent<Image>();
+            var fadeGo = new GameObject("Fade");
+            fadeGo.transform.SetParent(root, false);
+            fadeImage = fadeGo.AddComponent<Image>();
             fadeImage.color = new Color(0f, 0f, 0f, 1f);
             fadeImage.raycastTarget = false;
             UiFactory.SetRect(fadeImage.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
