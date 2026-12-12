@@ -89,7 +89,7 @@
 
 | Fitur | Deskripsi |
 |---------|-------------|
-| **Pixel art hasil generate** | Setiap sprite digambar oleh kode di repo ini, tanpa aset seni biner |
+| **Sprite piksel dan partikel** | Sprite CC0 Kenney Tiny Dungeon ditint ke palet malam, fallback hasil generate kode, ledakan spawn dan mati, percikan hit, dan angka damage |
 | **Save offline** | Save lokal berversi dengan checksum, plus restore point di tengah run |
 | **Musik hasil synth** | Loop pad hasil generate yang mendapat lapisan lebih terang setelah menit 5, tanpa file audio |
 | **UI Inggris dan Indonesia** | Bisa diganti di Pengaturan, diingat antar sesi |
