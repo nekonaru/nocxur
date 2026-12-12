@@ -791,7 +791,7 @@ namespace Nocxur.Presentation
                 sr.sortingOrder = 6;
                 if (d.kind == "merchant")
                 {
-                    sr.sprite = sprites.merchant;
+                    sr.sprite = sprites.lantern;
                     sr.color = Color.white;
                     float ms = sprites.cc0Loaded ? 1.5f : 2.2f;
                     go.transform.localScale = new Vector3(ms, ms * 1.2f, 1f);

@@ -202,8 +202,7 @@ namespace Nocxur.Presentation
                 set.archer = Cc0("enemy_archer") ?? set.archer;
                 set.charger = Cc0("enemy_charger") ?? set.charger;
                 set.boss = Cc0("enemy_boss") ?? set.boss;
-                set.merchant = null; // replaced below with merchant sprite
-                set.merchant = Cc0("merchant") ?? set.merchant;
+                set.lantern = Cc0("merchant") ?? set.lantern;
                 set.chest = Cc0("chest");
                 set.potion = Cc0("potion");
                 set.cc0Loaded = true;
