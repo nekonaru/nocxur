@@ -424,6 +424,16 @@ export class Renderer {
     }
     ctx.restore();
     ctx.imageSmoothingEnabled = false;
+    const boss = sim.enemies.find((en) => en.type === 'boss');
+    if (boss) {
+      const barW = Math.min(520, viewW * 0.5);
+      const barX = (viewW - barW) / 2;
+      const barY = 34;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(barX - 2, barY - 2, barW + 4, 16);
+      ctx.fillStyle = '#c62f4d';
+      ctx.fillRect(barX, barY, barW * Math.max(0, boss.hp / boss.maxHp), 12);
+    }
     return view;
   }
 
@@ -450,6 +460,18 @@ export class Renderer {
         if (h % 7 === 0) {
           ctx.fillStyle = 'rgba(246,196,83,0.20)';
           ctx.fillRect(x + 40, y + 44, 4, 4);
+        }
+        if (h % 5 === 0) {
+          ctx.fillStyle = 'rgba(74,140,84,0.8)';
+          const gx = x + 14 + (h % 29);
+          const gy = y + 30 + (h % 23);
+          for (let blade = -1; blade <= 1; blade++) {
+            ctx.beginPath();
+            ctx.moveTo(gx + blade * 5 - 2, gy);
+            ctx.lineTo(gx + blade * 5, gy - 9);
+            ctx.lineTo(gx + blade * 5 + 2, gy);
+            ctx.fill();
+          }
         }
       }
     }
@@ -539,6 +561,10 @@ export class Renderer {
       w = baseW * spawnScale;
       h = baseH * spawnScale;
     }
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y + e.radius * 0.75, e.radius * 1.15, e.radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.save();
     ctx.translate(e.x, e.y + bobY);
     ctx.rotate(tilt);
@@ -598,6 +624,10 @@ export class Renderer {
     const tilt = Math.max(-0.14, Math.min(0.14, p.vx * 0.0007));
     const squashX = p.dashTimer > 0 ? 1.12 : 1;
     const squashY = p.dashTimer > 0 ? 0.9 : 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 16, 20, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.save();
     ctx.translate(p.x, p.y + bob);
     ctx.rotate(tilt);

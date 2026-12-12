@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using Nocxur.Presentation;
 
 namespace Nocxur.PlayModeTests
@@ -20,6 +21,30 @@ namespace Nocxur.PlayModeTests
             for (int i = 0; i < 10; i++) yield return null;
             var buttons = Object.FindObjectsOfType<Button>();
             Assert.GreaterOrEqual(buttons.Length, 8);
+        }
+
+        [UnityTest]
+        public IEnumerator MenuStartButtonLoadsArena()
+        {
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            for (int i = 0; i < 10; i++) yield return null;
+            Button start = null;
+            foreach (var button in Object.FindObjectsOfType<Button>())
+            {
+                var label = button.GetComponentInChildren<Text>();
+                if (label != null && label.text == Nocxur.UI.Localization.T("startNight")) { start = button; break; }
+            }
+            Assert.IsNotNull(start, "start button not found by label");
+            var eventData = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(start.gameObject, eventData, ExecuteEvents.pointerClickHandler);
+            ArenaController arena = null;
+            for (int frame = 0; frame < 600; frame++)
+            {
+                yield return null;
+                arena = Object.FindObjectOfType<ArenaController>();
+                if (arena != null) break;
+            }
+            Assert.IsNotNull(arena, "arena scene did not load after start click");
         }
 
         [UnityTest]

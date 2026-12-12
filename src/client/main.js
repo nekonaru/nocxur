@@ -844,6 +844,8 @@ function refreshStaticTexts() {
   $('pauseBtn').textContent = T('pause');
   $('dashBtn').textContent = T('dash');
   $('ultBtn').textContent = T('ultimate');
+  const touchHint = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  $('controlsHint').textContent = touchHint ? T('menuHintTouch') : `${T('menuHintTouch')} ${T('menuHintKeys')}`;
   if (save.settings.dashEnabled === false && $('touchBtns')) $('touchBtns').style.display = '';
 }
 

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using Nocxur.Core;
 using Nocxur.Data;
 using Nocxur.Save;
@@ -190,6 +192,28 @@ namespace Nocxur.Tests
             Assert.AreEqual(4, shadowFrames.Length);
             Assert.IsTrue(set.animFront.TryGetValue("boss", out var bossFrames));
             Assert.AreEqual(4, bossFrames.Length);
+        }
+
+        [Test]
+        public void EventSystemHasPointerActions()
+        {
+            // Regression for the unclickable device menu: a programmatically
+            // added InputSystemUIInputModule without an actions asset never
+            // delivers pointer events to buttons.
+            var canvas = Nocxur.UI.UiFactory.MakeCanvas();
+            try
+            {
+                var module = Object.FindObjectOfType<InputSystemUIInputModule>();
+                Assert.IsNotNull(module);
+                Assert.IsNotNull(module.pointAction);
+                Assert.IsNotNull(module.leftClickAction);
+            }
+            finally
+            {
+                var es = Object.FindObjectOfType<EventSystem>();
+                if (es != null) Object.DestroyImmediate(es.gameObject);
+                Object.DestroyImmediate(canvas.gameObject);
+            }
         }
 
         [Test]
