@@ -118,6 +118,8 @@ namespace Nocxur.EditorTools
                 importer.filterMode = FilterMode.Point;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.wrapMode = path.Contains("floor_") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                // Ground compositing reads pixels on the ArenaController side.
+                importer.isReadable = path.Contains("floor_");
                 importer.alphaIsTransparency = true;
                 EditorUtility.SetDirty(importer);
                 importer.SaveAndReimport();

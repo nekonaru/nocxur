@@ -307,7 +307,7 @@ namespace Nocxur.Presentation
             var cc0B = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin2" : "CC0/floor_hutan2");
             Texture2D tex;
             float repeat;
-            if (cc0A != null && cc0B != null)
+            if (cc0A != null && cc0B != null && cc0A.isReadable && cc0B.isReadable)
             {
                 // Compose a 256px ground patch from 4x4 floor tiles with
                 // deterministic speckle so the repeat reads as ground detail,

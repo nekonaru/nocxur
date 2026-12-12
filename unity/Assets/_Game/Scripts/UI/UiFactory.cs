@@ -50,18 +50,18 @@ namespace Nocxur.UI
                 // action set in code (mouse + touchscreen) and assign it.
                 var asset = ScriptableObject.CreateInstance<InputActionAsset>();
                 var map = new InputActionMap("UI");
-                var point = map.AddAction("Point", InputActionType.Value);
+                var point = map.AddAction("Point", InputActionType.PassThrough);
                 point.AddBinding("<Mouse>/position");
                 point.AddBinding("<Touchscreen>/primaryTouch/position");
-                var click = map.AddAction("Click", InputActionType.Button);
+                var click = map.AddAction("Click", InputActionType.PassThrough);
                 click.AddBinding("<Mouse>/leftButton");
                 click.AddBinding("<Touchscreen>/primaryTouch/contact");
                 click.AddBinding("<Touchscreen>/primaryTouch/press");
-                var middle = map.AddAction("MiddleClick", InputActionType.Button);
+                var middle = map.AddAction("MiddleClick", InputActionType.PassThrough);
                 middle.AddBinding("<Mouse>/middleButton");
-                var right = map.AddAction("RightClick", InputActionType.Button);
+                var right = map.AddAction("RightClick", InputActionType.PassThrough);
                 right.AddBinding("<Mouse>/rightButton");
-                var scroll = map.AddAction("ScrollWheel", InputActionType.Value);
+                var scroll = map.AddAction("ScrollWheel", InputActionType.PassThrough);
                 scroll.AddBinding("<Mouse>/scroll");
                 var move = map.AddAction("Move", InputActionType.Value);
                 move.AddBinding("<Gamepad>/leftStick");
