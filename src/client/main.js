@@ -3,7 +3,7 @@
 // input into sim calls and sim state into DOM and canvas.
 
 import {
-  AREAS, CHARACTERS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS,
+  AREAS, CHARACTERS, FUSIONS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS,
 } from '../data.js';
 import { Sim } from '../sim.js';
 import { browserStorage, loadSave, persistSave } from '../save.js';
@@ -124,6 +124,7 @@ function newSim(seed, characterId, areaId, trialId) {
 
 function startRun(restoreSnap = null) {
   sound.ensure();
+  sound.startMusic();
   if (restoreSnap) {
     sim = newSim(restoreSnap.seed, restoreSnap.character, restoreSnap.area, restoreSnap.trial);
     sim.time = restoreSnap.time || 0;
@@ -178,6 +179,7 @@ function hideAllOverlays() {
 }
 
 function showMenu() {
+  sound.stopMusic();
   sim = null;
   hideAllOverlays();
   $('hud').hidden = true;
@@ -246,11 +248,16 @@ function openCharacterPanel() {
     const costText = owned ? T('owned') : cost ? `${cost.coins} ${T('coins')} + ${cost.classPoints} ${T('classPoints')}` : '';
     const canAfford = !owned && cost && save.coins >= cost.coins && save.classPoints >= cost.classPoints;
     const sel = selectedCharacter === c.id ? ' selected' : '';
+    const pathTier = (save.classPaths && save.classPaths[c.id]) || 0;
+    const pathCost = [1, 2, 3][pathTier];
+    const pathButton = owned && pathTier < 3
+      ? `<button class="btn small" data-action="buyClassPath" data-id="${c.id}" ${save.classPoints >= pathCost ? '' : 'disabled'}>${T('classPathBuy')} ${pathTier}/3 · ${pathCost}</button>`
+      : '';
     const button = owned
       ? `<button class="btn small" data-action="selectCharacter" data-id="${c.id}">${T('character')}</button>`
       : `<button class="btn small" data-action="unlockCharacter" data-id="${c.id}" ${canAfford ? '' : 'disabled'}>${T('unlock')}</button>`;
     return `<div class="rowItem${sel}"><div><b style="color:${c.color}">${c.name}</b> <span class="sub">${T(c.titleKey)}</span>
-      <div class="sub">${T('w_' + c.weapon)} · ${T(c.passiveKey)}</div><div class="sub">${costText}</div></div>${button}</div>`;
+      <div class="sub">${T('w_' + c.weapon)} · ${T(c.passiveKey)}</div><div class="sub">${costText}</div></div><div>${button} ${pathButton}</div></div>`;
   }).join('');
   showPanel(panelShell(T('character'), rows));
 }
@@ -372,7 +379,16 @@ function openBookPanel() {
     brann: 'Ultimate conditions: orbit weapon, 500 kills, clear Hutan Senja.',
     sefa: 'Ultimate conditions: chain weapon, 50 mana, clear Hutan Senja.',
   }).map(([charId, text]) => `<div class="rowItem"><div><b>${CHARACTERS[charId].name}</b><div class="sub">${text}</div></div></div>`).join('');
-  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>Relic</h3>${relicRows}<h3>Ultimate</h3>${ultRows}`));
+  const fusionRows = Object.entries(FUSIONS).map(([key, fusion]) => {
+    const ids = key.split('|').map((el) => {
+      const found = Object.values(WEAPONS).find((w) => w.element === el);
+      return found ? found.id : null;
+    }).filter(Boolean);
+    const pairKey = [...ids].sort().join('|');
+    const marked = (save.bookmarksFusion || []).includes(pairKey);
+    return `<div class="rowItem"><div><b>${T(fusion.nameKey)}</b><div class="sub">${key}</div></div><button class="btn small" data-action="toggleBookmark" data-id="${pairKey}">${T('fusionBookmark')}: ${marked ? T('on') : T('off')}</button></div>`;
+  }).join('');
+  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>${T('fusion')}</h3>${fusionRows}<h3>Relic</h3>${relicRows}<h3>Ultimate</h3>${ultRows}`));
 }
 
 function openJournalPanel() {
@@ -397,6 +413,8 @@ function cardTitle(card) {
   if (card.kind === 'fusion') return `${T('fusion')}: ${T(card.fusion.nameKey)}`;
   if (card.kind === 'heal') return T('healCard');
   if (card.kind === 'blessing') return BLESS_TXT[lang()][card.id] || card.id;
+  if (card.kind === 'modifier') return `${T('mod_' + card.modifier)}: ${T('w_' + card.weapon)}`;
+  if (card.kind === 'kurniaCharge') return T('kurniaCharge');
   return card.kind;
 }
 
@@ -412,6 +430,18 @@ function cardDesc(card) {
   if (card.kind === 'evolution') return `${T('w_' + card.weapon)} -> ${T(WEAPONS[card.weapon].evolutionNameKey)}`;
   if (card.kind === 'fusion') return `${T('w_' + card.aId)} + ${T('w_' + card.bId)} -> <b>${T(card.fusion.nameKey)}</b> (${T('el_' + card.fusion.element)})`;
   if (card.kind === 'blessing') return BLESS_TXT[lang()].desc.trim();
+  if (card.kind === 'kurniaCharge') return T('kurniaChargeDesc');
+  if (card.kind === 'modifier') {
+    const desc = {
+      pierce: '+1 pierce',
+      extra: '+1 projectile',
+      damage: '+15 percent weapon damage',
+      area: '+12 percent weapon area',
+      rapid: 'Faster weapon cooldown',
+      bounce: '+1 bounce to the next target',
+    };
+    return desc[card.modifier] || '';
+  }
   return '';
 }
 
@@ -487,6 +517,13 @@ function showRelicSheet() {
     wrap.hidden = true;
     shownRelicsFor = null;
   });
+}
+
+function showKurnia() {
+  if (!sim || shownCardsFor === sim.pendingKurnia) return;
+  shownCardsFor = sim.pendingKurnia;
+  showCards(T('kurniaTitle'), sim.pendingKurnia, '');
+  sound.levelup();
 }
 
 function showBlessing() {
@@ -568,6 +605,7 @@ function applyResultsDelta(results) {
 }
 
 function showResult() {
+  sound.stopMusic();
   if (!sim || resultShown) return;
   resultShown = true;
   applyResultsDelta(sim.results());
@@ -596,6 +634,7 @@ function showResult() {
     if (sim.continueInfinite()) {
       $('result').hidden = true;
       resultShown = false;
+      sound.startMusic();
     }
   });
   $('resultMenuBtn').addEventListener('click', finishRunToMenu);
@@ -618,7 +657,8 @@ function updateHUD() {
   $('xpBar').style.width = `${Math.min(100, (sim.xp / sim.xpNext) * 100)}%`;
   $('levelText').textContent = `${T('level')} ${sim.level}`;
   const remain = sim.infinite ? sim.time : Math.max(0, sim.area.nightLength - sim.time);
-  $('timerText').textContent = sim.infinite ? fmtTime(sim.time) : fmtTime(remain);
+  const eventSuffix = sim.fogTimer > 0 ? ` · ${T('eventFog')}` : sim.meteorTimer > 0 ? ` · ${T('eventMeteor')}` : '';
+  $('timerText').textContent = (sim.infinite ? fmtTime(sim.time) : fmtTime(remain)) + eventSuffix;
   $('killText').textContent = `${T('kills')}: ${sim.kills}`;
   $('coinText').textContent = `${T('runCoins')}: ${sim.runCoins}`;
   $('manaBar').style.width = `${sim.mana}%`;
@@ -653,6 +693,8 @@ function handleLogSounds() {
     else if (entry === 'boss:spawn') sound.boss();
     else if (entry.startsWith('elite:')) sound.boss();
     else if (entry === 'finalWave:spawn') sound.boss();
+    else if (entry === 'meteorRain:start') sound.boss();
+    else if (entry === 'kurnia') sound.levelup();
   }
   if (sim.player.hp < lastHp - 1) sound.hurt();
   lastHp = sim.player.hp;
@@ -694,6 +736,7 @@ function loop(ts) {
   updateHUD();
   if (sim.state === 'levelup') showLevelUp();
   else if (sim.state === 'chest') showRelicSheet();
+  else if (sim.state === 'kurnia') showKurnia();
   else if (sim.state === 'blessing') showBlessing();
   else if (sim.state === 'won' || sim.state === 'lost') showResult();
 }
@@ -723,6 +766,26 @@ $('panel').addEventListener('click', (e) => {
   if (action === 'closePanel') hidePanel();
   else if (action === 'selectArea') { selectedArea = id; renderMenuInfo(); hidePanel(); }
   else if (action === 'selectCharacter') { selectedCharacter = id; renderMenuInfo(); hidePanel(); }
+  else if (action === 'buyClassPath') {
+    const tier = (save.classPaths && save.classPaths[id]) || 0;
+    const cost = [1, 2, 3][tier];
+    if (cost && save.classPoints >= cost && tier < 3) {
+      save.classPoints -= cost;
+      save.classPaths = save.classPaths || {};
+      save.classPaths[id] = tier + 1;
+      persist();
+      openCharacterPanel();
+      updateMenuWallet();
+    }
+  }
+  else if (action === 'toggleBookmark') {
+    save.bookmarksFusion = save.bookmarksFusion || [];
+    const at = save.bookmarksFusion.indexOf(id);
+    if (at >= 0) save.bookmarksFusion.splice(at, 1);
+    else save.bookmarksFusion.push(id);
+    persist();
+    openBookPanel();
+  }
   else if (action === 'selectTrial') { selectedTrial = id; hidePanel(); }
   else if (action === 'unlockCharacter') {
     const cost = id === 'brann' ? { coins: 300, classPoints: 1 } : { coins: 600, classPoints: 3 };

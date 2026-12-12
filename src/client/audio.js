@@ -45,4 +45,40 @@ export class SoundBank {
   hurt() { this.play(140, 0.12, 'sawtooth', 0.06); }
   boss() { [98, 98, 147].forEach((f, i) => setTimeout(() => this.play(f, 0.22, 'sawtooth', 0.07), i * 140)); }
   click() { this.play(440, 0.04, 'sine', 0.03); }
+
+  startMusic() {
+    if (!this.enabled) return;
+    const ctx = this.ensure();
+    if (!ctx || this.music) return;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.05;
+    gain.connect(ctx.destination);
+    const chords = [
+      [220.0, 261.6, 329.6],
+      [174.6, 220.0, 261.6],
+      [196.0, 261.6, 329.6],
+      [196.0, 246.9, 293.7],
+    ];
+    const oscs = chords[0].map((freq) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      osc.start();
+      return osc;
+    });
+    let step = 0;
+    const timer = setInterval(() => {
+      step = (step + 1) % chords.length;
+      oscs.forEach((osc, i) => osc.frequency.exponentialRampToValueAtTime(chords[step][i], ctx.currentTime + 1.2));
+    }, 4000);
+    this.music = { gain, oscs, timer };
+  }
+
+  stopMusic() {
+    if (!this.music) return;
+    clearInterval(this.music.timer);
+    for (const osc of this.music.oscs) { try { osc.stop(); } catch { /* already stopped */ } }
+    this.music = null;
+  }
 }
