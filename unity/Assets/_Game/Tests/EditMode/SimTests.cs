@@ -289,5 +289,26 @@ namespace Nocxur.Tests
             Assert.AreEqual(3, cards.Count);
         }
 
+        [Test]
+        public void NewWeaponsExistAndCritPassiveWorks()
+        {
+            var db = NewDb();
+            Assert.AreEqual(13, db.weapons.Length);
+            var sim = new GameSim(db, "lira", "hutanSenja", "none", 53);
+            sim.Passives["critStone"] = 2;
+            Assert.Greater(sim.PlayerStats().critChance, 0.14f);
+            sim.ApplyChoice(new Card { kind = "weaponNew", weapon = "tidalBolt" });
+            Assert.IsTrue(sim.Weapons.Exists(w => w.id == "tidalBolt"));
+        }
+
+        [Test]
+        public void ArmorPlatingRaisesArmor()
+        {
+            var plain = new GameSim(NewDb(), "lira", "hutanSenja", "none", 59);
+            var plated = new GameSim(NewDb(), "lira", "hutanSenja", "none", 59);
+            plated.Relics.Add(new RelicInstance { id = "armorPlating", grade = 0 });
+            Assert.Greater(plated.PlayerStats().armor, plain.PlayerStats().armor);
+        }
+
     }
 }

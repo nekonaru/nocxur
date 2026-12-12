@@ -74,6 +74,14 @@ namespace Nocxur.UI
             { "classPathBuy", "Class path" }, { "eventFog", "FOG" }, { "eventMeteor", "METEOR RAIN" },
             { "fusionBookmark", "Bookmark fusion" },
             { "w_zephyrBlade", "Zephyr Blade" }, { "evo_tempestFan", "Tempest Fan" },
+            { "w_tidalBolt", "Tidal Bolt" }, { "w_stormOrbit", "Storm Orbit" }, { "w_stoneChain", "Stone Chain" },
+            { "w_galeAura", "Gale Aura" }, { "w_dawnChain", "Dawn Chain" }, { "w_emberMine", "Ember Mine" },
+            { "evo_tidalLance", "Tidal Lance" }, { "evo_tempestCrown", "Tempest Crown" },
+            { "evo_mountainChain", "Mountain Chain" }, { "evo_skyCyclone", "Sky Cyclone" },
+            { "evo_dawnVerdict", "Dawn Verdict" }, { "evo_hellforgeField", "Hellforge Field" },
+            { "p_critStone", "Crit Stone" }, { "p_bloodChalice", "Blood Chalice" },
+            { "relic_xpSurge", "XP Surge" }, { "relic_armorPlating", "Armor Plating" },
+            { "relic_dashEcho", "Dash Echo" }, { "relic_soulLantern", "Soul Lantern" },
         };
 
         private static readonly Dictionary<string, string> Id = new Dictionary<string, string>
@@ -144,6 +152,14 @@ namespace Nocxur.UI
             { "classPathBuy", "Jalur class" }, { "eventFog", "KABUT" }, { "eventMeteor", "HUJAN METEOR" },
             { "fusionBookmark", "Bookmark fusi" },
             { "w_zephyrBlade", "Pisau Zephyr" }, { "evo_tempestFan", "Kipas Tempest" },
+            { "w_tidalBolt", "Panah Pasang" }, { "w_stormOrbit", "Orbit Badai" }, { "w_stoneChain", "Rantai Batu" },
+            { "w_galeAura", "Aura Gale" }, { "w_dawnChain", "Rantai Fajar" }, { "w_emberMine", "Ranjau Bara" },
+            { "evo_tidalLance", "Tombak Pasang" }, { "evo_tempestCrown", "Mahkota Tempest" },
+            { "evo_mountainChain", "Rantai Gunung" }, { "evo_skyCyclone", "Siklon Langit" },
+            { "evo_dawnVerdict", "Vonis Fajar" }, { "evo_hellforgeField", "Ladang Hellforge" },
+            { "p_critStone", "Batu Kritis" }, { "p_bloodChalice", "Piala Darah" },
+            { "relic_xpSurge", "Lonjakan XP" }, { "relic_armorPlating", "Pelat Zirah" },
+            { "relic_dashEcho", "Gema Dash" }, { "relic_soulLantern", "Lentera Jiwa" },
         };
 
         public static string CurrentLang = "id";

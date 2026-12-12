@@ -283,6 +283,8 @@ namespace Nocxur.Sim
                 if (Character.id == "brann") armor += ClassPathTier;
                 if (Character.id == "sefa") speedMul += 0.03f * ClassPathTier;
             }
+            if (HasRelic("armorPlating")) armor += RelicMul("armorPlating");
+            if (HasRelic("soulLantern")) regen += 0.3f * RelicMul("soulLantern");
             float hpMul = Trial.playerHpMul > 0 ? Trial.playerHpMul : 1f;
             return new PlayerStats
             {
@@ -296,9 +298,9 @@ namespace Nocxur.Sim
                 areaMul = StatRules.Resolve("areaMul", areaMul, 0f, 1f),
                 durationMul = durationMul,
                 projectileAdd = projectileAdd,
-                critChance = StatRules.Resolve("critChance", 0.05f + MetaMods["luck"], 0f, 1f),
+                critChance = StatRules.Resolve("critChance", 0.05f + MetaMods["luck"] + passiveCrit, 0f, 1f),
                 luck = 1f + MetaMods["luck"],
-                lifesteal = 0f,
+                lifesteal = StatRules.Resolve("lifesteal", passiveLifesteal, 0f, 1f),
             };
         }
 
@@ -470,7 +472,7 @@ namespace Nocxur.Sim
             {
                 dashTimer = 0.18f;
                 if (HasRelic("runeOfTides")) Mana = Math.Min(100f, Mana + 4f * RelicMul("runeOfTides"));
-                dashCd = 6f * dashCdMulEffective;
+                dashCd = 6f * dashCdMulEffective * (HasRelic("dashEcho") ? 1f / (1f + 0.08f * RelicMul("dashEcho")) : 1f);
                 invuln = Math.Max(invuln, 0.2f);
                 if (HasRelic("dashTrail"))
                     Zones.Add(new Zone { id = NextId(), kind = "dashTrail", x = PlayerX, y = PlayerY, radius = 54f, life = 2.5f });
@@ -619,6 +621,12 @@ namespace Nocxur.Sim
                 case "dewAura": damage *= 2.2f; break;
                 case "runeMine": damage *= 1.8f; break;
                 case "zephyrBlade": damage *= 1.9f; count += 1; break;
+                case "tidalBolt": damage *= 2.0f; count += 1; break;
+                case "stormOrbit": damage *= 1.9f; area *= 1.4f; radius *= 1.4f; break;
+                case "stoneChain": damage *= 1.8f; cooldown *= 0.7f; break;
+                case "galeAura": damage *= 2.1f; area *= 1.5f; radius *= 1.5f; break;
+                case "dawnChain": damage *= 1.8f; cooldown *= 0.65f; break;
+                case "emberMine": damage *= 1.9f; break;
             }
         }
 
@@ -1261,6 +1269,7 @@ namespace Nocxur.Sim
 
         public void GainXp(int amount)
         {
+            if (HasRelic("xpSurge")) amount = (int)Math.Round(amount * (1f + 0.1f * RelicMul("xpSurge")));
             Xp += amount;
             if (Xp >= XpNext)
             {
