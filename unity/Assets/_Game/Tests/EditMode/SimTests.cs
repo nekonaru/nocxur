@@ -183,6 +183,16 @@ namespace Nocxur.Tests
         }
 
         [Test]
+        public void SpriteSheetsProvideWalkFrames()
+        {
+            var set = Nocxur.Presentation.SpriteFactory.BuildAll();
+            Assert.IsTrue(set.animSide.TryGetValue("shadow", out var shadowFrames));
+            Assert.AreEqual(4, shadowFrames.Length);
+            Assert.IsTrue(set.animFront.TryGetValue("boss", out var bossFrames));
+            Assert.AreEqual(4, bossFrames.Length);
+        }
+
+        [Test]
         public void SaveChecksumRejectsTamper()
         {
             var save = new SaveData { coins = 10 };

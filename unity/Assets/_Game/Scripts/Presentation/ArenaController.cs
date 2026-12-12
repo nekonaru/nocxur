@@ -718,8 +718,26 @@ namespace Nocxur.Presentation
             {
                 var sr = go.GetComponent<SpriteRenderer>();
                 sr.sprite = SpriteFactory.ForEnemy(sprites, e.type);
+                sr.flipX = false;
+                bool sheetUsed = false;
+                {
+                    float dxToPlayer = sim.PlayerX - e.x;
+                    float dyToPlayer = sim.PlayerY - e.y;
+                    bool sideView = Mathf.Abs(dxToPlayer) >= Mathf.Abs(dyToPlayer);
+                    var frames = sideView
+                        ? (sprites.animSide.TryGetValue(e.type, out var sideFrames) ? sideFrames : null)
+                        : (sprites.animFront.TryGetValue(e.type, out var frontFrames) ? frontFrames : null);
+                    if (frames != null && frames.Length > 0)
+                    {
+                        int frameIndex = (int)(Time.time * 8f + e.id * 0.7f) % frames.Length;
+                        if (frameIndex < 0) frameIndex += frames.Length;
+                        sr.sprite = frames[frameIndex];
+                        sr.flipX = sideView && dxToPlayer < 0f;
+                        sheetUsed = true;
+                    }
+                }
                 float baseScale = sprites.cc0Loaded
-                    ? (e.type == "boss" ? 2.3f : e.elite ? 1.35f : 0.85f)
+                    ? (sheetUsed && e.type == "boss" ? 1.15f : e.type == "boss" ? 2.3f : e.elite ? 1.35f : 0.85f)
                     : (e.elite ? 1.7f : e.type == "boss" ? 2.6f : 1.1f);
                 if (!viewSeenAt.ContainsKey(e.id)) viewSeenAt[e.id] = sim.Time;
                 float spawnScale = Mathf.Clamp((sim.Time - viewSeenAt[e.id]) * 4f, 0.05f, 1f);

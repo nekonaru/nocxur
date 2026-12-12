@@ -161,6 +161,8 @@ namespace Nocxur.Presentation
         {
             public Sprite lira, brann, sefa, shadow, bat, golem, archer, charger, boss, lantern;
             public Sprite chest, potion;
+            public readonly Dictionary<string, Sprite[]> animSide = new Dictionary<string, Sprite[]>();
+            public readonly Dictionary<string, Sprite[]> animFront = new Dictionary<string, Sprite[]>();
             public bool cc0Loaded;
         }
 
@@ -207,7 +209,36 @@ namespace Nocxur.Presentation
                 set.potion = Cc0("potion");
                 set.cc0Loaded = true;
             }
+            BuildSheetFrames(set);
             return set;
+        }
+
+        private static Sprite[] MakeFrames(Texture2D tex, int frameW, int rowTopY, int frames)
+        {
+            var result = new Sprite[frames];
+            for (int i = 0; i < frames; i++)
+            {
+                float rectY = tex.height - rowTopY - frameW;
+                result[i] = Sprite.Create(tex, new Rect(i * frameW, rectY, frameW, frameW), new Vector2(0.5f, 0.5f), 16f);
+            }
+            return result;
+        }
+
+        private static void BuildSheetFrames(SpriteSet set)
+        {
+            void AddSheet(string type, string resource, int frameW, int sideY, int frontY, int frames)
+            {
+                var tex = Resources.Load<Texture2D>("CC0/sheets/" + resource);
+                if (tex == null) return;
+                set.animSide[type] = MakeFrames(tex, frameW, sideY, frames);
+                set.animFront[type] = MakeFrames(tex, frameW, frontY, frames);
+            }
+            AddSheet("shadow", "zombie", 16, 32, 64, 4);
+            AddSheet("golem", "blue_zombie", 16, 32, 64, 4);
+            AddSheet("eliteTank", "blue_zombie", 16, 32, 64, 4);
+            AddSheet("charger", "skeleton_hat", 16, 16, 32, 4);
+            AddSheet("eliteCharger", "skeleton_hat", 16, 16, 32, 4);
+            AddSheet("boss", "goldbeard", 32, 32, 64, 4);
         }
 
         public static Sprite ForEnemy(SpriteSet set, string type)
