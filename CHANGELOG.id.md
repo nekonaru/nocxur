@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v0.3.0
+
+Perluasan konten, peralatan keseimbangan, dan tes runtime, dirilis sebagai versi 0.3.0.
+
+## Fitur baru
+
+- **Enam senjata baru.** Panah Pasang, Orbit Badai, Rantai Batu, Aura Gale, Rantai Fajar, dan Ranjau Bara bergabung di web dan Unity.
+- **Pasif dan relik baru.** Pasif Batu Kritis dan Piala Darah, plus relik Lonjakan XP, Pelat Zirah, Gema Dash, dan Lentera Jiwa, semuanya terhubung di kedua simulasi.
+- **Pipeline CSV keseimbangan.** Musuh, senjata, dan pasif diimpor dari spreadsheet CSV ke database Unity saat setup, dijaga validator yang menggagalkan build bila ada referensi putus.
+- **Tes runtime.** Tes PlayMode memuat scene menu dan arena lalu menjalankan frame sungguhan, menangkap error pembangunan scene sebelum sampai ke perangkat.
+- **Tes tekanan.** Run simulasi headless menguji batas 300 musuh selama satu menit penuh.
+
 ## v0.2.0
 
 Sprite sheet CC0 beranimasi dan tuntasan sistem di web dan Unity, dirilis sebagai versi 0.2.0.

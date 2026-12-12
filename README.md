@@ -65,7 +65,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Six weapons** | Light Arrow, Flame Bolt, Earth Orbit, Chain Lightning, Dew Aura, and Rune Mine, each with 8 levels |
+| **Thirteen weapons** | Light Arrow, Flame Bolt, Earth Orbit, Chain Lightning, Dew Aura, Rune Mine, Zephyr Blade, Tidal Bolt, Storm Orbit, Stone Chain, Gale Aura, Dawn Chain, and Ember Mine, each with 8 levels |
 | **Passives and evolutions** | Ten passives feed paired evolutions when a maxed weapon meets its partner passive |
 | **Element fusions** | Eight hybrid fusions (Steam, Lava, Solar, Ember Storm, Ice, Storm, Crystal, Tempest) free a weapon slot |
 | **Element reactions** | Conduction, shatter, steam, fire spread, judgment, and crystallization, each capped at one reaction level |

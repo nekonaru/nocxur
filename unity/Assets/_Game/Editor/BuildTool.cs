@@ -23,6 +23,12 @@ namespace Nocxur.EditorTools
                 Directory.CreateDirectory(buildsDir);
                 string envPath = Environment.GetEnvironmentVariable("NOCXUR_APK_PATH");
                 string output = string.IsNullOrEmpty(envPath) ? Path.Combine(buildsDir, "Nocxur.apk") : envPath;
+                string wantBundle = Environment.GetEnvironmentVariable("NOCXUR_AAB");
+                if (wantBundle == "1")
+                {
+                    EditorUserBuildSettings.buildAppBundle = true;
+                    if (output.EndsWith(".apk")) output = output.Substring(0, output.Length - 4) + ".aab";
+                }
 
                 string development = Environment.GetEnvironmentVariable("NOCXUR_DEV_BUILD");
                 var options = new BuildPlayerOptions

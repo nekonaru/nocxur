@@ -250,6 +250,114 @@ MonoBehaviour:
     triggerRadius: 0
     pairedPassive: windBoots
     evolutionKey: evo_tempestFan
+  - id: tidalBolt
+    element: 2
+    form: 0
+    damage: 10
+    cooldown: 0.9
+    count: 1
+    pierce: 0
+    area: 1
+    speed: 480
+    life: 1.1
+    range: 0
+    jumps: 0
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: magnetStone
+    evolutionKey: evo_tidalLance
+  - id: stormOrbit
+    element: 5
+    form: 1
+    damage: 7
+    cooldown: 0.5
+    count: 2
+    pierce: 99
+    area: 1.4
+    speed: 0
+    life: 0
+    range: 0
+    jumps: 0
+    radius: 26
+    orbitRadius: 72
+    orbitSpeed: 2.6
+    triggerRadius: 0
+    pairedPassive: hourglass
+    evolutionKey: evo_tempestCrown
+  - id: stoneChain
+    element: 3
+    form: 2
+    damage: 16
+    cooldown: 1.8
+    count: 3
+    pierce: 0
+    area: 1
+    speed: 0
+    life: 0
+    range: 330
+    jumps: 3
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: moonArmor
+    evolutionKey: evo_mountainChain
+  - id: galeAura
+    element: 4
+    form: 3
+    damage: 6
+    cooldown: 0.7
+    count: 1
+    pierce: 99
+    area: 1.5
+    speed: 0
+    life: 0
+    range: 0
+    jumps: 0
+    radius: 95
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: windBoots
+    evolutionKey: evo_skyCyclone
+  - id: dawnChain
+    element: 6
+    form: 2
+    damage: 11
+    cooldown: 1.5
+    count: 4
+    pierce: 0
+    area: 1
+    speed: 0
+    life: 0
+    range: 360
+    jumps: 4
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: dawnLeaf
+    evolutionKey: evo_dawnVerdict
+  - id: emberMine
+    element: 1
+    form: 4
+    damage: 26
+    cooldown: 2.4
+    count: 1
+    pierce: 0
+    area: 1.4
+    speed: 0
+    life: 14
+    range: 0
+    jumps: 0
+    radius: 66
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 46
+    pairedPassive: oldCrystal
+    evolutionKey: evo_hellforgeField
   passives:
   - id: ironHeart
     maxHp: 20
@@ -262,6 +370,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: windBoots
     maxHp: 0
     speedMul: 0.08
@@ -273,6 +383,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: magnetStone
     maxHp: 0
     speedMul: 0
@@ -284,6 +396,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: fireGauntlet
     maxHp: 0
     speedMul: 0
@@ -295,6 +409,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: hourglass
     maxHp: 0
     speedMul: 0
@@ -306,6 +422,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: moonArmor
     maxHp: 0
     speedMul: 0
@@ -317,6 +435,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: dawnLeaf
     maxHp: 0
     speedMul: 0
@@ -328,6 +448,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: runeMirror
     maxHp: 0
     speedMul: 0
@@ -339,6 +461,8 @@ MonoBehaviour:
     areaMul: 0.12
     durationMul: 0
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: oldCrystal
     maxHp: 0
     speedMul: 0
@@ -350,6 +474,8 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0.15
     projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
   - id: twinEcho
     maxHp: 0
     speedMul: 0
@@ -361,6 +487,34 @@ MonoBehaviour:
     areaMul: 0
     durationMul: 0
     projectileAdd: 1
+    critChance: 0
+    lifesteal: 0
+  - id: critStone
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+    critChance: 0.05
+    lifesteal: 0
+  - id: bloodChalice
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+    critChance: 0
+    lifesteal: 0.01
   characters:
   - id: lira
     weaponId: lightArrow
@@ -542,6 +696,18 @@ MonoBehaviour:
   - id: runeOfDawn
     rune: 1
     gradeWeights: 41000000180000000900000002000000
+  - id: xpSurge
+    rune: 0
+    gradeWeights: 370000001e0000000b00000004000000
+  - id: armorPlating
+    rune: 0
+    gradeWeights: 370000001e0000000b00000004000000
+  - id: dashEcho
+    rune: 1
+    gradeWeights: 3c0000001a0000000a00000004000000
+  - id: soulLantern
+    rune: 1
+    gradeWeights: 370000001e0000000b00000004000000
   researchNodes:
   - id: vitality_1
     branch: vitality

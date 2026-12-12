@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v0.3.0
+
+Content expansion, balance tooling, and runtime smoke tests, shipped as version 0.3.0.
+
+## New features
+
+- **Six new weapons.** Tidal Bolt, Storm Orbit, Stone Chain, Gale Aura, Dawn Chain, and Ember Mine join the arsenal on web and Unity.
+- **New passives and relics.** Crit Stone and Blood Chalice passives, plus XP Surge, Armor Plating, Dash Echo, and Soul Lantern relics, all wired into both simulations.
+- **Balance CSV pipeline.** Enemies, weapons, and passives import from spreadsheet CSV into the Unity database during setup, guarded by a validator that fails the build on broken references.
+- **Runtime smoke tests.** PlayMode tests load the menu and arena scenes and run real frames, catching scene build errors before they reach a device.
+- **Stress test.** A headless simulation run exercises the 300 enemy cap for a full minute.
+
 ## v0.2.0
 
 Animated CC0 sprite sheets and the completed system pass on web and Unity, shipped as version 0.2.0.
