@@ -465,6 +465,12 @@ export class Renderer {
           ctx.drawImage(floorImg, x, y, tile, tile);
           if (h % 4 === 1) { ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(x, y, tile, tile); }
           else if (h % 9 === 0) { ctx.fillStyle = 'rgba(255,230,180,0.07)'; ctx.fillRect(x, y, tile, tile); }
+          for (let dot = 0; dot < 4; dot++) {
+            const dx = x + ((h >> (dot * 3)) % 52) + 6;
+            const dy = y + ((h >> (dot * 5 + 1)) % 52) + 6;
+            ctx.fillStyle = dot % 2 === 0 ? 'rgba(0,0,0,0.20)' : 'rgba(255,235,190,0.13)';
+            ctx.fillRect(dx, dy, 3, 3);
+          }
         } else {
           ctx.fillStyle = h % 3 === 0 ? sim.area.groundB : sim.area.groundA;
           ctx.fillRect(x, y, tile, tile);

@@ -315,12 +315,43 @@ namespace Nocxur.Presentation
             var tex = new Texture2D(256, 256, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
             var rng = new Nocxur.Core.Rng(12345);
             Color baseColor = ruin ? new Color(0.23f, 0.2f, 0.29f) : new Color(0.27f, 0.19f, 0.13f);
+            // Tileable value noise: a wrapped 32x32 lattice sampled bilinearly,
+            // so the repeated texture has no visible seams at the edges.
+            var lattice = new float[32, 32];
+            for (int ly = 0; ly < 32; ly++)
+                for (int lx = 0; lx < 32; lx++)
+                    lattice[lx, ly] = rng.Next();
+            float LatticeAt(int gx, int gy)
+            {
+                int x0 = ((gx % 32) + 32) % 32;
+                int y0 = ((gy % 32) + 32) % 32;
+                return lattice[x0, y0];
+            }
+            void Plot(int x, int y, Color c)
+            {
+                int wx = ((x % 256) + 256) % 256;
+                int wy = ((y % 256) + 256) % 256;
+                tex.SetPixel(wx, wy, c);
+            }
             for (int y = 0; y < 256; y++)
             {
                 for (int x = 0; x < 256; x++)
                 {
-                    float n = rng.Next();
-                    float shade = 0.88f + n * 0.24f;
+                    float gx = x / 8f;
+                    float gy = y / 8f;
+                    int x0 = Mathf.FloorToInt(gx);
+                    int y0 = Mathf.FloorToInt(gy);
+                    float fx = gx - x0;
+                    float fy = gy - y0;
+                    float v00 = LatticeAt(x0, y0);
+                    float v10 = LatticeAt(x0 + 1, y0);
+                    float v01 = LatticeAt(x0, y0 + 1);
+                    float v11 = LatticeAt(x0 + 1, y0 + 1);
+                    float top = v00 + (v10 - v00) * fx;
+                    float bottom = v01 + (v11 - v01) * fx;
+                    float blotch = top + (bottom - top) * fy;
+                    float fine = 0.96f + rng.Next() * 0.08f;
+                    float shade = (0.82f + blotch * 0.36f) * fine;
                     tex.SetPixel(x, y, new Color(baseColor.r * shade, baseColor.g * shade, baseColor.b * shade, 1f));
                 }
             }
@@ -331,8 +362,8 @@ namespace Nocxur.Presentation
                 Color c = tex.GetPixel(x, y);
                 float speck = rng.Next();
                 Color target = speck < 0.5f ? Color.black : new Color(0.75f, 0.7f, 0.58f);
-                tex.SetPixel(x, y, Color.Lerp(c, target, 0.45f));
-                if (rng.Chance(0.3f) && x + 1 < 256) tex.SetPixel(x + 1, y, Color.Lerp(c, target, 0.3f));
+                Plot(x, y, Color.Lerp(c, target, 0.45f));
+                if (rng.Chance(0.3f)) Plot(x + 1, y, Color.Lerp(c, target, 0.3f));
             }
             if (!ruin)
             {
@@ -341,9 +372,9 @@ namespace Nocxur.Presentation
                     int x = rng.Range(1, 254);
                     int y = rng.Range(1, 254);
                     Color grass = new Color(0.16f, 0.32f, 0.16f);
-                    tex.SetPixel(x, y, grass);
-                    tex.SetPixel(x, y + 1, grass);
-                    if (x + 1 < 256) tex.SetPixel(x + 1, y, grass);
+                    Plot(x, y, grass);
+                    Plot(x, y + 1, grass);
+                    Plot(x + 1, y, grass);
                 }
             }
             for (int i = 0; i < 60; i++)
@@ -351,11 +382,11 @@ namespace Nocxur.Presentation
                 int x = rng.Range(1, 254);
                 int y = rng.Range(1, 254);
                 Color pebble = new Color(0.45f, 0.44f, 0.48f);
-                tex.SetPixel(x, y, pebble);
-                tex.SetPixel(x + 1, y, pebble);
+                Plot(x, y, pebble);
+                Plot(x + 1, y, pebble);
             }
             tex.Apply();
-            float repeat = 7f;
+            float repeat = 6f;
             groundQuad = new GameObject("Ground");
             var sr = groundQuad.AddComponent<SpriteRenderer>();
             var spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
