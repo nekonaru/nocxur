@@ -304,73 +304,59 @@ namespace Nocxur.Presentation
             // forever. Prefers the CC0 floor tile for the selected area and
             // falls back to a generated two-tone texture.
             bool ruin = SessionConfig.AreaId == "reruntuhanKristal";
-            var cc0A = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin" : "CC0/floor_hutan");
-            var cc0B = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin2" : "CC0/floor_hutan2");
-            Texture2D tex;
-            float repeat;
-            if (cc0A != null && cc0B != null && cc0A.isReadable && cc0B.isReadable)
+            // Procedural ground patch: per-pixel soil noise, speckles, grass
+            // strokes, and pebbles. The CC0 floor tiles are mostly solid
+            // colours, so compositing them reads as flat squares at play zoom.
+            var tex = new Texture2D(256, 256, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+            var rng = new Nocxur.Core.Rng(12345);
+            Color baseColor = ruin ? new Color(0.23f, 0.2f, 0.29f) : new Color(0.27f, 0.19f, 0.13f);
+            for (int y = 0; y < 256; y++)
             {
-                // Compose a 256px ground patch from 4x4 floor tiles with
-                // deterministic speckle so the repeat reads as ground detail,
-                // not one flat colour. Then tint toward the night palette.
-                tex = new Texture2D(256, 256, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-                var rng = new Nocxur.Core.Rng(12345);
-                for (int ty = 0; ty < 16; ty++)
+                for (int x = 0; x < 256; x++)
                 {
-                    for (int tx = 0; tx < 16; tx++)
-                    {
-                        var src = (tx + ty) % 2 == 0 ? cc0A : cc0B;
-                        float tileTint = 0.78f + rng.Next() * 0.42f;
-                        for (int py = 0; py < 16; py++)
-                        {
-                            for (int px = 0; px < 16; px++)
-                            {
-                                Color c = src.GetPixel(px, py);
-                                c.r *= tileTint; c.g *= tileTint; c.b *= tileTint;
-                                float speck = rng.Next();
-                                if (speck > 0.9f) c = Color.Lerp(c, Color.black, 0.5f);
-                                else if (speck < 0.06f) c = Color.Lerp(c, new Color(0.8f, 0.75f, 0.62f), 0.5f);
-                                tex.SetPixel(tx * 16 + px, ty * 16 + py, c);
-                            }
-                        }
-                    }
+                    float n = rng.Next();
+                    float shade = 0.88f + n * 0.24f;
+                    tex.SetPixel(x, y, new Color(baseColor.r * shade, baseColor.g * shade, baseColor.b * shade, 1f));
                 }
-                for (int blob = 0; blob < 260; blob++)
-                {
-                    int bx = rng.Range(0, 256);
-                    int by = rng.Range(0, 256);
-                    int br = rng.Range(1, 4);
-                    bool dark = rng.Chance(0.6f);
-                    for (int dy = -br; dy <= br; dy++)
-                    {
-                        for (int dx = -br; dx <= br; dx++)
-                        {
-                            int px = (bx + dx + 256) % 256;
-                            int py = (by + dy + 256) % 256;
-                            Color c = tex.GetPixel(px, py);
-                            tex.SetPixel(px, py, dark ? Color.Lerp(c, Color.black, 0.4f) : Color.Lerp(c, new Color(0.72f, 0.68f, 0.55f), 0.35f));
-                        }
-                    }
-                }
-                tex.Apply();
-                repeat = 5f;
             }
-            else
+            for (int i = 0; i < 1600; i++)
             {
-                tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-                tex.SetPixel(0, 0, simGroundA());
-                tex.SetPixel(1, 0, simGroundB());
-                tex.SetPixel(0, 1, simGroundB());
-                tex.SetPixel(1, 1, simGroundA());
-                tex.Apply();
-                repeat = 200f;
+                int x = rng.Range(0, 256);
+                int y = rng.Range(0, 256);
+                Color c = tex.GetPixel(x, y);
+                float speck = rng.Next();
+                Color target = speck < 0.5f ? Color.black : new Color(0.75f, 0.7f, 0.58f);
+                tex.SetPixel(x, y, Color.Lerp(c, target, 0.45f));
+                if (rng.Chance(0.3f) && x + 1 < 256) tex.SetPixel(x + 1, y, Color.Lerp(c, target, 0.3f));
             }
+            if (!ruin)
+            {
+                for (int i = 0; i < 110; i++)
+                {
+                    int x = rng.Range(1, 254);
+                    int y = rng.Range(1, 254);
+                    Color grass = new Color(0.16f, 0.32f, 0.16f);
+                    tex.SetPixel(x, y, grass);
+                    tex.SetPixel(x, y + 1, grass);
+                    if (x + 1 < 256) tex.SetPixel(x + 1, y, grass);
+                }
+            }
+            for (int i = 0; i < 60; i++)
+            {
+                int x = rng.Range(1, 254);
+                int y = rng.Range(1, 254);
+                Color pebble = new Color(0.45f, 0.44f, 0.48f);
+                tex.SetPixel(x, y, pebble);
+                tex.SetPixel(x + 1, y, pebble);
+            }
+            tex.Apply();
+            float repeat = 7f;
             groundQuad = new GameObject("Ground");
             var sr = groundQuad.AddComponent<SpriteRenderer>();
             var spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
             sr.sprite = spr;
             var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
-            mat.color = new Color(0.62f, 0.58f, 0.8f);
+            mat.color = new Color(0.88f, 0.86f, 1f);
             mat.SetTextureScale("_MainTex", new Vector2(repeat, repeat));
             sr.material = mat;
             sr.sortingOrder = -10;
@@ -473,7 +459,7 @@ namespace Nocxur.Presentation
             coinText.rectTransform.anchorMin = new Vector2(0f, 1f);
             coinText.rectTransform.anchorMax = new Vector2(1f, 1f);
             coinText.rectTransform.offsetMin = new Vector2(0f, -112f);
-            coinText.rectTransform.offsetMax = new Vector2(0f, -78f);
+            coinText.rectTransform.offsetMax = new Vector2(-134f, -78f);
             pauseButton = UiFactory.MakeButton(topRightButtonHost(right.transform), T("pause"), TogglePause, 52f);
             pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
             // MakeButton sizes come from layout groups. Outside one, the rect
@@ -489,7 +475,9 @@ namespace Nocxur.Presentation
             touchLayout.spacing = 14f;
             touchLayout.childAlignment = TextAnchor.LowerCenter;
             ultButton = UiFactory.MakeButton(touchRoot.transform, T("ultimate"), () => { if (sim != null && sim.Mana >= 100f) sim.ReleaseUltimate(); }, 92f);
+            MakeRound(ultButton);
             dashButton = UiFactory.MakeButton(touchRoot.transform, T("dash"), () => { }, 92f);
+            MakeRound(dashButton);
             dashButton.onClick.RemoveAllListeners();
             AddHoldButton(dashButton, down: () => input.DashHeld = true, up: () => input.DashHeld = false);
             if (save.settings.dashEnabled == false) touchRoot.SetActive(false);
@@ -513,7 +501,7 @@ namespace Nocxur.Presentation
 
         private Transform topRightButtonHost(Transform right)
         {
-            var host = UiFactory.Panel(right, "PauseHost", Color.clear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-124f, 0f), new Vector2(-4f, 56f));
+            var host = UiFactory.Panel(right, "PauseHost", Color.clear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-124f, -60f), new Vector2(-4f, -4f));
             return host.transform;
         }
 
@@ -536,6 +524,20 @@ namespace Nocxur.Presentation
             var go = UiFactory.Panel(parent, name, new Color(0.016f, 0.012f, 0.047f, 0.66f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             go.SetActive(false);
             return go;
+        }
+
+        private void MakeRound(Button btn)
+        {
+            var img = btn.GetComponent<Image>();
+            img.sprite = MakeRadialSprite(new Color(1f, 1f, 1f, 1f));
+            img.type = Image.Type.Simple;
+            var layout = btn.GetComponent<LayoutElement>();
+            if (layout != null)
+            {
+                layout.preferredWidth = 92f;
+                layout.preferredHeight = 92f;
+                layout.flexibleWidth = 0f;
+            }
         }
 
         private void AddHoldButton(Button btn, System.Action down, System.Action up)
@@ -835,7 +837,7 @@ namespace Nocxur.Presentation
                     long key = (cx << 32) ^ (cy & 0xffffffffL);
                     uint h = (uint)(cx * 374761393L + cy * 668265263L);
                     h = (h ^ (h >> 13)) * 1274126177u;
-                    if (h % 3 != 0) continue;
+                    if (h % 2 != 0) continue;
                     wanted.Add(key);
                     if (!decorViews.TryGetValue(key, out var go))
                     {
@@ -847,7 +849,7 @@ namespace Nocxur.Presentation
                         sr.sortingOrder = 0;
                         float ox = ((h >> 8) % 100) / 100f - 0.5f;
                         float oy = ((h >> 16) % 100) / 100f - 0.5f;
-                        float sc = 0.5f + ((h >> 24) % 40) / 100f;
+                        float sc = 0.85f + ((h >> 24) % 40) / 80f;
                         go.transform.position = new Vector3(cx * cell + ox * cell, cy * cell + oy * cell, 0f);
                         go.transform.localScale = new Vector3(sc, sc, 1f);
                         decorViews[key] = go;
