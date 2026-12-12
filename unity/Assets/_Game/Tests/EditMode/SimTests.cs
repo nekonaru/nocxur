@@ -205,8 +205,10 @@ namespace Nocxur.Tests
             {
                 var module = Object.FindObjectOfType<InputSystemUIInputModule>();
                 Assert.IsNotNull(module);
-                Assert.IsNotNull(module.pointAction);
-                Assert.IsNotNull(module.leftClickAction);
+                Assert.IsNotNull(module.point);
+                Assert.IsNotNull(module.point.action);
+                Assert.IsNotNull(module.leftClick);
+                Assert.IsNotNull(module.leftClick.action);
             }
             finally
             {

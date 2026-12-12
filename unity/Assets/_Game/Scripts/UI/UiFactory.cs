@@ -77,14 +77,14 @@ namespace Nocxur.UI
                 cancel.AddBinding("<Gamepad>/buttonEast");
                 asset.AddActionMap(map);
                 module.actionsAsset = asset;
-                module.pointAction = map.FindAction("Point");
-                module.moveAction = map.FindAction("Move");
-                module.leftClickAction = map.FindAction("Click");
-                module.middleClickAction = map.FindAction("MiddleClick");
-                module.rightClickAction = map.FindAction("RightClick");
-                module.scrollWheelAction = map.FindAction("ScrollWheel");
-                module.submitAction = map.FindAction("Submit");
-                module.cancelAction = map.FindAction("Cancel");
+                module.point = InputActionReference.Create(map.FindAction("Point"));
+                module.move = InputActionReference.Create(map.FindAction("Move"));
+                module.leftClick = InputActionReference.Create(map.FindAction("Click"));
+                module.middleClick = InputActionReference.Create(map.FindAction("MiddleClick"));
+                module.rightClick = InputActionReference.Create(map.FindAction("RightClick"));
+                module.scrollWheel = InputActionReference.Create(map.FindAction("ScrollWheel"));
+                module.submit = InputActionReference.Create(map.FindAction("Submit"));
+                module.cancel = InputActionReference.Create(map.FindAction("Cancel"));
                 asset.Enable();
             }
             return canvas;
