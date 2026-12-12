@@ -1,0 +1,8 @@
+Undead Pirate Roguelike sprite sheets
+Author: AmberFallStudio (OpenGameArt)
+License: Creative Commons Zero (CC0) 1.0 Universal
+Source: https://opengameart.org/content/undead-pirate-roguelike
+
+You may use these assets for free in personal and commercial projects.
+Credit is appreciated but not required under CC0.
+Files in this folder: zombie.png, blue_zombie.png, skeleton_hat.png, goldbeard.png

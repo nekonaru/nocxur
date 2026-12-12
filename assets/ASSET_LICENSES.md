@@ -13,3 +13,11 @@ No attribution is required by these licenses. Credits are listed voluntarily.
 
 All other code, art, text, and numbers in this repository are original work
 under the MIT License in the repository root.
+
+## Undead Pirate Roguelike (animated sprite sheets)
+
+- Author: AmberFallStudio via OpenGameArt
+- License: Creative Commons Zero (CC0) 1.0 Universal
+- Files: animated sheets under `assets/cc0/sheets/` and
+  `unity/Assets/_Game/Resources/CC0/sheets/`
+- Full license note: `LICENSE-undead-pirate.txt` next to the sprite sheets
