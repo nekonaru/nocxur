@@ -160,3 +160,65 @@ test('trial multiplies result rewards', () => {
   plain.level = 6; cursed.level = 6;
   assert.ok(cursed.results().coins > plain.results().coins);
 });
+
+
+test('fused weapon uses the hybrid element for its attacks', () => {
+  const sim = new Sim({ seed: 31 });
+  sim.weapons = [
+    { id: 'flameBolt', level: 4, timer: 0, evolved: false },
+    { id: 'dewAura', level: 4, timer: 0, evolved: false },
+  ];
+  sim.applyChoice({ kind: 'fusion', aId: 'flameBolt', bId: 'dewAura', fusion: { element: 'steam' } });
+  const kept = sim.weapons.find((w) => w.fusedElement === 'steam');
+  assert.ok(kept);
+  assert.equal(sim.weaponStats(kept, sim.playerStats()).element, 'steam');
+});
+
+test('modifier card raises pierce', () => {
+  const sim = new Sim({ seed: 33 });
+  sim.applyChoice({ kind: 'modifier', weapon: 'lightArrow', modifier: 'pierce' });
+  const w = sim.weapons.find((x) => x.id === 'lightArrow');
+  assert.equal(sim.weaponStats(w, sim.playerStats()).pierce, 1);
+});
+
+test('fog event activates at minute 3', () => {
+  const sim = new Sim({ seed: 37 });
+  sim.nextEvent.blessing = true;
+  sim.time = 179;
+  for (let i = 0; i < 30; i++) sim.update(0.05, {});
+  assert.ok(sim.fogTimer > 0);
+});
+
+test('rune of dawn heals once at minute 8', () => {
+  const sim = new Sim({ seed: 39 });
+  sim.nextEvent.blessing = true;
+  sim.relics.push({ id: 'runeOfDawn', grade: 0 });
+  sim.player.hp = 10;
+  sim.time = 479;
+  for (let i = 0; i < 30; i++) sim.update(0.05, {});
+  assert.ok(sim.player.hp > 10);
+  assert.equal(sim.dawnUsed, true);
+});
+
+test('class path tier raises lira area', () => {
+  const plain = new Sim({ seed: 41 });
+  const pathed = new Sim({ seed: 41, meta: { classPaths: { lira: 2 } } });
+  assert.ok(pathed.playerStats().areaMul > plain.playerStats().areaMul);
+});
+
+test('greed sigil raises result coins', () => {
+  const plain = new Sim({ seed: 43 });
+  const greedy = new Sim({ seed: 43 });
+  greedy.relics.push({ id: 'greedSigil', grade: 3 });
+  plain.kills = 100; greedy.kills = 100;
+  plain.level = 6; greedy.level = 6;
+  assert.ok(greedy.results().coins > plain.results().coins);
+});
+
+test('kurnia choices are three unique cards', () => {
+  const sim = new Sim({ seed: 47 });
+  const cards = sim.buildKurniaChoices();
+  assert.equal(cards.length, 3);
+  const kinds = new Set(cards.map((c) => c.kind + ':' + (c.weapon || c.aId || c.modifier || '')));
+  assert.equal(kinds.size, 3);
+});

@@ -126,6 +126,11 @@ export const WEAPONS = {
     damage: 24, cooldown: 2.2, count: 1, pierce: 0, area: 1.3, radius: 62, trigger: 44, life: 14,
     pairedPassive: 'oldCrystal', evolutionNameKey: 'evo_runeField',
   },
+  zephyrBlade: {
+    id: 'zephyrBlade', element: 'wind', form: 'projectile',
+    damage: 9, cooldown: 0.5, count: 1, pierce: 1, area: 1, speed: 640, life: 0.9, bounce: 0,
+    pairedPassive: 'windBoots', evolutionNameKey: 'evo_tempestFan',
+  },
 };
 
 export function weaponLevelStats(weaponId, level) {
@@ -165,6 +170,7 @@ export const EVOLUTIONS = {
   chainLightning: { nameKey: 'evo_endlessStorm', damageMul: 1.7, cooldownMul: 0.6, descKey: 'evo_endlessStorm_desc' },
   dewAura: { nameKey: 'evo_smallSun', damageMul: 2.2, healOnTick: 0.03, descKey: 'evo_smallSun_desc' },
   runeMine: { nameKey: 'evo_runeField', damageMul: 1.8, chainExplode: true, descKey: 'evo_runeField_desc' },
+  zephyrBlade: { nameKey: 'evo_tempestFan', damageMul: 1.9, countAdd: 1, descKey: 'evo_tempestFan_desc' },
 };
 
 export const FUSIONS = {

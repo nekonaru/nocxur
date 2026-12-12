@@ -55,7 +55,15 @@ export class Sim {
     this.bossDefeated = false;
     this.infinite = false;
     this.elitesSpawned = new Set();
-    this.nextEvent = { merchant: false, blessing: false };
+    this.nextEvent = { merchant: false, blessing: false, fog: false, meteorRain: false };
+    this.bookmarks = new Set((meta && meta.bookmarksFusion) || []);
+    this.classPathTier = (meta && meta.classPaths && meta.classPaths[characterId]) || 0;
+    this.fogTimer = 0;
+    this.meteorTimer = 0;
+    this.meteorSpawnTimer = 0;
+    this.dawnUsed = false;
+    this.pendingKurnia = [];
+    this.grid = null;
     this.chestKillsMark = 0;
     this.pendingChoices = [];
     this.pendingRelics = [];
@@ -68,7 +76,7 @@ export class Sim {
       hp: 100 + (mods.maxHp || 0),
       baseSpeed: 168 * (this.trial.playerHpMul ? 1 : 1) * (mods.speed || 1),
       armorBase: mods.armor || 0,
-      dashCdMul: mods.dashCdMul || 1,
+      dashCdMul: (mods.dashCdMul || 1) * (characterId === 'sefa' ? Math.pow(0.9, this.classPathTier) : 1),
       dashTimer: 0, dashCd: 0, invuln: 0, hitInvulnTimer: 0,
       facedAngle: 0,
     };
@@ -163,6 +171,11 @@ export class Sim {
     if (this.character.mods.passiveAreaPer5Levels) {
       areaMul += this.character.mods.passiveAreaPer5Levels * Math.floor(this.level / 5);
     }
+    if (this.classPathTier > 0) {
+      if (this.character.id === 'lira') areaMul += 0.1 * this.classPathTier;
+      if (this.character.id === 'brann') armor += this.classPathTier;
+      if (this.character.id === 'sefa') speedMul += 0.03 * this.classPathTier;
+    }
     const buffDamage = this.buffs.damage > 0 ? 1.3 : 1;
     const buffSpeed = this.buffs.speed > 0 ? 1.25 : 1;
     const buffRegen = this.buffs.regen > 0 ? 1.5 : 0;
@@ -240,6 +253,32 @@ export class Sim {
         this.log.push(`elite:${ev.type}`);
       }
     }
+    if (this.time >= 180 && !this.nextEvent.fog) {
+      this.nextEvent.fog = true;
+      this.fogTimer = 45;
+      this.log.push('fog:start');
+    }
+    if (this.time >= 360 && !this.nextEvent.meteorRain) {
+      this.nextEvent.meteorRain = true;
+      this.meteorTimer = 20;
+      this.log.push('meteorRain:start');
+    }
+    this.fogTimer = Math.max(0, this.fogTimer - dt);
+    this.meteorTimer = Math.max(0, this.meteorTimer - dt);
+    if (this.meteorTimer > 0) {
+      this.meteorSpawnTimer -= dt;
+      if (this.meteorSpawnTimer <= 0) {
+        this.meteorSpawnTimer = 0.8;
+        this.hazards.push({ id: this.nextId(), x: p.x + this.rng.range(-320, 320), y: p.y + this.rng.range(-320, 320), radius: 70, timer: 0.9, damage: 18 + this.minute() * 2 });
+      }
+    }
+    if (this.time >= 480 && !this.dawnUsed && this.hasRelic('runeOfDawn')) {
+      this.dawnUsed = true;
+      const stNow = this.playerStats();
+      p.hp = Math.min(stNow.maxHp, p.hp + stNow.maxHp * 0.3);
+      p.invuln = Math.max(p.invuln, 2);
+      this.log.push('runeDawn');
+    }
     if (this.time >= 300 && !this.nextEvent.merchant) {
       this.nextEvent.merchant = true;
       this.drops.push({ id: this.nextId(), kind: 'merchant', x: p.x + 260, y: p.y - 120, radius: 26, life: 9999 });
@@ -261,7 +300,7 @@ export class Sim {
     const band = spawnBandFor(this.area.id, Math.min(this.time, this.area.nightLength - 1));
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < CAPS.enemies) {
-      const rate = band.rate * (this.trial.spawnMul || 1);
+      const rate = band.rate * (this.trial.spawnMul || 1) * (this.fogTimer > 0 ? 0.85 : 1);
       this.spawnTimer = 1 / Math.max(0.1, rate);
       this.spawnEnemy(this.rng.pick(band.pool));
     }
@@ -276,6 +315,7 @@ export class Sim {
     const wantsDash = input.dash && p.dashCd <= 0 && this.dashAllowed();
     if (wantsDash) {
       p.dashTimer = 0.18;
+      if (this.hasRelic('runeOfTides')) this.mana = Math.min(100, this.mana + 4 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'runeOfTides').grade]);
       p.dashCd = 6 * p.dashCdMul;
       p.invuln = Math.max(p.invuln, 0.2);
       if (this.hasRelic('dashTrail')) {
@@ -294,6 +334,7 @@ export class Sim {
 
     if (input.ultimate && this.mana >= 100) this.releaseUltimate();
 
+    this.rebuildGrid();
     this.updateWeapons(dt, stats);
     this.updateEnemies(dt, stats);
     this.updateProjectiles(dt);
@@ -320,7 +361,42 @@ export class Sim {
 
   hasRelic(id) { return this.relics.some((r) => r.id === id); }
 
+  rebuildGrid() {
+    this.grid = new Map();
+    const cell = 100;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const key = `${Math.floor(e.x / cell)},${Math.floor(e.y / cell)}`;
+      if (!this.grid.has(key)) this.grid.set(key, []);
+      this.grid.get(key).push(e);
+    }
+  }
+
+  gridCellsIn(x, y, radius) {
+    const cell = 100;
+    const out = [];
+    const x0 = Math.floor((x - radius) / cell), x1 = Math.floor((x + radius) / cell);
+    const y0 = Math.floor((y - radius) / cell), y1 = Math.floor((y + radius) / cell);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        const bucket = this.grid.get(`${cx},${cy}`);
+        if (bucket) out.push(...bucket);
+      }
+    }
+    return out;
+  }
+
   nearestEnemy(x, y, maxDist = Infinity) {
+    if (this.grid && Number.isFinite(maxDist)) {
+      let best = null;
+      let bestDist = maxDist * maxDist;
+      for (const e of this.gridCellsIn(x, y, maxDist)) {
+        if (e.dead) continue;
+        const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+        if (d < bestDist) { bestDist = d; best = e; }
+      }
+      return best;
+    }
     let best = null, bestDist = maxDist * maxDist;
     for (const e of this.enemies) {
       if (e.dead) continue;
@@ -333,7 +409,8 @@ export class Sim {
   enemiesWithin(x, y, radius) {
     const out = [];
     const r2 = radius * radius;
-    for (const e of this.enemies) {
+    const source = this.grid ? this.gridCellsIn(x, y, radius) : this.enemies;
+    for (const e of source) {
       if (e.dead) continue;
       if ((e.x - x) ** 2 + (e.y - y) ** 2 <= r2) out.push(e);
     }
@@ -342,11 +419,13 @@ export class Sim {
 
   weaponStats(owned, stats) {
     const base = weaponLevelStats(owned.id, owned.level);
-    let damage = base.damage * stats.damageMul;
-    let count = base.count;
-    let cooldown = base.cooldown * stats.cooldownMul;
-    let area = base.area * stats.areaMul;
-    let radius = (base.radius || 0) * stats.areaMul;
+    const mods = owned.mods || {};
+    let damage = base.damage * stats.damageMul * (1 + 0.15 * (mods.damage || 0));
+    let count = base.count + (mods.extra || 0);
+    let cooldown = base.cooldown * stats.cooldownMul * Math.max(0.4, 1 - 0.1 * (mods.rapid || 0));
+    let area = base.area * stats.areaMul * (1 + 0.12 * (mods.area || 0));
+    let radius = (base.radius || 0) * stats.areaMul * (1 + 0.12 * (mods.area || 0));
+    const pierce = base.pierce === 99 ? 99 : base.pierce + (mods.pierce || 0);
     if (base.form === 'projectile') {
       count = resolveStat('projectileCount', count + stats.projectileAdd, 0, 1);
     }
@@ -358,7 +437,8 @@ export class Sim {
       count += evo.countAdd || 0;
       radius *= evo.areaMul || 1;
     }
-    return { ...base, damage, count: Math.round(count), cooldown, area, radius };
+    const element = owned.fusedElement || base.element;
+    return { ...base, element, damage, count: Math.round(count), cooldown, area, radius, pierce, bounce: mods.bounce || 0 };
   }
 
   updateWeapons(dt, stats) {
@@ -379,7 +459,7 @@ export class Sim {
                 id: this.nextId(), kind: 'bolt', x: p.x, y: p.y,
                 vx: Math.cos(angle) * w.speed, vy: Math.sin(angle) * w.speed,
                 damage: w.damage, pierce: w.pierce, element: w.element,
-                life: w.life * stats.durationMul, radius: 7 * w.area, hitIds: new Set(),
+                life: w.life * stats.durationMul, radius: 7 * w.area, hitIds: new Set(), bounce: w.bounce || 0,
                 weaponLevel: owned.level,
               });
             }
@@ -495,7 +575,7 @@ export class Sim {
           else if (dist < want - 60) { e.x -= ux * e.speed * 0.7 * dt; e.y -= uy * e.speed * 0.7 * dt; }
           e.shootTimer -= dt;
           if (e.shootTimer <= 0 && dist < 560 && this.enemyBullets.length < CAPS.enemyBullets) {
-            e.shootTimer = (e.shootCd || 3) * (e.statuses.dazzled > 0 ? 1.6 : 1);
+            e.shootTimer = (e.shootCd || 3) * (e.statuses.dazzled > 0 ? 1.6 : 1) * (this.fogTimer > 0 ? 0.8 : 1);
             this.enemyBullets.push({
               id: this.nextId(), x: e.x, y: e.y, vx: ux * 190, vy: uy * 190,
               damage: e.damage, radius: 8, life: 4,
@@ -696,7 +776,11 @@ export class Sim {
     void st;
     const xpValue = enemy.xp || 0;
     if (xpValue > 0) this.dropGems(enemy.x, enemy.y, xpValue);
-    if (this.rng.chance(0.08)) this.runCoins += 1;
+    const greedMul = this.hasRelic('greedSigil') ? RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'greedSigil').grade] : 0;
+    if (this.rng.chance(0.08 * (1 + 0.5 * greedMul))) this.runCoins += 1;
+    if (this.hasRelic('manaHarvest') && this.rng.chance(0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'manaHarvest').grade])) {
+      this.mana = Math.min(100, this.mana + 2);
+    }
     if (this.rng.chance(0.02)) {
       this.drops.push({ id: this.nextId(), kind: 'meat', x: enemy.x, y: enemy.y, radius: 18, life: 30 });
     }
@@ -724,7 +808,7 @@ export class Sim {
     if (enemy.type === 'boss') {
       this.bossDefeated = true;
       this.manaBalls.push({ id: this.nextId(), x: enemy.x, y: enemy.y, value: 50, radius: 18, life: 9999 });
-      this.drops.push({ id: this.nextId(), kind: 'chest', x: enemy.x + 40, y: enemy.y, radius: 28, life: 9999 });
+      this.drops.push({ id: this.nextId(), kind: 'chest', bossChest: true, x: enemy.x + 40, y: enemy.y, radius: 28, life: 9999 });
       this.journal.add('boss_kill');
       if (!this.infinite && !this.finalWaveSpawned) {
         this.finalWaveSpawned = true;
@@ -770,7 +854,30 @@ export class Sim {
         if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
           pr.hitIds.add(e.id);
           this.damageEnemy(e, pr.damage, pr.element, stats);
-          if (pr.hitIds.size > pr.pierce) pr.life = 0;
+          if (pr.hitIds.size > pr.pierce) {
+            if (pr.bounce > 0) {
+              let target = null;
+              let best = 320 * 320;
+              for (const cand of this.enemies) {
+                if (cand.dead || pr.hitIds.has(cand.id)) continue;
+                const dd = (cand.x - pr.x) ** 2 + (cand.y - pr.y) ** 2;
+                if (dd < best) { best = dd; target = cand; }
+              }
+              if (target) {
+                const ang = Math.atan2(target.y - pr.y, target.x - pr.x);
+                const spd = Math.hypot(pr.vx, pr.vy);
+                pr.vx = Math.cos(ang) * spd;
+                pr.vy = Math.sin(ang) * spd;
+                pr.bounce -= 1;
+                pr.pierce = pr.hitIds.size;
+                pr.life = Math.max(pr.life, 0.6);
+              } else {
+                pr.life = 0;
+              }
+            } else {
+              pr.life = 0;
+            }
+          }
           break;
         }
       }
@@ -843,7 +950,7 @@ export class Sim {
         for (const e of [...this.enemies]) this.damageEnemy(e, 150, 'light', stats, true);
       } else if (d.kind === 'chest' || d.kind === 'treasure') {
         d.life = 0;
-        this.openRelicSheet();
+        this.openRelicSheet(d);
         return;
       }
     }
@@ -909,7 +1016,10 @@ export class Sim {
     const evo = this.evolutionCandidate();
     if (evo) pool.push({ kind: 'evolution', weapon: evo.id, weight: 3 });
     const fus = this.fusionCandidate();
-    if (fus) pool.push({ kind: 'fusion', aId: fus.aId, bId: fus.bId, fusion: fus.fusion, weight: 2.6 });
+    if (fus) {
+      const pairKey = [fus.aId, fus.bId].sort().join('|');
+      pool.push({ kind: 'fusion', aId: fus.aId, bId: fus.bId, fusion: fus.fusion, weight: this.bookmarks.has(pairKey) ? 4.2 : 2.6 });
+    }
     if (this.weapons.length < 5) {
       for (const id of Object.keys(WEAPONS)) {
         if (!this.weapons.some((w) => w.id === id)) {
@@ -926,6 +1036,13 @@ export class Sim {
         if ((this.passives[id] || 0) < 5 && (this.passives[id] > 0 || passiveKinds < 5)) {
           pool.push({ kind: 'passive', passive: id, weight: 1.2 });
         }
+      }
+    }
+    for (const owned of this.weapons) {
+      for (const modId of ['pierce', 'extra', 'damage', 'area', 'rapid', 'bounce']) {
+        const cur = (owned.mods && owned.mods[modId]) || 0;
+        const cap = modId === 'pierce' ? 2 : 3;
+        if (cur < cap) pool.push({ kind: 'modifier', weapon: owned.id, modifier: modId, weight: 0.85 });
       }
     }
     pool.push({ kind: 'heal', weight: 0.5 });
@@ -958,6 +1075,16 @@ export class Sim {
     } else if (card.kind === 'weaponUp') {
       const w = this.weapons.find((x) => x.id === card.weapon);
       if (w) w.level = Math.min(8, w.level + 1);
+    } else if (card.kind === 'modifier') {
+      const w = this.weapons.find((x) => x.id === card.weapon);
+      if (w) {
+        w.mods = w.mods || {};
+        w.mods[card.modifier] = (w.mods[card.modifier] || 0) + 1;
+      }
+    } else if (card.kind === 'kurniaCharge') {
+      this.mana = 100;
+      const st = this.playerStats();
+      this.player.hp = Math.min(st.maxHp, this.player.hp + st.maxHp * 0.2);
     } else if (card.kind === 'passive') {
       this.passives[card.passive] = Math.min(5, (this.passives[card.passive] || 0) + 1);
     } else if (card.kind === 'heal') {
@@ -978,7 +1105,7 @@ export class Sim {
       if (card.id === 'blessRegen') this.buffs.regen = 60;
     }
     this.syncConditions();
-    if (this.state === 'levelup' || this.state === 'blessing') this.state = 'running';
+    if (this.state === 'levelup' || this.state === 'blessing' || this.state === 'kurnia') this.state = 'running';
   }
 
   rerollChoices() {
@@ -1024,8 +1151,33 @@ export class Sim {
     return { id: relic.id, grade, gradeName: RELIC_GRADES[grade] };
   }
 
-  openRelicSheet() {
-    this.pendingRelics = [this.rollRelic(), this.rollRelic(), this.rollRelic()].filter(Boolean);
+  buildKurniaChoices() {
+    const cards = [];
+    const fus = this.fusionCandidate();
+    if (fus) cards.push({ kind: 'fusion', aId: fus.aId, bId: fus.bId, fusion: fus.fusion });
+    const notOwned = Object.keys(WEAPONS).filter((id) => !this.weapons.some((w) => w.id === id));
+    if (notOwned.length) cards.push({ kind: 'weaponNew', weapon: this.rng.pick(notOwned) });
+    const upgradable = this.weapons.filter((w) => w.level < 8);
+    if (upgradable.length) cards.push({ kind: 'weaponUp', weapon: this.rng.pick(upgradable).id });
+    cards.push({ kind: 'kurniaCharge' });
+    return cards.sort(() => this.rng.next() - 0.5).slice(0, 3);
+  }
+
+  openKurnia() {
+    this.pendingKurnia = this.buildKurniaChoices();
+    this.state = 'kurnia';
+    this.log.push('kurnia');
+  }
+
+  openRelicSheet(drop = null) {
+    const isBossChest = !!(drop && drop.bossChest);
+    const kurniaChance = isBossChest ? 0.5 : drop && drop.kind === 'chest' ? 0.2 : 0;
+    if (this.rng.chance(kurniaChance)) {
+      this.openKurnia();
+      return;
+    }
+    const bonus = this.hasRelic('eliteSense') ? 0.35 : 0;
+    this.pendingRelics = [this.rollRelic(bonus), this.rollRelic(bonus), this.rollRelic(bonus)].filter(Boolean);
     if (this.pendingRelics.length === 0) {
       this.runCoins += 30;
       this.state = 'running';
@@ -1096,7 +1248,7 @@ export class Sim {
       timeSurvived: Math.floor(this.time),
       kills: this.kills,
       level: this.level,
-      coins: Math.round((this.runCoins + Math.floor(this.kills / 5) + clearBonus) * trialMul),
+      coins: Math.round((this.runCoins + Math.floor(this.kills / 5) + clearBonus) * trialMul * (this.hasRelic('greedSigil') ? 1 + 0.15 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'greedSigil').grade] : 1)),
       researchPoints: Math.round((Math.floor(this.level / 2) + this.elitesSpawned.size + clearBonus / 5) * trialMul),
       classPoints: this.bossDefeated ? 3 : (this.time >= 300 ? 1 : 0),
       seed: this.seed,
@@ -1118,6 +1270,7 @@ function WEAPON_EVOLUTION(id) {
     chainLightning: { damageMul: 1.7, cooldownMul: 0.6 },
     dewAura: { damageMul: 2.2, healOnTick: 0.03 },
     runeMine: { damageMul: 1.8, chainExplode: true },
+    zephyrBlade: { damageMul: 1.9, countAdd: 1 },
   };
   return table[id] || {};
 }

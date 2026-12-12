@@ -15,6 +15,7 @@ export function defaultSave() {
     areaBest: {},
     journal: [],
     bookSeen: ['lightArrow'],
+    bookmarksFusion: [],
     settings: {
       lang: 'id',
       sound: true,
