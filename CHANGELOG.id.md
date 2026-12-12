@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## v0.5.0
+
+Rombakan visual dan poles mobile dengan runtime terverifikasi emulator, dirilis sebagai versi 0.5.0.
+
+## Peningkatan
+
+- **Tanah terbaca.** Tekstur lantai komposit CC0 dengan tint malam menggantikan lantai satu warna polos di kedua build.
+- **Musuh beranimasi.** Sheet siklus jalan CC0 untuk shadow, golem, charger, dan kapten bos, dipilih mengikuti arah gerak.
+- **Pijakan scene.** Bayangan blob, dekorasi rumput terhash, glow lentera halus, vignette, dan bar HP bos di HUD.
+- **Tata letak mobile.** Skala kanvas tinggi konstan, target sentuh lebih besar, dan hint kontrol sentuh pertama di perangkat sentuh.
+- **Bukti runtime.** Tes asap PlayMode memuat kedua scene dan klik sampai ke arena, dan APK dipasang serta discreenshot di emulator selama pengembangan.
+
+## Perbaikan bug
+
+- **Crash tekstur arena.** Tekstur lantai tidak readable untuk komposit sehingga startup arena gagal. Importer kini menandai lantai sebagai readable dan builder jatuh aman ke fallback.
+- **Flag bundle bocor.** Build tool Android kini mereset flag app bundle di setiap run, sehingga build APK tidak lagi keluar dengan layout bundle.
+
 ## v0.4.0
 
 Perbaikan dan poles sentuh mobile-first di kedua build, dirilis sebagai versi 0.4.0.

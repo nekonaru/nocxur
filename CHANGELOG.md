@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## v0.5.0
+
+Visual overhaul and mobile polish with emulator verified runtime, shipped as version 0.5.0.
+
+## Improvements
+
+- **Readable ground.** Composite CC0 floor texture with night tint replaces the flat single colour ground on both builds.
+- **Animated enemies.** CC0 walk cycle sheets for shadow, golem, charger, and the boss captain, chosen by movement direction.
+- **Scene grounding.** Blob shadows, hashed grass decor, smooth lantern glow, vignette, and a boss health bar in the HUD.
+- **Mobile layout.** Constant-height canvas scaling, larger touch targets, and touch-first control hints on touch devices.
+- **Runtime proof.** PlayMode smoke tests load both scenes and click through to the arena, and the APK is installed and screenshotted on an emulator during development.
+
+## Bug fixes
+
+- **Arena texture crash.** Floor textures were not readable for compositing, which aborted arena startup. The importer now marks floors readable and the builder falls back safely.
+- **Bundle flag leak.** The Android build tool now resets the app bundle flag on every run, so APK builds can no longer come out in bundle layout.
+
 ## v0.4.0
 
 Mobile-first touch repair and polish on both builds, shipped as version 0.4.0.
