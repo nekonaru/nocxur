@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v0.7.0
+
+New enemy types, separation steering, daily nights, and mobile comfort settings, shipped as version 0.7.0.
+
+## New features
+
+- **Bomber, brute, and spitter.** A suicide spider joins the roster already shipped, plus an armored brute and a ranged spitter that leaves poison pools on both builds.
+- **Daily Night.** A date seeded run mode on the main menu, identical for every player on the same day.
+- **Separation steering.** Enemies push each other apart through the spatial grid so hordes stop stacking into one point.
+
+## Improvements
+
+- **Haptics.** Damage triggers a short device vibration when the new vibration setting is on.
+- **Text scale that applies.** The text size setting now scales the Unity canvas live instead of only storing the value.
+- **Ground texture.** Tileable value noise ground with wrapped speckles replaces the flat composite, removing visible repeat seams.
+
 ## v0.6.0
 
 Bomber enemy, boss charge attacks, character ultimates, and presentation pooling, shipped as version 0.6.0.

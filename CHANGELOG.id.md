@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v0.7.0
+
+Jenis musuh baru, steering separasi, malam harian, dan kenyamanan mobile, dirilis sebagai versi 0.7.0.
+
+## Fitur baru
+
+- **Bomber, brute, dan spitter.** Laba-laba bunuh diri yang sudah dirilis bergabung dengan brute berarmor dan spitter jarak jauh yang meninggalkan genangan racun di kedua build.
+- **Malam Harian.** Mode run ber-seed tanggal di menu utama, identik untuk semua pemain di hari yang sama.
+- **Steering separasi.** Musuh saling mendorong menjauh lewat grid spasial sehingga gerombolan berhenti menumpuk di satu titik.
+
+## Peningkatan
+
+- **Haptik.** Damage memicu getaran perangkat singkat bila pengaturan getaran baru aktif.
+- **Skala teks yang diterapkan.** Pengaturan ukuran teks kini menskala kanvas Unity secara langsung, bukan hanya menyimpan nilai.
+- **Tekstur tanah.** Tanah value noise tileable menggantikan komposit polos, menghilangkan jahitan pengulangan yang terlihat.
+
 ## v0.6.0
 
 Musuh bomber, serangan charge bos, ultimate karakter, dan pooling presentasi, dirilis sebagai versi 0.6.0.
