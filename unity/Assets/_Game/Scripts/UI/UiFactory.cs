@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Nocxur.UI
@@ -33,14 +35,57 @@ namespace Nocxur.UI
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            // Match height fully: landscape phones vary in width, and
+            // constant-height scaling keeps touch targets a consistent size.
+            scaler.matchWidthOrHeight = 1f;
             go.AddComponent<GraphicRaycaster>();
             // EventSystem lives with the canvas for pointer input.
             if (UnityEngine.EventSystems.EventSystem.current == null)
             {
                 var es = new GameObject("EventSystem");
                 es.AddComponent<UnityEngine.EventSystems.EventSystem>();
-                es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+                var module = es.AddComponent<InputSystemUIInputModule>();
+                // A programmatically added module has no actions asset, so
+                // pointer input never reaches buttons. Build the standard UI
+                // action set in code (mouse + touchscreen) and assign it.
+                var asset = ScriptableObject.CreateInstance<InputActionAsset>();
+                var map = new InputActionMap("UI");
+                var point = map.AddAction("Point", InputActionType.Value);
+                point.AddBinding("<Mouse>/position");
+                point.AddBinding("<Touchscreen>/primaryTouch/position");
+                var click = map.AddAction("Click", InputActionType.Button);
+                click.AddBinding("<Mouse>/leftButton");
+                click.AddBinding("<Touchscreen>/primaryTouch/contact");
+                click.AddBinding("<Touchscreen>/primaryTouch/press");
+                var middle = map.AddAction("MiddleClick", InputActionType.Button);
+                middle.AddBinding("<Mouse>/middleButton");
+                var right = map.AddAction("RightClick", InputActionType.Button);
+                right.AddBinding("<Mouse>/rightButton");
+                var scroll = map.AddAction("ScrollWheel", InputActionType.Value);
+                scroll.AddBinding("<Mouse>/scroll");
+                var move = map.AddAction("Move", InputActionType.Value);
+                move.AddBinding("<Gamepad>/leftStick");
+                move.AddBinding("<Keyboard>/upArrow");
+                move.AddBinding("<Keyboard>/downArrow");
+                move.AddBinding("<Keyboard>/leftArrow");
+                move.AddBinding("<Keyboard>/rightArrow");
+                var submit = map.AddAction("Submit", InputActionType.Button);
+                submit.AddBinding("<Keyboard>/enter");
+                submit.AddBinding("<Gamepad>/buttonSouth");
+                var cancel = map.AddAction("Cancel", InputActionType.Button);
+                cancel.AddBinding("<Keyboard>/escape");
+                cancel.AddBinding("<Gamepad>/buttonEast");
+                asset.AddActionMap(map);
+                module.actionsAsset = asset;
+                module.pointAction = map.FindAction("Point");
+                module.moveAction = map.FindAction("Move");
+                module.leftClickAction = map.FindAction("Click");
+                module.middleClickAction = map.FindAction("MiddleClick");
+                module.rightClickAction = map.FindAction("RightClick");
+                module.scrollWheelAction = map.FindAction("ScrollWheel");
+                module.submitAction = map.FindAction("Submit");
+                module.cancelAction = map.FindAction("Cancel");
+                asset.Enable();
             }
             return canvas;
         }

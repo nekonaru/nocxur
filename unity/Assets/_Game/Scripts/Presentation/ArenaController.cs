@@ -51,6 +51,7 @@ namespace Nocxur.Presentation
         private GameObject groundQuad;
         private Transform viewRoot;
         private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> gemViews = new Dictionary<int, GameObject>();
@@ -64,7 +65,8 @@ namespace Nocxur.Presentation
         private Sprite circleSprite;
 
         private Text hpText, levelText, timerText, killText, coinText, manaText;
-        private Image hpBar, xpBar, manaBar;
+        private Image hpBar, xpBar, manaBar, bossBar;
+        private GameObject bossBarRoot;
         private Transform weaponIconsRoot;
         private Button dashButton, ultButton, pauseButton;
         private GameObject cardsRoot;
@@ -329,6 +331,14 @@ namespace Nocxur.Presentation
             ls.color = new Color(1f, 0.84f, 0.33f, 0.16f);
             ls.sortingOrder = 9;
             lightGo.transform.localScale = new Vector3(7f, 7f, 1f);
+            var shadowGo = new GameObject("BlobShadow");
+            shadowGo.transform.SetParent(go.transform, false);
+            var shadowSr = shadowGo.AddComponent<SpriteRenderer>();
+            shadowSr.sprite = circleSprite;
+            shadowSr.color = new Color(0f, 0f, 0f, 0.35f);
+            shadowSr.sortingOrder = 1;
+            shadowGo.transform.localScale = new Vector3(0.9f, 0.38f, 1f);
+            shadowGo.transform.localPosition = new Vector3(0f, -0.48f, 0f);
         }
 
         private void BuildHud()
@@ -344,7 +354,7 @@ namespace Nocxur.Presentation
             var left = UiFactory.Panel(root, "HudLeft", Color.clear, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -150f), new Vector2(420f, -26f));
             var hpPanel = UiFactory.Panel(left.transform, "HpPanel", new Color(0f, 0f, 0f, 0.6f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -30f), new Vector2(0f, 0f));
             hpBar = MakeBar(hpPanel.transform, new Color(0.85f, 0.25f, 0.35f));
-            hpText = UiFactory.MakeText(hpPanel.transform, "", 22, Color.white);
+            hpText = UiFactory.MakeText(hpPanel.transform, "", 26, Color.white);
             var manaPanel = UiFactory.Panel(left.transform, "ManaPanel", new Color(0f, 0f, 0f, 0.6f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -52f), new Vector2(0f, -38f));
             manaBar = MakeBar(manaPanel.transform, UiFactory.Cyan);
             manaText = UiFactory.MakeText(left.transform, "", 20, UiFactory.Cyan, TextAnchor.MiddleLeft);
@@ -353,9 +363,13 @@ namespace Nocxur.Presentation
             manaText.rectTransform.offsetMin = new Vector2(0f, -82f);
             manaText.rectTransform.offsetMax = new Vector2(0f, -56f);
             weaponIconsRoot = UiFactory.Panel(left.transform, "Weapons", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(0f, -88f)).transform;
+            var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -64f), new Vector2(320f, -40f));
+            bossBar = MakeBar(bossPanel.transform, new Color(0.85f, 0.25f, 0.35f));
+            bossPanel.SetActive(false);
+            bossBarRoot = bossPanel;
 
             var right = UiFactory.Panel(root, "HudRight", Color.clear, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-520f, -70f), new Vector2(-12f, -26f));
-            timerText = UiFactory.MakeText(right.transform, "10:00", 30, Color.white, TextAnchor.MiddleRight);
+            timerText = UiFactory.MakeText(right.transform, "10:00", 34, Color.white, TextAnchor.MiddleRight);
             killText = UiFactory.MakeText(right.transform, "", 24, Color.white, TextAnchor.MiddleRight);
             killText.rectTransform.offsetMin = new Vector2(-260f, 0f);
             coinText = UiFactory.MakeText(right.transform, "", 24, UiFactory.Gold, TextAnchor.MiddleRight);
@@ -367,8 +381,8 @@ namespace Nocxur.Presentation
             var touchLayout = touchRoot.AddComponent<VerticalLayoutGroup>();
             touchLayout.spacing = 14f;
             touchLayout.childAlignment = TextAnchor.LowerCenter;
-            ultButton = UiFactory.MakeButton(touchRoot.transform, T("ultimate"), () => { if (sim != null && sim.Mana >= 100f) sim.ReleaseUltimate(); }, 76f);
-            dashButton = UiFactory.MakeButton(touchRoot.transform, T("dash"), () => { }, 76f);
+            ultButton = UiFactory.MakeButton(touchRoot.transform, T("ultimate"), () => { if (sim != null && sim.Mana >= 100f) sim.ReleaseUltimate(); }, 92f);
+            dashButton = UiFactory.MakeButton(touchRoot.transform, T("dash"), () => { }, 92f);
             dashButton.onClick.RemoveAllListeners();
             AddHoldButton(dashButton, down: () => input.DashHeld = true, up: () => input.DashHeld = false);
             if (save.settings.dashEnabled == false) touchRoot.SetActive(false);
@@ -690,9 +704,58 @@ namespace Nocxur.Presentation
             }
         }
 
+        private readonly Dictionary<long, GameObject> decorViews = new Dictionary<long, GameObject>();
+        private Sprite grassSprite;
+
+        private void SyncDecor()
+        {
+            if (grassSprite == null)
+            {
+                string[] rows = { "G...G...G", ".G...G...G", "..G...G...", ".GG...GG.." };
+                var pal = new Dictionary<char, string> { ['G'] = "#3d7a44" };
+                grassSprite = SpriteFactory.Make(rows, pal);
+            }
+            float cell = 2.56f;
+            long cx0 = (long)Math.Floor((sim.PlayerX / Scale - 6f) / cell);
+            long cx1 = (long)Math.Floor((sim.PlayerX / Scale + 6f) / cell);
+            long cy0 = (long)Math.Floor((sim.PlayerY / Scale - 6f) / cell);
+            long cy1 = (long)Math.Floor((sim.PlayerY / Scale + 6f) / cell);
+            var wanted = new HashSet<long>();
+            for (long cx = cx0; cx <= cx1; cx++)
+            {
+                for (long cy = cy0; cy <= cy1; cy++)
+                {
+                    long key = (cx << 32) ^ (cy & 0xffffffffL);
+                    uint h = (uint)(cx * 374761393L + cy * 668265263L);
+                    h = (h ^ (h >> 13)) * 1274126177u;
+                    if (h % 3 != 0) continue;
+                    wanted.Add(key);
+                    if (!decorViews.TryGetValue(key, out var go))
+                    {
+                        go = new GameObject("Decor");
+                        go.transform.SetParent(viewRoot, false);
+                        var sr = go.AddComponent<SpriteRenderer>();
+                        sr.sprite = grassSprite;
+                        sr.color = new Color(0.55f, 0.75f, 0.55f, 0.85f);
+                        sr.sortingOrder = 0;
+                        float ox = ((h >> 8) % 100) / 100f - 0.5f;
+                        float oy = ((h >> 16) % 100) / 100f - 0.5f;
+                        float sc = 0.5f + ((h >> 24) % 40) / 100f;
+                        go.transform.position = new Vector3(cx * cell + ox * cell, cy * cell + oy * cell, 0f);
+                        go.transform.localScale = new Vector3(sc, sc, 1f);
+                        decorViews[key] = go;
+                    }
+                }
+            }
+            var stale = new List<long>();
+            foreach (var kv in decorViews) if (!wanted.Contains(kv.Key)) stale.Add(kv.Key);
+            foreach (long key in stale) { Destroy(decorViews[key]); decorViews.Remove(key); }
+        }
+
         private void SyncViews()
         {
             UpdateParticles(Time.deltaTime);
+            SyncDecor();
             var p = ToWorld(sim.PlayerX, sim.PlayerY);
             playerView.transform.position = p;
             float tiltDeg = Mathf.Clamp(sim.MoveXNow * 8f, -8f, 8f);
@@ -714,6 +777,17 @@ namespace Nocxur.Presentation
                     groundQuad.transform.position = new Vector3(Mathf.Round(p.x / tile) * tile, Mathf.Round(p.y / tile) * tile, -1f);
                 }
             }
+
+            SyncDictionary(shadowViews, sim.Enemies, e => e.id, (e, go) =>
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                sr.sprite = circleSprite;
+                sr.color = new Color(0f, 0f, 0f, 0.32f);
+                float sw = (e.radius * 2.4f) / Scale;
+                go.transform.localScale = new Vector3(sw, sw * 0.42f, 1f);
+                go.transform.position = ToWorld(e.x, e.y) + new Vector3(0f, -e.radius / Scale, 0f);
+                sr.sortingOrder = 1;
+            });
 
             SyncDictionary(enemyViews, sim.Enemies, e => e.id, (e, go) =>
             {
@@ -889,6 +963,13 @@ namespace Nocxur.Presentation
             float remain = sim.Infinite ? sim.Time : Mathf.Max(0f, sim.Area.nightLength - sim.Time);
             string eventSuffix = sim.FogTimer > 0f ? " · " + T("eventFog") : sim.MeteorTimer > 0f ? " · " + T("eventMeteor") : "";
             timerText.text = FormatTime((int)remain) + eventSuffix;
+            Enemy boss = null;
+            foreach (var e in sim.Enemies) if (e.type == "boss") { boss = e; break; }
+            if (bossBarRoot != null)
+            {
+                bossBarRoot.SetActive(boss != null);
+                if (boss != null && bossBar != null) bossBar.fillAmount = Mathf.Clamp01(boss.hp / boss.maxHp);
+            }
             killText.text = $"{T("kills")}: {sim.Kills}";
             coinText.text = $"{sim.RunCoins}";
             manaBar.fillAmount = sim.Mana / 100f;

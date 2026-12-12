@@ -57,7 +57,7 @@ namespace Nocxur.UI
             selectionText = UiFactory.MakeText(list.transform, "", 24, new Color(0.66f, 0.72f, 0.87f));
             selectionText.GetComponent<LayoutElement>().preferredHeight = 40f;
 
-            UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 76f);
+            UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 88f);
             continueButton = UiFactory.MakeButton(list.transform, T("continueRun"), ContinueRun, 64f);
             UiFactory.MakeButton(list.transform, T("area"), OpenAreaPanel, 64f);
             UiFactory.MakeButton(list.transform, T("character"), OpenCharacterPanel, 64f);
@@ -67,7 +67,8 @@ namespace Nocxur.UI
             UiFactory.MakeButton(list.transform, T("journal"), OpenJournalPanel, 64f);
             UiFactory.MakeButton(list.transform, T("settings"), OpenSettingsPanel, 64f);
 
-            var hint = UiFactory.MakeText(list.transform, "WASD / touch left: move · Space / DASH · F: ultimate · Esc: pause", 22, new Color(0.56f, 0.63f, 0.79f));
+            string hintText = T("menuHintTouch") + (UnityEngine.InputSystem.Keyboard.current != null ? " · " + T("menuHintKeys") : "");
+            var hint = UiFactory.MakeText(list.transform, hintText, 24, new Color(0.56f, 0.63f, 0.79f));
             hint.GetComponent<LayoutElement>().preferredHeight = 40f;
 
             panelRoot = new GameObject("PanelRoot");

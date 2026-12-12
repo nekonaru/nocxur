@@ -264,7 +264,7 @@ namespace Nocxur.EditorTools
                 var asset = AssetDatabase.LoadMainAssetAtPath("ProjectSettings/ProjectSettings.asset");
                 if (asset == null) return;
                 var so = new SerializedObject(asset);
-                var prop = so.FindProperty("m_ActiveInputHandler");
+                var prop = so.FindProperty("activeInputHandler") ?? so.FindProperty("m_ActiveInputHandler");
                 if (prop != null)
                 {
                     prop.intValue = 2;
