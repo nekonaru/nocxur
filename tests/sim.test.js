@@ -238,3 +238,39 @@ test('armor plating relic raises armor stat', () => {
   plated.relics.push({ id: 'armorPlating', grade: 0 });
   assert.ok(plated.playerStats().armor > plain.playerStats().armor);
 });
+
+
+test('bomber explodes near the player and damages neighbors', () => {
+  const sim = new Sim({ seed: 67 });
+  sim.player.hp = 1000;
+  const bomber = sim.spawnEnemy('bomber', { pos: { x: sim.player.x + 40, y: sim.player.y } });
+  const bystander = sim.spawnEnemy('golem', { pos: { x: sim.player.x + 90, y: sim.player.y } });
+  const hpBefore = bystander.hp;
+  for (let i = 0; i < 120 && !bomber.dead; i++) sim.update(0.05, {});
+  assert.equal(bomber.dead, true);
+  assert.ok(bystander.hp < hpBefore);
+});
+
+test('boss charges in phase 2', () => {
+  const sim = new Sim({ seed: 71 });
+  const boss = sim.spawnEnemy('boss', { pos: { x: sim.player.x + 300, y: sim.player.y } });
+  boss.hp = boss.maxHp * 0.5;
+  let sawWindup = false;
+  for (let i = 0; i < 600; i++) {
+    sim.update(0.05, {});
+    if (sim.state === 'levelup' || sim.state === 'blessing') sim.applyChoice(sim.pendingChoices[0]);
+    else if (sim.state === 'chest') sim.chooseRelic(0);
+    else if (sim.state === 'kurnia') sim.applyChoice(sim.pendingKurnia[0]);
+    if (boss.chargeState === 'windup' || boss.chargeState === 'charging') { sawWindup = true; break; }
+    if (boss.dead) break;
+  }
+  assert.ok(sawWindup, 'boss never entered windup or charging');
+});
+
+test('lira ultimate heals the player', () => {
+  const sim = new Sim({ seed: 73, characterId: 'lira' });
+  sim.player.hp = 20;
+  sim.mana = 100;
+  assert.equal(sim.releaseUltimate(), true);
+  assert.ok(sim.player.hp > 20);
+});

@@ -154,6 +154,8 @@ export class Renderer {
     this.seenAt = new Map();
     this.lastSpark = new Map();
     this.lastLevel = 1;
+    this.hurtFlash = 0;
+    this.prevHpRender = 100;
     this.lastDrawT = 0;
     this.loadCc0();
   }
@@ -424,6 +426,18 @@ export class Renderer {
     }
     ctx.restore();
     ctx.imageSmoothingEnabled = false;
+    if (sim.player.hp < this.prevHpRender - 0.5) this.hurtFlash = Math.min(1, this.hurtFlash + 0.55);
+    this.prevHpRender = sim.player.hp;
+    this.hurtFlash = Math.max(0, this.hurtFlash - 0.016 * 1.6);
+    const lowHpPulse = sim.player.hp < 30 ? 0.16 + 0.1 * Math.sin(sim.time * 6) : 0;
+    const hurtAlpha = Math.min(0.75, this.hurtFlash * 0.55 + lowHpPulse);
+    if (hurtAlpha > 0.01) {
+      const vg = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.32, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.62);
+      vg.addColorStop(0, 'rgba(180,20,20,0)');
+      vg.addColorStop(1, `rgba(180,20,20,${hurtAlpha})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
     const boss = sim.enemies.find((en) => en.type === 'boss');
     if (boss) {
       const barW = Math.min(520, viewW * 0.5);
@@ -545,6 +559,13 @@ export class Renderer {
   }
 
   drawEnemy(ctx, sim, e) {
+    if (e.fuseTimer > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(sim.time * 30);
+      ctx.fillStyle = `rgba(255,60,40,${0.35 + pulse * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.radius + 10 + pulse * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     const spr = this.spriteFor(e);
     const seenT = this.seenAt.get(e.id) ?? sim.time;
     const spawnScale = Math.min(1, Math.max(0.05, (sim.time - seenT) * 4));

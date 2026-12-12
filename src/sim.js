@@ -221,7 +221,7 @@ export class Sim {
     const enemy = {
       id: this.nextId(), type: typeId, ...stats,
       maxHp: stats.hp, x: pos.x, y: pos.y, vx: 0, vy: 0,
-      shootTimer: this.rng.range(1, 2.5), summonTimer: 5, chargeState: 'chase', chargeTimer: 0,
+      shootTimer: this.rng.range(1, 2.5), summonTimer: 5, chargeState: 'chase', chargeTimer: 0, fuseTimer: 0, bossChargeCd: 4,
       hitFlash: 0, orbitHitCd: 0, auraHitCd: 0, reactionCd: 0, phase: 0, seedPhase: this.rng.next() * 10,
       statuses: { burn: 0, wet: 0, hindered: 0, shocked: 0, dazzled: 0, frozen: 0, confused: 0 },
       burnDps: 0, slowMul: 1, stun: 0, dead: false,
@@ -609,8 +609,27 @@ export class Sim {
         } else if (e.behavior === 'boss') {
           const phase = bossPhase(e);
           e.phase = phase;
-          e.x += ux * e.speed * speedMul * (phase === 3 ? 1.25 : 1) * dt;
-          e.y += uy * e.speed * speedMul * (phase === 3 ? 1.25 : 1) * dt;
+          if (phase >= 2) {
+            e.bossChargeCd -= dt;
+            e.chargeTimer -= dt;
+            if (e.chargeState === 'chase') {
+              e.x += ux * e.speed * speedMul * dt;
+              e.y += uy * e.speed * speedMul * dt;
+              if (e.bossChargeCd <= 0 && dist < 520) { e.chargeState = 'windup'; e.chargeTimer = 0.8; }
+            } else if (e.chargeState === 'windup') {
+              e.chargeDir = { x: ux, y: uy };
+              if (e.chargeTimer <= 0) { e.chargeState = 'charging'; e.chargeTimer = 0.55; }
+            } else if (e.chargeState === 'charging') {
+              e.x += e.chargeDir.x * e.speed * 5 * dt;
+              e.y += e.chargeDir.y * e.speed * 5 * dt;
+              if (e.chargeTimer <= 0) { e.chargeState = 'rest'; e.chargeTimer = 1.2; e.bossChargeCd = 5; }
+            } else if (e.chargeTimer <= 0) {
+              e.chargeState = 'chase';
+            }
+          } else {
+            e.x += ux * e.speed * speedMul * dt;
+            e.y += uy * e.speed * speedMul * dt;
+          }
           e.bossTimer = (e.bossTimer || 2) - dt;
           if (e.bossTimer <= 0) {
             e.bossTimer = phase === 3 ? 2.2 : 3.2;
@@ -635,6 +654,29 @@ export class Sim {
               this.spawnEnemy('shadow', { pos: { x: e.x + 90, y: e.y } });
               this.spawnEnemy('shadow', { pos: { x: e.x - 90, y: e.y } });
             }
+          }
+        } else if (e.type === 'bomber') {
+          if (dist < 85) {
+            e.fuseTimer += dt;
+            e.x += ux * e.speed * 0.15 * dt;
+            e.y += uy * e.speed * 0.15 * dt;
+            if (e.fuseTimer >= 0.7 && !e.dead) {
+              const boomRadius = 130;
+              if (p.invuln <= 0 && dist < boomRadius + p.radius) {
+                const dmg = damageAfterArmor(e.damage, stats.armor);
+                p.hp -= dmg;
+                this.addText(p.x, p.y - 26, dmg, '#ff7a7a');
+              }
+              for (const other of this.enemiesWithin(e.x, e.y, boomRadius)) {
+                if (other.id !== e.id) this.damageEnemy(other, 45, 'fire', stats, true);
+              }
+              this.log.push('bomber:explode');
+              this.killEnemy(e, stats);
+            }
+          } else {
+            e.fuseTimer = Math.max(0, e.fuseTimer - dt * 2);
+            e.x += ux * e.speed * speedMul * dt;
+            e.y += uy * e.speed * speedMul * dt;
           }
         } else {
           e.x += ux * e.speed * speedMul * dt;
@@ -1135,6 +1177,14 @@ export class Sim {
     const stats = this.playerStats();
     const dmg = 180 + this.level * 14;
     for (const e of [...this.enemies]) this.damageEnemy(e, dmg, this.character.weapon === 'chainLightning' ? 'lightning' : 'light', stats, true);
+    if (this.character.id === 'lira') {
+      this.player.hp = Math.min(stats.maxHp, this.player.hp + stats.maxHp * 0.25);
+    } else if (this.character.id === 'brann') {
+      this.player.hp = Math.min(stats.maxHp, this.player.hp + stats.maxHp * 0.1);
+      this.player.invuln = Math.max(this.player.invuln, 3);
+    } else if (this.character.id === 'sefa') {
+      this.mana = 30;
+    }
     this.log.push('ultimate');
     return true;
   }
