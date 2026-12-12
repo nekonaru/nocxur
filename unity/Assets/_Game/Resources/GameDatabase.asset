@@ -68,6 +68,17 @@ MonoBehaviour:
     shootCd: 0
     elite: 0
     nameKey: 
+  - id: bomber
+    hp: 14
+    speed: 220
+    damage: 18
+    xp: 2
+    radius: 14
+    behavior: 0
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
   - id: eliteCharger
     hp: 400
     speed: 140
@@ -577,6 +588,7 @@ MonoBehaviour:
       - golem
       - archer
       - charger
+      - bomber
     - from: 480
       to: 600
       rate: 16
@@ -586,6 +598,7 @@ MonoBehaviour:
       - golem
       - archer
       - charger
+      - bomber
   - id: reruntuhanKristal
     nightLength: 600
     chestKillEvery: 180
@@ -610,6 +623,7 @@ MonoBehaviour:
       - golem
       - archer
       - charger
+      - bomber
     - from: 300
       to: 480
       rate: 12
@@ -619,6 +633,7 @@ MonoBehaviour:
       - golem
       - archer
       - charger
+      - bomber
     - from: 480
       to: 600
       rate: 18
@@ -628,6 +643,7 @@ MonoBehaviour:
       - golem
       - archer
       - charger
+      - bomber
   trials:
   - id: none
     rewardMul: 1

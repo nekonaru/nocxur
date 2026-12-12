@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## v0.6.0
+
+Musuh bomber, serangan charge bos, ultimate karakter, dan pooling presentasi, dirilis sebagai versi 0.6.0.
+
+## Fitur baru
+
+- **Musuh bomber.** Laba-laba cepat yang berkelip sumbunya di dekat pemain lalu meledak dengan damage area ke kedua sisi.
+- **Charge bos.** Dari fase 2 bos memberi telegraph lalu melesat melintasi arena di antara pola peluru.
+- **Ultimate karakter.** Lira memulihkan HP saat ultimate, Brann mendapat kebal tiga detik plus pulih kecil, dan Sefa mendapat refund sebagian meter.
+
+## Peningkatan
+
+- **Pooling view.** View musuh, proyektil, permata, dan drop didaur ulang alih-alih dibuat dan dihancurkan, mengurangi churn alokasi runtime di mobile.
+- **Transisi dan umpan balik hurt.** Fade masuk scene di menu dan arena, plus kilat vignette merah saat terkena damage dan denyut HP rendah.
+- **Tanah prosedural.** Tanah Unity kini patch tanah bertekstur hasil generate dengan tint malam alih-alih tile warna polos.
+
+## Perbaikan bug
+
+- **Null reference fade.** Overlay fade scene dibangun dari pencarian komponen teks yang menghasilkan null dan menggagalkan pembangunan layar.
+- **Flag bundle bocor (build tool).** Flag app bundle kini direset di setiap run build sehingga build APK tidak lagi keluar dengan layout bundle.
+
 ## v0.5.0
 
 Rombakan visual dan poles mobile dengan runtime terverifikasi emulator, dirilis sebagai versi 0.5.0.

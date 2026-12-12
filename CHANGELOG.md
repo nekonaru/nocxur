@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## v0.6.0
+
+Bomber enemy, boss charge attacks, character ultimates, and presentation pooling, shipped as version 0.6.0.
+
+## New features
+
+- **Bomber enemy.** A fast spider that flashes its fuse near the player and explodes for area damage to both sides.
+- **Boss charge.** From phase 2 the boss telegraphs and charges across the arena between bullet patterns.
+- **Character ultimates.** Lira heals on ultimate, Brann gains three seconds of immunity plus a small heal, and Sefa refunds part of the meter.
+
+## Improvements
+
+- **View pooling.** Enemy, projectile, gem, and drop views are recycled instead of created and destroyed, cutting runtime allocation churn on mobile.
+- **Transitions and hurt feedback.** Scene fade-ins on menu and arena, plus a red vignette flash on damage and a low health pulse.
+- **Procedural ground.** The Unity ground is now a generated textured soil patch with night tint instead of flat color tiles.
+
+## Bug fixes
+
+- **Fade null reference.** Scene fade overlays were built from a text component lookup that returned null and aborted screen construction.
+- **Bundle flag leak (build tool).** The app bundle flag is now reset on every build run so APK builds cannot come out in bundle layout.
+
 ## v0.5.0
 
 Visual overhaul and mobile polish with emulator verified runtime, shipped as version 0.5.0.
