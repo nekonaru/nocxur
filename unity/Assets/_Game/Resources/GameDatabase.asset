@@ -19,6 +19,7 @@ MonoBehaviour:
     damage: 5
     xp: 1
     radius: 13
+    armor: 0
     behavior: 0
     range: 0
     shootCd: 0
@@ -30,6 +31,7 @@ MonoBehaviour:
     damage: 4
     xp: 1
     radius: 11
+    armor: 0
     behavior: 1
     range: 0
     shootCd: 0
@@ -41,6 +43,7 @@ MonoBehaviour:
     damage: 12
     xp: 4
     radius: 22
+    armor: 0
     behavior: 0
     range: 0
     shootCd: 0
@@ -52,6 +55,7 @@ MonoBehaviour:
     damage: 6
     xp: 3
     radius: 13
+    armor: 0
     behavior: 2
     range: 300
     shootCd: 3
@@ -63,6 +67,7 @@ MonoBehaviour:
     damage: 15
     xp: 3
     radius: 15
+    armor: 0
     behavior: 3
     range: 0
     shootCd: 0
@@ -74,9 +79,34 @@ MonoBehaviour:
     damage: 18
     xp: 2
     radius: 14
+    armor: 0
     behavior: 0
     range: 0
     shootCd: 0
+    elite: 0
+    nameKey: 
+  - id: brute
+    hp: 220
+    speed: 70
+    damage: 20
+    xp: 6
+    radius: 26
+    armor: 3
+    behavior: 0
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
+  - id: spitter
+    hp: 20
+    speed: 110
+    damage: 10
+    xp: 3
+    radius: 13
+    armor: 0
+    behavior: 2
+    range: 340
+    shootCd: 3.4
     elite: 0
     nameKey: 
   - id: eliteCharger
@@ -85,6 +115,7 @@ MonoBehaviour:
     damage: 20
     xp: 0
     radius: 30
+    armor: 0
     behavior: 3
     range: 0
     shootCd: 0
@@ -96,6 +127,7 @@ MonoBehaviour:
     damage: 16
     xp: 0
     radius: 28
+    armor: 0
     behavior: 2
     range: 340
     shootCd: 2.4
@@ -107,6 +139,7 @@ MonoBehaviour:
     damage: 22
     xp: 0
     radius: 34
+    armor: 0
     behavior: 0
     range: 0
     shootCd: 0
@@ -118,6 +151,7 @@ MonoBehaviour:
     damage: 14
     xp: 0
     radius: 26
+    armor: 0
     behavior: 1
     range: 0
     shootCd: 0
@@ -129,6 +163,7 @@ MonoBehaviour:
     damage: 25
     xp: 0
     radius: 46
+    armor: 0
     behavior: 4
     range: 0
     shootCd: 0
@@ -589,6 +624,8 @@ MonoBehaviour:
       - archer
       - charger
       - bomber
+      - brute
+      - spitter
     - from: 480
       to: 600
       rate: 16
@@ -599,6 +636,8 @@ MonoBehaviour:
       - archer
       - charger
       - bomber
+      - brute
+      - spitter
   - id: reruntuhanKristal
     nightLength: 600
     chestKillEvery: 180
@@ -624,6 +663,8 @@ MonoBehaviour:
       - archer
       - charger
       - bomber
+      - brute
+      - spitter
     - from: 300
       to: 480
       rate: 12
@@ -634,6 +675,8 @@ MonoBehaviour:
       - archer
       - charger
       - bomber
+      - brute
+      - spitter
     - from: 480
       to: 600
       rate: 18
@@ -644,6 +687,8 @@ MonoBehaviour:
       - archer
       - charger
       - bomber
+      - brute
+      - spitter
   trials:
   - id: none
     rewardMul: 1
