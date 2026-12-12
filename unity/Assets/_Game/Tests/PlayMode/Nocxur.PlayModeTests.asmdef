@@ -2,7 +2,9 @@
     "name": "Nocxur.PlayModeTests",
     "rootNamespace": "Nocxur.PlayModeTests",
     "references": [
-        "Nocxur.Runtime"
+        "Nocxur.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
