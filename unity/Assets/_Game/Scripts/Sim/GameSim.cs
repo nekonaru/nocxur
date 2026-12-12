@@ -599,7 +599,7 @@ namespace Nocxur.Sim
             baseStats.radius = radius;
             baseStats.pierce = pierce;
             baseStats.bounce = Mod("bounce");
-            baseStats.element = owned.fusedElement ?? w.element;
+            baseStats.element = owned.fusedElement ?? wdata.element;
             if (wdata.form == WeaponForm.Chain)
                 baseStats.jumps = (int)StatRules.Resolve("chainJumps", baseStats.jumps, 0f, 1f);
             return baseStats;
