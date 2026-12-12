@@ -71,6 +71,8 @@
 | **Reaksi elemen** | Konduksi, pecah, uap, sebar api, penghakiman, dan kristalisasi, masing-masing dibatasi satu tingkat reaksi |
 | **Elit dan bos** | Empat elit terjadwal dan bos akhir tiga fase dengan serangan bertelegraph |
 | **Meter ultimate** | Mana ball dari elit dan tonggak kill mengisi meter untuk satu ultimate pembersih layar |
+| **Modifier senjata** | Kartu penembus, tembakan ekstra, daya, area, tembakan cepat, dan pantul yang menempel pada satu senjata |
+| **Kurnia Fajar dan peristiwa** | Hadiah peti langka berisi fusi gratis atau ultimate penuh, kabut di menit 3, dan hujan meteor di menit 6 |
 
 ### Progresi Meta
 
@@ -89,6 +91,7 @@
 |---------|-------------|
 | **Pixel art hasil generate** | Setiap sprite digambar oleh kode di repo ini, tanpa aset seni biner |
 | **Save offline** | Save lokal berversi dengan checksum, plus restore point di tengah run |
+| **Musik hasil synth** | Loop pad hasil generate yang mendapat lapisan lebih terang setelah menit 5, tanpa file audio |
 | **UI Inggris dan Indonesia** | Bisa diganti di Pengaturan, diingat antar sesi |
 
 ---

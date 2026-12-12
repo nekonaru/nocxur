@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Native Android port of the same game, built with Unity 6.3 and attached to the v0.1.0 release as assets.
+Native Android port of the same game, built with Unity 6.3 and attached to the v0.1.0 release as assets. Completed systems: all relic effects, Kurnia Fajar chest gifts, fusion bookmarks, class path purchases, full hybrid element attacks, weapon modifier cards with bounce, fog and meteor rain events, a spatial grid for enemy queries, synthesized music, URP pipeline with Pixel Perfect Camera in the Unity build.
 
 ## New features
 

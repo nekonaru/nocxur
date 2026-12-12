@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Port Android native dari game yang sama, dibangun dengan Unity 6.3 dan dilampirkan ke rilis v0.1.0 sebagai aset.
+Port Android native dari game yang sama, dibangun dengan Unity 6.3 dan dilampirkan ke rilis v0.1.0 sebagai aset. Sistem yang dituntaskan: semua efek relik, hadiah peti Kurnia Fajar, bookmark fusi, pembelian jalur class, serangan elemen hibrida penuh, kartu modifier senjata dengan bounce, peristiwa kabut dan hujan meteor, grid spasial untuk query musuh, musik hasil synth, pipeline URP dengan Pixel Perfect Camera di build Unity.
 
 ## Fitur baru
 

@@ -71,6 +71,8 @@
 | **Element reactions** | Conduction, shatter, steam, fire spread, judgment, and crystallization, each capped at one reaction level |
 | **Elites and boss** | Four scheduled elites and a three phase final boss with telegraphed attacks |
 | **Ultimate meter** | Mana balls from elites and milestones fill the meter for one screen clearing ultimate |
+| **Weapon modifiers** | Piercing, extra shots, power, area, rapid fire, and bounce cards that attach to one weapon |
+| **Kurnia Fajar and events** | Rare chest gifts with a free fusion or full ultimate, fog at minute 3, and meteor rain at minute 6 |
 
 ### Meta Progression
 
@@ -89,6 +91,7 @@
 |---------|-------------|
 | **Generated pixel art** | Every sprite is drawn by code in this repository, no binary art assets |
 | **Offline save** | Versioned local save with checksum, plus a mid-run restore point |
+| **Synthesized music** | A generated pad loop that gains a brighter layer after minute 5, no audio files needed |
 | **English and Indonesian UI** | Switchable in Settings, remembered between sessions |
 
 ---
