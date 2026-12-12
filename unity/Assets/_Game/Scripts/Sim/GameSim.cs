@@ -254,6 +254,7 @@ namespace Nocxur.Sim
             float maxHpAdd = MetaMods["maxHp"], speedMul = 1f + MetaMods["speedMul"], magnetMul = 1f + MetaMods["magnetMul"];
             float damageMul = 1f + MetaMods["damageMul"], cooldownAdd = 0f;
             float armor = Character.armor + MetaMods["armor"], regen = MetaMods["regen"];
+            float passiveCrit = 0f, passiveLifesteal = 0f;
             float areaMul = 1f, durationMul = 1f + MetaMods["durationMul"];
             int projectileAdd = 0;
             foreach (var kv in Passives)
@@ -271,6 +272,8 @@ namespace Nocxur.Sim
                 areaMul += p.areaMul * lv;
                 durationMul += p.durationMul * lv;
                 projectileAdd += p.projectileAdd * lv;
+                passiveCrit += p.critChance * lv;
+                passiveLifesteal += p.lifesteal * lv;
             }
             if (Character.passiveAreaPer5Levels != 0f)
                 areaMul += Character.passiveAreaPer5Levels * (Level / 5);

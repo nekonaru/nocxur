@@ -70,7 +70,19 @@ namespace Nocxur.Data
             mine.radius = 62f; mine.triggerRadius = 44f; mine.life = 14f; mine.evolutionKey = "evo_runeField";
             var zephyr = W("zephyrBlade", ElementId.Wind, WeaponForm.Projectile, 9f, 0.5f, 1, 1, 1f, "windBoots");
             zephyr.speed = 640f; zephyr.life = 0.9f; zephyr.evolutionKey = "evo_tempestFan";
-            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine, zephyr };
+            var tidal = W("tidalBolt", ElementId.Water, WeaponForm.Projectile, 10f, 0.9f, 1, 0, 1f, "magnetStone");
+            tidal.speed = 480f; tidal.life = 1.1f; tidal.evolutionKey = "evo_tidalLance";
+            var stormOrbit = W("stormOrbit", ElementId.Lightning, WeaponForm.Orbit, 7f, 0.5f, 2, 99, 1.4f, "hourglass");
+            stormOrbit.orbitRadius = 72f; stormOrbit.orbitSpeed = 2.6f; stormOrbit.radius = 26f; stormOrbit.evolutionKey = "evo_tempestCrown";
+            var stoneChain = W("stoneChain", ElementId.Earth, WeaponForm.Chain, 16f, 1.8f, 3, 0, 1f, "moonArmor");
+            stoneChain.range = 330f; stoneChain.jumps = 3; stoneChain.evolutionKey = "evo_mountainChain";
+            var gale = W("galeAura", ElementId.Wind, WeaponForm.Aura, 6f, 0.7f, 1, 99, 1.5f, "windBoots");
+            gale.radius = 95f; gale.evolutionKey = "evo_skyCyclone";
+            var dawnChain = W("dawnChain", ElementId.Light, WeaponForm.Chain, 11f, 1.5f, 4, 0, 1f, "dawnLeaf");
+            dawnChain.range = 360f; dawnChain.jumps = 4; dawnChain.evolutionKey = "evo_dawnVerdict";
+            var emberMine = W("emberMine", ElementId.Fire, WeaponForm.Mine, 26f, 2.4f, 1, 0, 1.4f, "oldCrystal");
+            emberMine.radius = 66f; emberMine.triggerRadius = 46f; emberMine.life = 14f; emberMine.evolutionKey = "evo_hellforgeField";
+            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine, zephyr, tidal, stormOrbit, stoneChain, gale, dawnChain, emberMine };
         }
 
         public sealed class LevelStats
@@ -122,6 +134,8 @@ namespace Nocxur.Data
                 new PassiveData { id = "runeMirror", areaMul = 0.12f },
                 new PassiveData { id = "oldCrystal", durationMul = 0.15f },
                 new PassiveData { id = "twinEcho", projectileAdd = 1 },
+                new PassiveData { id = "critStone", critChance = 0.05f },
+                new PassiveData { id = "bloodChalice", lifesteal = 0.01f },
             };
         }
 
@@ -199,6 +213,10 @@ namespace Nocxur.Data
                 new RelicData { id = "runeOfEmbers", rune = true, gradeWeights = new[] { 55, 30, 11, 4 } },
                 new RelicData { id = "runeOfTides", rune = true, gradeWeights = new[] { 55, 30, 11, 4 } },
                 new RelicData { id = "runeOfDawn", rune = true, gradeWeights = new[] { 65, 24, 9, 2 } },
+                new RelicData { id = "xpSurge", gradeWeights = new[] { 55, 30, 11, 4 } },
+                new RelicData { id = "armorPlating", gradeWeights = new[] { 55, 30, 11, 4 } },
+                new RelicData { id = "dashEcho", rune = true, gradeWeights = new[] { 60, 26, 10, 4 } },
+                new RelicData { id = "soulLantern", rune = true, gradeWeights = new[] { 55, 30, 11, 4 } },
             };
         }
 

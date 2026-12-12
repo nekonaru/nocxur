@@ -60,6 +60,8 @@ namespace Nocxur.Data
         public float areaMul;
         public float durationMul;
         public int projectileAdd;
+        public float critChance;
+        public float lifesteal;
     }
 
     [Serializable]
