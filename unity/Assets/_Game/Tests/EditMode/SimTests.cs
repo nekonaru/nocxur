@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
+using UnityEngine;
 using Nocxur.Core;
 using Nocxur.Data;
 using Nocxur.Save;
@@ -143,6 +145,28 @@ namespace Nocxur.Tests
             var results = sim.Results();
             Assert.Greater(results.coins, 0);
             Assert.Greater(results.researchPoints, 0);
+        }
+
+        [Test]
+        public void MenuBuildsAllButtons()
+        {
+            // Regression: MakeText created labels without a LayoutElement, so
+            // setting preferredHeight on the title threw and no buttons were
+            // ever built. The menu screen showed only the title.
+            var go = new GameObject("MenuTest");
+            try
+            {
+                var menu = go.AddComponent<Nocxur.UI.MenuController>();
+                var start = typeof(Nocxur.UI.MenuController).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(start);
+                start.Invoke(menu, null);
+                int buttons = go.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length;
+                Assert.GreaterOrEqual(buttons, 8);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         [Test]

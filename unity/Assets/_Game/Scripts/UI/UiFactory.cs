@@ -82,6 +82,10 @@ namespace Nocxur.UI
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
+            // Callers in layout groups set preferredHeight on this component.
+            // It must always exist or the first MakeText consumer throws and
+            // aborts the rest of the screen build (the stuck-on-title bug).
+            go.AddComponent<LayoutElement>();
             return text;
         }
 
