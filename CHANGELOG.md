@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v0.4.0
+
+Mobile-first touch repair and polish on both builds, shipped as version 0.4.0.
+
+## Improvements
+
+- **Working touch input.** The Unity UI module now carries a programmatically built action asset for mouse and touchscreen, and the project uses both input systems, so every menu button and touch control responds on device.
+- **Mobile layout.** Constant-height canvas scaling, larger menu and touch buttons, and bigger HUD text for landscape phones.
+- **Touch-first hints.** Menus describe touch controls on touch devices and only mention keyboard keys when a keyboard is present.
+- **Scene grounding.** Blob shadows under characters and enemies, hashed grass decor across the ground, and a boss health bar in the HUD.
+
+## Bug fixes
+
+- **Unclickable menus.** Buttons rendered but never received pointer events because the input handler was set to the legacy system only and the UI module had no actions assigned.
+- **Duplicate localization keys.** The touch hint keys were inserted twice into the English dictionary, which made the whole localization table fail to initialize.
+
 ## v0.3.0
 
 Content expansion, balance tooling, and runtime smoke tests, shipped as version 0.3.0.

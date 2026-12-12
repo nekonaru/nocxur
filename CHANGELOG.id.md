@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v0.4.0
+
+Perbaikan dan poles sentuh mobile-first di kedua build, dirilis sebagai versi 0.4.0.
+
+## Peningkatan
+
+- **Input sentuh berfungsi.** Modul UI Unity kini membawa action asset hasil bangun program untuk mouse dan touchscreen, dan proyek memakai kedua sistem input, sehingga setiap tombol menu dan kontrol sentuh merespons di perangkat.
+- **Tata letak mobile.** Skala kanvas tinggi konstan, tombol menu dan sentuh lebih besar, dan teks HUD lebih besar untuk ponsel lanskap.
+- **Hint sentuh dulu.** Menu menjelaskan kontrol sentuh di perangkat sentuh dan hanya menyebut tombol keyboard bila keyboard memang ada.
+- **Pijakan scene.** Bayangan blob di bawah karakter dan musuh, dekorasi rumput terhash di tanah, dan bar HP bos di HUD.
+
+## Perbaikan bug
+
+- **Menu tidak bisa dipencet.** Tombol tergambar tetapi tidak pernah menerima event pointer karena handler input tersetel hanya ke sistem lama dan modul UI tidak punya action yang terpasang.
+- **Kunci lokalisasi ganda.** Kunci hint sentuh terinsert dua kali ke kamus Inggris, yang membuat seluruh tabel lokalisasi gagal diinisialisasi.
+
 ## v0.3.0
 
 Perluasan konten, peralatan keseimbangan, dan tes runtime, dirilis sebagai versi 0.3.0.
