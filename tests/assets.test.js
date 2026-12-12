@@ -22,6 +22,12 @@ const REQUIRED = [
   'assets/cc0/LICENSE-kenney-tiny-dungeon.txt',
   'assets/ASSET_LICENSES.md',
   'unity/Assets/_Game/Resources/CC0/player_lira.png',
+  'assets/cc0/sheets/zombie.png',
+  'assets/cc0/sheets/blue_zombie.png',
+  'assets/cc0/sheets/skeleton_hat.png',
+  'assets/cc0/sheets/goldbeard.png',
+  'assets/cc0/sheets/LICENSE-undead-pirate.txt',
+  'unity/Assets/_Game/Resources/CC0/sheets/goldbeard.png',
 ];
 
 test('cc0 sprite files ship with the game and the Unity port', () => {

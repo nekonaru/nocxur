@@ -147,6 +147,8 @@ export class Renderer {
     this.buildSprites();
     this.cc0 = {};
     this.cc0Tinted = {};
+    this.sheets = {};
+    this.loadSheets();
     this.particles = [];
     this.prevEnemies = new Map();
     this.seenAt = new Map();
@@ -175,6 +177,39 @@ export class Renderer {
       img.src = `assets/cc0/${name}.png`;
       this.cc0[name] = img;
     }
+  }
+
+  loadSheets() {
+    for (const name of ['zombie', 'blue_zombie', 'skeleton_hat', 'goldbeard']) {
+      const img = new Image();
+      img.onload = () => {
+        const tinted = document.createElement('canvas');
+        tinted.width = img.width;
+        tinted.height = img.height;
+        const cctx = tinted.getContext('2d');
+        cctx.drawImage(img, 0, 0);
+        cctx.globalCompositeOperation = 'source-atop';
+        cctx.fillStyle = name === 'goldbeard' ? 'rgba(20,12,44,0.08)' : 'rgba(20,12,44,0.18)';
+        cctx.fillRect(0, 0, tinted.width, tinted.height);
+        this.sheets[name] = tinted;
+      };
+      img.src = `assets/cc0/sheets/${name}.png`;
+    }
+  }
+
+  sheetFor(type) {
+    const conf = {
+      shadow: ['zombie', 16, 32, 64, 4],
+      golem: ['blue_zombie', 16, 32, 64, 4],
+      eliteTank: ['blue_zombie', 16, 32, 64, 4],
+      charger: ['skeleton_hat', 16, 16, 32, 4],
+      eliteCharger: ['skeleton_hat', 16, 16, 32, 4],
+      boss: ['goldbeard', 32, 32, 64, 4],
+    }[type];
+    if (!conf) return null;
+    const img = this.sheets[conf[0]];
+    if (!img) return null;
+    return { img, fw: conf[1], sideY: conf[2], frontY: conf[3], frames: conf[4] };
   }
 
   cc0Sprite(name) {
@@ -491,20 +526,47 @@ export class Renderer {
     const spawnScale = Math.min(1, Math.max(0.05, (sim.time - seenT) * 4));
     const bobY = Math.sin(sim.time * 7 + e.id * 1.37) * 2.5;
     const tilt = Math.sin(sim.time * 5 + e.id) * 0.07;
-    const baseW = spr.width * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
-    const baseH = spr.height * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
-    const w = baseW * spawnScale;
-    const h = baseH * spawnScale;
+    const sheet = this.sheetFor(e.type);
+    let w;
+    let h;
+    if (sheet) {
+      const displayBase = e.type === 'boss' ? 116 : e.elite ? 66 : 44;
+      w = displayBase * spawnScale;
+      h = displayBase * spawnScale;
+    } else {
+      const baseW = spr.width * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
+      const baseH = spr.height * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
+      w = baseW * spawnScale;
+      h = baseH * spawnScale;
+    }
     ctx.save();
     ctx.translate(e.x, e.y + bobY);
     ctx.rotate(tilt);
-    ctx.drawImage(spr, -w / 2, -h / 2, w, h);
-    if (e.hitFlash > 0.4) {
-      ctx.globalAlpha = (e.hitFlash - 0.4) * 1.2;
-      ctx.globalCompositeOperation = 'lighter';
+    if (sheet) {
+      const dx = sim.player.x - e.x;
+      const dy = sim.player.y - e.y;
+      const side = Math.abs(dx) >= Math.abs(dy);
+      const frame = Math.floor(sim.time * 8 + e.id * 0.7) % sheet.frames;
+      const sy = side ? sheet.sideY : sheet.frontY;
+      const sx = frame * sheet.fw;
+      if (side && dx < 0) ctx.scale(-1, 1);
+      ctx.drawImage(sheet.img, sx, sy, sheet.fw, sheet.fw, -w / 2, -h / 2, w, h);
+      if (e.hitFlash > 0.4) {
+        ctx.globalAlpha = (e.hitFlash - 0.4) * 1.2;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(sheet.img, sx, sy, sheet.fw, sheet.fw, -w / 2, -h / 2, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
+    } else {
       ctx.drawImage(spr, -w / 2, -h / 2, w, h);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
+      if (e.hitFlash > 0.4) {
+        ctx.globalAlpha = (e.hitFlash - 0.4) * 1.2;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(spr, -w / 2, -h / 2, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
     }
     ctx.restore();
     if (e.chargeState === 'windup') {
