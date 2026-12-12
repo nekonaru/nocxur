@@ -232,6 +232,24 @@ MonoBehaviour:
     triggerRadius: 44
     pairedPassive: oldCrystal
     evolutionKey: evo_runeField
+  - id: zephyrBlade
+    element: 4
+    form: 0
+    damage: 9
+    cooldown: 0.5
+    count: 1
+    pierce: 1
+    area: 1
+    speed: 640
+    life: 0.9
+    range: 0
+    jumps: 0
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: windBoots
+    evolutionKey: evo_tempestFan
   passives:
   - id: ironHeart
     maxHp: 20

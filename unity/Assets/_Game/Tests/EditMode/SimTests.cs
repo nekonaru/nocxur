@@ -206,7 +206,11 @@ namespace Nocxur.Tests
             sim.Relics.Add(new RelicInstance { id = "runeOfDawn", grade = 0 });
             sim.PlayerHp = 10f;
             sim.Time = 479f;
-            for (int i = 0; i < 30; i++) sim.Update(0.05f, InputFrame.None);
+            for (int i = 0; i < 40; i++)
+            {
+                sim.Update(0.05f, InputFrame.None);
+                if (sim.State == SimState.Blessing) sim.ApplyChoice(sim.PendingChoices[0]);
+            }
             Assert.Greater(sim.PlayerHp, 10f);
             Assert.IsTrue(sim.DawnUsed);
         }
