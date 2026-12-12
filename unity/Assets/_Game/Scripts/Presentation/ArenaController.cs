@@ -1125,7 +1125,7 @@ namespace Nocxur.Presentation
         {
             ClearChildren(cardsRoot);
             cardsRoot.SetActive(true);
-            var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 620f);
+            var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 500f);
             var list = UiFactory.VerticalList(box.transform);
             var titleText = UiFactory.MakeText(list.transform, title, 40, UiFactory.Gold);
             titleText.GetComponent<LayoutElement>().preferredHeight = 60f;
@@ -1133,7 +1133,7 @@ namespace Nocxur.Presentation
             rowGo.transform.SetParent(list.transform, false);
             var row = rowGo.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 14f;
-            rowGo.AddComponent<LayoutElement>().preferredHeight = 300f;
+            rowGo.AddComponent<LayoutElement>().preferredHeight = 220f;
             foreach (var card in cards)
             {
                 var captured = card;
@@ -1275,7 +1275,7 @@ namespace Nocxur.Presentation
             shownRelicsRef = sim.PendingRelics;
             ClearChildren(cardsRoot);
             cardsRoot.SetActive(true);
-            var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 620f);
+            var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 500f);
             var list = UiFactory.VerticalList(box.transform);
             var titleText = UiFactory.MakeText(list.transform, T("chooseRelic"), 40, UiFactory.Gold);
             titleText.GetComponent<LayoutElement>().preferredHeight = 60f;
@@ -1283,7 +1283,7 @@ namespace Nocxur.Presentation
             rowGo.transform.SetParent(list.transform, false);
             var row = rowGo.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 14f;
-            rowGo.AddComponent<LayoutElement>().preferredHeight = 300f;
+            rowGo.AddComponent<LayoutElement>().preferredHeight = 220f;
             for (int i = 0; i < sim.PendingRelics.Count; i++)
             {
                 int index = i;

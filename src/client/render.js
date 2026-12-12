@@ -449,6 +449,8 @@ export class Renderer {
         const floorImg = h % 4 === 0 ? floorB : floorA;
         if (floorImg) {
           ctx.drawImage(floorImg, x, y, tile, tile);
+          if (h % 4 === 1) { ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(x, y, tile, tile); }
+          else if (h % 9 === 0) { ctx.fillStyle = 'rgba(255,230,180,0.07)'; ctx.fillRect(x, y, tile, tile); }
         } else {
           ctx.fillStyle = h % 3 === 0 ? sim.area.groundB : sim.area.groundA;
           ctx.fillRect(x, y, tile, tile);
