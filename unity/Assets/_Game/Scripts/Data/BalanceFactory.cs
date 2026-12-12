@@ -170,8 +170,8 @@ namespace Nocxur.Data
                         Band(0f, 60f, 2f, "shadow"),
                         Band(60f, 180f, 4.5f, "shadow", "bat"),
                         Band(180f, 300f, 7.5f, "shadow", "bat", "golem", "archer"),
-                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
-                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
+                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter"),
+                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter"),
                     },
                 },
                 new AreaData
@@ -181,9 +181,9 @@ namespace Nocxur.Data
                     bands = new[]
                     {
                         Band(0f, 120f, 4f, "shadow", "bat", "charger"),
-                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
-                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
-                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger", "bomber"),
+                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter"),
+                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter"),
+                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter"),
                     },
                 },
             };
