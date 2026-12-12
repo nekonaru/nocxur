@@ -18,6 +18,11 @@ New enemy types, separation steering, daily nights, and mobile comfort settings,
 - **Text scale that applies.** The text size setting now scales the Unity canvas live instead of only storing the value.
 - **Ground texture.** Tileable value noise ground with wrapped speckles replaces the flat composite, removing visible repeat seams.
 
+## Bug fixes
+
+- **Duplicate localization keys.** Daily Night and vibration strings were inserted into the wrong dictionary and crashed startup with a duplicate key error.
+- **Ground quad scale.** The ground quad was scaled far too large, so one texture repeat filled a fifth of the screen as coarse blocks.
+
 ## v0.6.0
 
 Bomber enemy, boss charge attacks, character ultimates, and presentation pooling, shipped as version 0.6.0.

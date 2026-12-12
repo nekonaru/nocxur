@@ -18,6 +18,11 @@ Jenis musuh baru, steering separasi, malam harian, dan kenyamanan mobile, dirili
 - **Skala teks yang diterapkan.** Pengaturan ukuran teks kini menskala kanvas Unity secara langsung, bukan hanya menyimpan nilai.
 - **Tekstur tanah.** Tanah value noise tileable menggantikan komposit polos, menghilangkan jahitan pengulangan yang terlihat.
 
+## Perbaikan bug
+
+- **Kunci lokalisasi duplikat.** String Malam Harian dan getaran terinsert ke kamus yang salah dan membuat startup crash dengan error kunci duplikat.
+- **Skala quad tanah.** Quad tanah diskala terlalu besar, sehingga satu pengulangan tekstur memenuhi seperlima layar sebagai blok kasar.
+
 ## v0.6.0
 
 Musuh bomber, serangan charge bos, ultimate karakter, dan pooling presentasi, dirilis sebagai versi 0.6.0.
