@@ -24,11 +24,11 @@ namespace Nocxur.EditorTools
                 string envPath = Environment.GetEnvironmentVariable("NOCXUR_APK_PATH");
                 string output = string.IsNullOrEmpty(envPath) ? Path.Combine(buildsDir, "Nocxur.apk") : envPath;
                 string wantBundle = Environment.GetEnvironmentVariable("NOCXUR_AAB");
-                if (wantBundle == "1")
-                {
-                    EditorUserBuildSettings.buildAppBundle = true;
-                    if (output.EndsWith(".apk")) output = output.Substring(0, output.Length - 4) + ".aab";
-                }
+                // Always set the flag both ways: it persists between editor
+                // sessions, so a leftover true would turn APK builds into
+                // bundle-layout archives named .apk.
+                EditorUserBuildSettings.buildAppBundle = wantBundle == "1";
+                if (wantBundle == "1" && output.EndsWith(".apk")) output = output.Substring(0, output.Length - 4) + ".aab";
 
                 string development = Environment.GetEnvironmentVariable("NOCXUR_DEV_BUILD");
                 var options = new BuildPlayerOptions
