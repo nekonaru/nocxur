@@ -274,3 +274,35 @@ test('lira ultimate heals the player', () => {
   assert.equal(sim.releaseUltimate(), true);
   assert.ok(sim.player.hp > 20);
 });
+
+
+test('brute armor reduces incoming damage flat', () => {
+  const sim = new Sim({ seed: 79 });
+  const brute = sim.spawnEnemy('brute', { pos: { x: sim.player.x + 60, y: sim.player.y } });
+  const hpBefore = brute.hp;
+  sim.damageEnemy(brute, 10, 'fire');
+  assert.ok(Math.abs((hpBefore - brute.hp) - 7) < 0.001);
+});
+
+test('spitter poison bullet leaves a poison zone', () => {
+  const sim = new Sim({ seed: 83 });
+  sim.enemyBullets.push({ id: 4242, x: sim.player.x + 200, y: sim.player.y, vx: 0, vy: 0, damage: 10, radius: 8, life: 0.01, poison: true });
+  sim.update(0.05, {});
+  assert.ok(sim.zones.some((z) => z.kind === 'poison'));
+});
+
+test('separation pushes overlapping enemies apart', () => {
+  const sim = new Sim({ seed: 89 });
+  const a = sim.spawnEnemy('shadow', { pos: { x: 100, y: 100 } });
+  const b = sim.spawnEnemy('shadow', { pos: { x: 104, y: 100 } });
+  sim.rebuildGrid();
+  sim.separateEnemies();
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  assert.ok(dist > 4);
+});
+
+test('daily seed is deterministic per date', async () => {
+  const { dailySeed } = await import('../src/data.js');
+  assert.equal(dailySeed(new Date(2026, 11, 13)), dailySeed(new Date(2026, 11, 13)));
+  assert.notEqual(dailySeed(new Date(2026, 11, 13)), dailySeed(new Date(2026, 11, 14)));
+});

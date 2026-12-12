@@ -342,6 +342,7 @@ export class Sim {
     this.rebuildGrid();
     this.updateWeapons(dt, stats);
     this.updateEnemies(dt, stats);
+    this.separateEnemies();
     this.updateProjectiles(dt);
     this.updatePickups(dt, stats);
     this.updateZones(dt, stats);
@@ -583,7 +584,7 @@ export class Sim {
             e.shootTimer = (e.shootCd || 3) * (e.statuses.dazzled > 0 ? 1.6 : 1) * (this.fogTimer > 0 ? 0.8 : 1);
             this.enemyBullets.push({
               id: this.nextId(), x: e.x, y: e.y, vx: ux * 190, vy: uy * 190,
-              damage: e.damage, radius: 8, life: 4,
+              damage: e.damage, radius: 8, life: 4, poison: e.type === 'spitter',
             });
           }
           if (e.summonEvery) {
@@ -712,6 +713,11 @@ export class Sim {
         this.addText(p.x, p.y - 26, b.damage, '#ff7a7a');
       }
     }
+    for (const b of this.enemyBullets) {
+      if (b.life <= 0 && b.poison) {
+        this.zones.push({ id: this.nextId(), kind: 'poison', x: b.x, y: b.y, radius: 46, life: 3, tick: 0 });
+      }
+    }
     this.enemyBullets = this.enemyBullets.filter((b) => b.life > 0);
 
     // Boss meteor hazards
@@ -752,6 +758,7 @@ export class Sim {
     const isCrit = this.rng.chance(st.critChance);
     if (isCrit) dmg *= 1.8;
     if (element === 'lightning' && enemy.statuses.dazzled > 0) dmg *= 1.5;
+    if (enemy.armor) dmg = Math.max(1, dmg - enemy.armor);
     enemy.hp -= dmg;
     enemy.hitFlash = 1;
     this.addText(enemy.x, enemy.y - enemy.radius - 6, dmg, isCrit ? '#ffd84d' : '#ffffff');
@@ -892,6 +899,33 @@ export class Sim {
     }
   }
 
+  separateEnemies() {
+    if (!this.grid) return;
+    for (const bucket of this.grid.values()) {
+      for (let i = 0; i < bucket.length; i++) {
+        for (let j = i + 1; j < bucket.length; j++) {
+          const a = bucket[i];
+          const b = bucket[j];
+          if (a.dead || b.dead) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const minDist = a.radius + b.radius;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 0.01 && d2 < minDist * minDist) {
+            const d = Math.sqrt(d2);
+            const push = (minDist - d) * 0.25;
+            const ux = dx / d;
+            const uy = dy / d;
+            a.x -= ux * push;
+            a.y -= uy * push;
+            b.x += ux * push;
+            b.y += uy * push;
+          }
+        }
+      }
+    }
+  }
+
   updateProjectiles(dt) {
     const stats = this.playerStats();
     for (const pr of this.projectiles) {
@@ -937,6 +971,15 @@ export class Sim {
     for (const z of this.zones) {
       z.life -= dt;
       z.tick = (z.tick || 0) - dt;
+      if (z.kind === 'poison' && z.tick <= 0) {
+        z.tick = 0.5;
+        const pNow = this.player;
+        if (pNow.invuln <= 0 && Math.hypot(pNow.x - z.x, pNow.y - z.y) < z.radius + pNow.radius) {
+          const dmgTick = damageAfterArmor(6, stats.armor);
+          pNow.hp -= dmgTick;
+          this.addText(pNow.x, pNow.y - 26, dmgTick, '#9fe388');
+        }
+      }
       if (z.kind === 'dashTrail' && z.tick <= 0) {
         z.tick = 0.5;
         for (const e of this.enemiesWithin(z.x, z.y, z.radius)) {

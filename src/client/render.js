@@ -319,6 +319,7 @@ export class Renderer {
       golem: 'enemy_golem', eliteTank: 'enemy_golem',
       archer: 'enemy_archer', eliteSummoner: 'enemy_archer',
       charger: 'enemy_charger', eliteCharger: 'enemy_charger',
+      brute: 'enemy_golem', spitter: 'enemy_archer',
       boss: 'enemy_boss',
     };
     const cc0 = this.cc0Sprite(cc0Names[enemy.type] || 'enemy_shadow');
@@ -348,7 +349,7 @@ export class Renderer {
     // zones under entities
     for (const z of sim.zones) {
       ctx.globalAlpha = z.kind === 'dashTrail' ? 0.5 : 0.18;
-      ctx.fillStyle = z.kind === 'dashTrail' ? '#ff7a3c' : elementColor(z.element || 'water');
+      ctx.fillStyle = z.kind === 'dashTrail' ? '#ff7a3c' : z.kind === 'poison' ? '#7ee787' : elementColor(z.element || 'water');
       ctx.beginPath(); ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }

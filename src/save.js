@@ -20,6 +20,7 @@ export function defaultSave() {
       lang: 'id',
       sound: true,
       dashEnabled: true,
+      vibration: true,
       joystickSize: 1,
       textScale: 1,
       fpsCap: 60,

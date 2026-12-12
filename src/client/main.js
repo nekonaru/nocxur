@@ -3,7 +3,7 @@
 // input into sim calls and sim state into DOM and canvas.
 
 import {
-  AREAS, CHARACTERS, FUSIONS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS,
+  AREAS, CHARACTERS, FUSIONS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS, dailySeed,
 } from '../data.js';
 import { Sim } from '../sim.js';
 import { browserStorage, loadSave, persistSave } from '../save.js';
@@ -122,7 +122,7 @@ function newSim(seed, characterId, areaId, trialId) {
   return s;
 }
 
-function startRun(restoreSnap = null) {
+function startRun(restoreSnap = null, seedOverride = null) {
   sound.ensure();
   sound.startMusic();
   if (restoreSnap) {
@@ -149,7 +149,7 @@ function startRun(restoreSnap = null) {
     sim.nextEvent.blessing = sim.time >= 420;
     sim.chestKillsMark = Math.floor(sim.kills / sim.area.chestKillEvery) * sim.area.chestKillEvery;
   } else {
-    const seed = (Date.now() % 100000000) + 1;
+    const seed = seedOverride || ((Date.now() % 100000000) + 1);
     sim = newSim(seed, selectedCharacter, selectedArea, selectedTrial);
   }
   const xpNext = sim.xpNext;
@@ -299,6 +299,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setLang" data-id="id" ${s.lang === 'id' ? 'disabled' : ''}>Bahasa Indonesia</button></div>
     <div class="setRow"><span>${T('settingsSound')}</span>
       <button class="btn small" data-action="setSound">${s.sound ? T('on') : T('off')}</button></div>
+    <div class="setRow"><span>${T('settingsVibration')}</span>
+      <button class="btn small" data-action="setVibration">${s.vibration === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsDash')}</span>
       <button class="btn small" data-action="setDash">${s.dashEnabled === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsJoystick')}</span>
@@ -696,7 +698,10 @@ function handleLogSounds() {
     else if (entry === 'meteorRain:start') sound.boss();
     else if (entry === 'kurnia') sound.levelup();
   }
-  if (sim.player.hp < lastHp - 1) sound.hurt();
+  if (sim.player.hp < lastHp - 1) {
+    sound.hurt();
+    if (save.settings.vibration !== false && navigator.vibrate) navigator.vibrate(35);
+  }
   lastHp = sim.player.hp;
 }
 
@@ -746,6 +751,7 @@ document.querySelectorAll('[data-menu]').forEach((btn) => {
     sound.click();
     const action = btn.dataset.menu;
     if (action === 'start') startRun(null);
+    else if (action === 'daily') startRun(null, dailySeed());
     else if (action === 'continue') startRun(readRestore());
     else if (action === 'area') openAreaPanel();
     else if (action === 'character') openCharacterPanel();
@@ -811,6 +817,10 @@ $('panel').addEventListener('click', (e) => {
     save.settings.lang = id;
     persist();
     refreshStaticTexts();
+    openSettingsPanel();
+  } else if (action === 'setVibration') {
+    save.settings.vibration = save.settings.vibration === false ? true : false;
+    persist();
     openSettingsPanel();
   } else if (action === 'setSound') {
     save.settings.sound = !save.settings.sound;

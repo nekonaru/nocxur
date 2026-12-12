@@ -80,6 +80,8 @@ export const ENEMIES = {
   archer: { id: 'archer', hp: 14, speed: 120, damage: 6, xp: 3, radius: 13, behavior: 'ranged', range: 300, shootCd: 3 },
   charger: { id: 'charger', hp: 18, speed: 140, damage: 15, xp: 3, radius: 15, behavior: 'charger' },
   bomber: { id: 'bomber', hp: 14, speed: 220, damage: 18, xp: 2, radius: 14, behavior: 'chase' },
+  brute: { id: 'brute', hp: 220, speed: 70, damage: 20, xp: 6, radius: 26, behavior: 'chase', armor: 3 },
+  spitter: { id: 'spitter', hp: 20, speed: 110, damage: 10, xp: 3, radius: 13, behavior: 'ranged', range: 340, shootCd: 3.4 },
   eliteCharger: { id: 'eliteCharger', hp: 400, speed: 140, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },
   eliteSummoner: { id: 'eliteSummoner', hp: 380, speed: 110, damage: 16, xp: 0, radius: 28, behavior: 'ranged', range: 340, shootCd: 2.4, elite: true, summonEvery: 6 },
   eliteTank: { id: 'eliteTank', hp: 520, speed: 90, damage: 22, xp: 0, radius: 34, behavior: 'chase', elite: true },
@@ -267,8 +269,8 @@ export const AREAS = {
       { from: 0, to: 60, rate: 2, pool: ['shadow'] },
       { from: 60, to: 180, rate: 4.5, pool: ['shadow', 'bat'] },
       { from: 180, to: 300, rate: 7.5, pool: ['shadow', 'bat', 'golem', 'archer'] },
-      { from: 300, to: 480, rate: 11, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber'] },
-      { from: 480, to: 600, rate: 16, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber'] },
+      { from: 300, to: 480, rate: 11, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter'] },
+      { from: 480, to: 600, rate: 16, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter'] },
     ],
   },
   reruntuhanKristal: {
@@ -282,12 +284,16 @@ export const AREAS = {
     groundB: '#1a1226',
     spawnBands: [
       { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'charger'] },
-      { from: 120, to: 300, rate: 8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber'] },
-      { from: 300, to: 480, rate: 12, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber'] },
-      { from: 480, to: 600, rate: 18, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber'] },
+      { from: 120, to: 300, rate: 8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter'] },
+      { from: 300, to: 480, rate: 12, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter'] },
+      { from: 480, to: 600, rate: 18, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter'] },
     ],
   },
 };
+
+export function dailySeed(date = new Date()) {
+  return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+}
 
 export function spawnBandFor(area, t) {
   const bands = AREAS[area].spawnBands;
