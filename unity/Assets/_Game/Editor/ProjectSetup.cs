@@ -28,6 +28,15 @@ namespace Nocxur.EditorTools
         {
             EnsureFolders();
             CreateDatabaseAsset();
+            var dbAsset = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
+            if (dbAsset != null)
+            {
+                CsvImporter.ImportAll(dbAsset);
+                var errors = DataValidator.Validate(dbAsset);
+                foreach (string error in errors) Debug.LogError("Balance validation: " + error);
+                if (errors.Count > 0) throw new InvalidOperationException($"Balance validation failed with {errors.Count} error(s).");
+                EditorUtility.SetDirty(dbAsset);
+            }
             ConfigureCc0Imports();
             CreateScenes();
             TryCreateUrpPipeline();

@@ -310,5 +310,43 @@ namespace Nocxur.Tests
             Assert.Greater(plated.PlayerStats().armor, plain.PlayerStats().armor);
         }
 
+        [Test]
+        public void FactoryDatabasePassesValidation()
+        {
+            var errors = Nocxur.EditorTools.DataValidator.Validate(NewDb());
+            Assert.IsEmpty(errors, string.Join(" | ", errors));
+        }
+
+        [Test]
+        public void ValidatorCatchesMissingPassiveReference()
+        {
+            var db = NewDb();
+            var kept = new System.Collections.Generic.List<PassiveData>();
+            foreach (var passive in db.passives)
+                if (passive.id != "twinEcho") kept.Add(passive);
+            db.passives = kept.ToArray();
+            var errors = Nocxur.EditorTools.DataValidator.Validate(db);
+            Assert.IsTrue(errors.Exists(e => e.Contains("twinEcho")));
+        }
+
+        [Test]
+        public void SimulationHandlesEnemyCapStress()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 61);
+            sim.PlayerHp = 999999f;
+            for (int i = 0; i < 60 * 60; i++)
+            {
+                sim.Update(1f / 60f, InputFrame.None);
+                if (sim.State == SimState.LevelUp || sim.State == SimState.Blessing)
+                    sim.ApplyChoice(sim.PendingChoices[0]);
+                else if (sim.State == SimState.Chest)
+                    sim.ChooseRelic(0);
+                else if (sim.State == SimState.Kurnia)
+                    sim.ApplyChoice(sim.PendingKurnia[0]);
+            }
+            Assert.LessOrEqual(sim.Enemies.Count, GameSim.CapEnemies);
+            Assert.Greater(sim.Time, 55f);
+        }
+
     }
 }

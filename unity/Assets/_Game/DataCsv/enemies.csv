@@ -1,0 +1,11 @@
+id,hp,speed,damage,xp,radius,behavior,range,shootCd,elite,nameKey
+shadow,10,160,5,1,13,Chase,0,0,False,
+bat,6,300,4,1,11,Zigzag,0,0,False,
+golem,60,90,12,4,22,Chase,0,0,False,
+archer,14,120,6,3,13,Ranged,300,3,False,
+charger,18,140,15,3,15,Charger,0,0,False,
+eliteCharger,400,140,20,0,30,Charger,0,0,True,elite_ashKnight
+eliteSummoner,380,110,16,0,28,Ranged,340,2.4,True,elite_mistWitch
+eliteTank,520,90,22,0,34,Chase,0,0,True,elite_crackedGolem
+eliteBatQueen,360,200,14,0,26,Zigzag,0,0,True,elite_batQueen
+boss,4000,100,25,0,46,Boss,0,0,False,

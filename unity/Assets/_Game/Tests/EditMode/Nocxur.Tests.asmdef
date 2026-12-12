@@ -2,7 +2,8 @@
     "name": "Nocxur.Tests",
     "rootNamespace": "Nocxur.Tests",
     "references": [
-        "Nocxur.Runtime"
+        "Nocxur.Runtime",
+        "Nocxur.Editor"
     ],
     "includePlatforms": [
         "Editor"

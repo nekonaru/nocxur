@@ -1,0 +1,14 @@
+id,element,form,damage,cooldown,count,pierce,area,speed,life,range,jumps,radius,orbitRadius,orbitSpeed,triggerRadius,pairedPassive,evolutionKey
+lightArrow,Light,Projectile,12,0.8,1,0,1,520,1.2,0,0,0,0,0,0,twinEcho,evo_holyRain
+flameBolt,Fire,Projectile,18,1.4,1,0,1.1,440,1.4,0,0,0,0,0,0,fireGauntlet,evo_rainOfLight
+earthOrbit,Earth,Orbit,9,0.5,2,99,1.5,0,0,0,0,26,66,2.4,0,runeMirror,evo_eclipseRing
+chainLightning,Lightning,Chain,14,1.6,3,0,1,0,0,340,3,0,0,0,0,hourglass,evo_endlessStorm
+dewAura,Water,Aura,5,0.8,1,99,1.6,0,0,0,0,88,0,0,0,dawnLeaf,evo_smallSun
+runeMine,Earth,Mine,24,2.2,1,0,1.3,0,14,0,0,62,0,0,44,oldCrystal,evo_runeField
+zephyrBlade,Wind,Projectile,9,0.5,1,1,1,640,0.9,0,0,0,0,0,0,windBoots,evo_tempestFan
+tidalBolt,Water,Projectile,10,0.9,1,0,1,480,1.1,0,0,0,0,0,0,magnetStone,evo_tidalLance
+stormOrbit,Lightning,Orbit,7,0.5,2,99,1.4,0,0,0,0,26,72,2.6,0,hourglass,evo_tempestCrown
+stoneChain,Earth,Chain,16,1.8,3,0,1,0,0,330,3,0,0,0,0,moonArmor,evo_mountainChain
+galeAura,Wind,Aura,6,0.7,1,99,1.5,0,0,0,0,95,0,0,0,windBoots,evo_skyCyclone
+dawnChain,Light,Chain,11,1.5,4,0,1,0,0,360,4,0,0,0,0,dawnLeaf,evo_dawnVerdict
+emberMine,Fire,Mine,26,2.4,1,0,1.4,0,14,0,0,66,0,0,46,oldCrystal,evo_hellforgeField

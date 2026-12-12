@@ -77,6 +77,7 @@ namespace Nocxur.Presentation
         private int snapshotMinute = -1;
         private bool resultApplied;
         private SimResult appliedBase;
+        public GameSim SimForTests => sim;
         private bool merchantOpen;
         private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
