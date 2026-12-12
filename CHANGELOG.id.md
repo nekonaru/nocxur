@@ -2,12 +2,18 @@
 
 ## Unreleased
 
+## v0.2.0
+
+Sprite sheet CC0 beranimasi dan tuntasan sistem di web dan Unity, dirilis sebagai versi 0.2.0.
+
 Port Android native dari game yang sama, dibangun dengan Unity 6.3 dan dilampirkan ke rilis v0.1.0 sebagai aset. Sistem yang dituntaskan: semua efek relik, hadiah peti Kurnia Fajar, bookmark fusi, pembelian jalur class, serangan elemen hibrida penuh, kartu modifier senjata dengan bounce, peristiwa kabut dan hujan meteor, grid spasial untuk query musuh, musik hasil synth, pipeline URP dengan Pixel Perfect Camera di build Unity.
 
 ## Fitur baru
 
 - **APK Android.** Build ARM64 IL2CPP (package `com.nekonaru.nocxur`, API minimum 25) dari port Unity di `unity/`.
-- **Tes EditMode Unity.** Dua belas tes C# yang mencerminkan suite simulasi web, semuanya lulus.
+- **Tes EditMode Unity.** Dua puluh dua tes C# yang mencerminkan suite simulasi web, semuanya lulus.
+- **Musuh beranimasi.** Siklus jalan CC0 Undead Pirate untuk shadow, golem, charger, dan kapten bos, dipilih mengikuti arah gerak.
+- **Sistem yang dituntaskan.** Semua efek relik, Kurnia Fajar, bookmark fusi, pembelian jalur class, serangan elemen hibrida penuh, kartu modifier, peristiwa kabut dan meteor, query grid spasial, musik hasil synth, pipeline URP, dan Pixel Perfect Camera.
 
 ## v0.1.0
 

@@ -89,7 +89,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Pixel art sprites and particles** | Kenney Tiny Dungeon CC0 sprites tinted to the night palette, code generated fallbacks, spawn and death bursts, hit sparks, and damage numbers |
+| **Pixel art sprites and particles** | Kenney Tiny Dungeon and Undead Pirate CC0 sprites tinted to the night palette, animated walk cycles, code generated fallbacks, spawn and death bursts, hit sparks, and damage numbers |
 | **Offline save** | Versioned local save with checksum, plus a mid-run restore point |
 | **Synthesized music** | A generated pad loop that gains a brighter layer after minute 5, no audio files needed |
 | **English and Indonesian UI** | Switchable in Settings, remembered between sessions |

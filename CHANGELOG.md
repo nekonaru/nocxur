@@ -2,12 +2,18 @@
 
 ## Unreleased
 
+## v0.2.0
+
+Animated CC0 sprite sheets and the completed system pass on web and Unity, shipped as version 0.2.0.
+
 Native Android port of the same game, built with Unity 6.3 and attached to the v0.1.0 release as assets. Completed systems: all relic effects, Kurnia Fajar chest gifts, fusion bookmarks, class path purchases, full hybrid element attacks, weapon modifier cards with bounce, fog and meteor rain events, a spatial grid for enemy queries, synthesized music, URP pipeline with Pixel Perfect Camera in the Unity build.
 
 ## New features
 
 - **Android APK.** ARM64 IL2CPP build (package `com.nekonaru.nocxur`, min API 25) from the Unity port under `unity/`.
-- **Unity EditMode tests.** Twelve C# tests mirroring the web simulation suite, all passing.
+- **Unity EditMode tests.** Twenty two C# tests mirroring the web simulation suite, all passing.
+- **Animated enemies.** Undead Pirate CC0 walk cycles for the shadow, golem, charger, and the boss captain, picked by movement direction.
+- **Completed systems.** All relic effects, Kurnia Fajar, fusion bookmarks, class path purchases, full hybrid element attacks, modifier cards, fog and meteor events, spatial grid queries, synthesized music, URP pipeline, and Pixel Perfect Camera.
 
 ## v0.1.0
 

@@ -89,7 +89,7 @@
 
 | Fitur | Deskripsi |
 |---------|-------------|
-| **Sprite piksel dan partikel** | Sprite CC0 Kenney Tiny Dungeon ditint ke palet malam, fallback hasil generate kode, ledakan spawn dan mati, percikan hit, dan angka damage |
+| **Sprite piksel dan partikel** | Sprite CC0 Kenney Tiny Dungeon dan Undead Pirate ditint ke palet malam, siklus jalan beranimasi, fallback hasil generate kode, ledakan spawn dan mati, percikan hit, dan angka damage |
 | **Save offline** | Save lokal berversi dengan checksum, plus restore point di tengah run |
 | **Musik hasil synth** | Loop pad hasil generate yang mendapat lapisan lebih terang setelah menit 5, tanpa file audio |
 | **UI Inggris dan Indonesia** | Bisa diganti di Pengaturan, diingat antar sesi |
