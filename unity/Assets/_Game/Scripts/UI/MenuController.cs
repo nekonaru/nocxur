@@ -44,7 +44,52 @@ namespace Nocxur.UI
         private void BuildMenu()
         {
             var bg = UiFactory.Panel(root, "Background", UiFactory.Midnight, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var card = UiFactory.CenterPanel(bg.transform, "MenuCard", 760f, 860f);
+            {
+                var starTex = new Texture2D(4, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                for (int sx = 0; sx < 4; sx++) for (int sy = 0; sy < 4; sy++) starTex.SetPixel(sx, sy, Color.white);
+                starTex.Apply();
+                var starSprite = Sprite.Create(starTex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 16f);
+                var starRng = new Nocxur.Core.Rng(777);
+                for (int i = 0; i < 46; i++)
+                {
+                    var star = new GameObject("Star");
+                    star.transform.SetParent(bg.transform, false);
+                    var img = star.AddComponent<Image>();
+                    img.sprite = starSprite;
+                    img.color = new Color(1f, 1f, 1f, starRng.Range(0.25f, 0.9f));
+                    img.raycastTarget = false;
+                    var srt = img.rectTransform;
+                    srt.anchorMin = Vector2.zero;
+                    srt.anchorMax = Vector2.zero;
+                    srt.sizeDelta = new Vector2(starRng.Range(4f, 9f), starRng.Range(4f, 9f));
+                    srt.anchoredPosition = new Vector2(starRng.Range(40f, 1880f), starRng.Range(40f, 1040f));
+                }
+                var moonGo = new GameObject("Moon");
+                moonGo.transform.SetParent(bg.transform, false);
+                var moonImg = moonGo.AddComponent<Image>();
+                var moonTex = new Texture2D(32, 32, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                for (int my = 0; my < 32; my++)
+                {
+                    for (int mx = 0; mx < 32; mx++)
+                    {
+                        float dx = (mx - 16f) / 16f;
+                        float dy = (my - 16f) / 16f;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        float a = d <= 1f ? 1f : 0f;
+                        float bite = ((mx - 22f) * (mx - 22f) + (my - 20f) * (my - 20f)) < 130f ? 0f : a;
+                        moonTex.SetPixel(mx, my, new Color(0.965f, 0.769f, 0.325f, bite));
+                    }
+                }
+                moonTex.Apply();
+                moonImg.sprite = Sprite.Create(moonTex, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 16f);
+                moonImg.raycastTarget = false;
+                var mrt = moonImg.rectTransform;
+                mrt.anchorMin = new Vector2(1f, 1f);
+                mrt.anchorMax = new Vector2(1f, 1f);
+                mrt.sizeDelta = new Vector2(220f, 220f);
+                mrt.anchoredPosition = new Vector2(-170f, -140f);
+            }
+            var card = UiFactory.CenterPanel(bg.transform, "MenuCard", 1150f, 1000f);
             var list = UiFactory.VerticalList(card.transform);
 
             var title = UiFactory.MakeText(list.transform, T("title"), 72, UiFactory.Gold);
@@ -69,7 +114,7 @@ namespace Nocxur.UI
 
             string hintText = T("menuHintTouch") + (UnityEngine.InputSystem.Keyboard.current != null ? " · " + T("menuHintKeys") : "");
             var hint = UiFactory.MakeText(list.transform, hintText, 24, new Color(0.56f, 0.63f, 0.79f));
-            hint.GetComponent<LayoutElement>().preferredHeight = 40f;
+            hint.GetComponent<LayoutElement>().preferredHeight = 84f;
 
             panelRoot = new GameObject("PanelRoot");
             panelRoot.transform.SetParent(root, false);

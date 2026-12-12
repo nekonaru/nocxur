@@ -552,7 +552,7 @@ export class Renderer {
     let w;
     let h;
     if (sheet) {
-      const displayBase = e.type === 'boss' ? 116 : e.elite ? 66 : 44;
+      const displayBase = e.type === 'boss' ? 132 : e.elite ? 76 : 52;
       w = displayBase * spawnScale;
       h = displayBase * spawnScale;
     } else {
@@ -632,7 +632,7 @@ export class Renderer {
     ctx.translate(p.x, p.y + bob);
     ctx.rotate(tilt);
     ctx.scale(squashX, squashY);
-    ctx.drawImage(spr, -24, -30, 48, 60);
+    ctx.drawImage(spr, -29, -36, 58, 72);
     ctx.restore();
     if (p.invuln > 0) {
       ctx.strokeStyle = 'rgba(94,230,230,0.8)';

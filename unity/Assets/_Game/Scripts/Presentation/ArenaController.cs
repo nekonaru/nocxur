@@ -128,6 +128,7 @@ namespace Nocxur.Presentation
             circleSprite = MakeCircleSprite();
 
             BuildGround();
+            BuildVignette();
             BuildPlayer();
             BuildHud();
 
@@ -253,21 +254,86 @@ namespace Nocxur.Presentation
             return clip;
         }
 
+        private Sprite MakeRadialSprite(Color center)
+        {
+            int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - size / 2f) / (size / 2f);
+                    float dy = (y - size / 2f) / (size / 2f);
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - d);
+                    tex.SetPixel(x, y, new Color(center.r, center.g, center.b, a * center.a));
+                }
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
+        }
+
+        private GameObject vignetteQuad;
+
+        private void BuildVignette()
+        {
+            vignetteQuad = new GameObject("Vignette");
+            var sr = vignetteQuad.AddComponent<SpriteRenderer>();
+            var tex = new Texture2D(128, 128, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < 128; y++)
+            {
+                for (int x = 0; x < 128; x++)
+                {
+                    float dx = (x - 64f) / 64f;
+                    float dy = (y - 64f) / 64f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01((d - 0.55f) / 0.45f) * 0.55f;
+                    tex.SetPixel(x, y, new Color(0.02f, 0.01f, 0.06f, a));
+                }
+            }
+            tex.Apply();
+            sr.sprite = Sprite.Create(tex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 16f);
+            sr.sortingOrder = 15;
+            vignetteQuad.transform.localScale = new Vector3(26f, 13f, 1f);
+        }
+
         private void BuildGround()
         {
             // Large ground quad snapped to the tile grid so the pattern scrolls
             // forever. Prefers the CC0 floor tile for the selected area and
             // falls back to a generated two-tone texture.
             bool ruin = SessionConfig.AreaId == "reruntuhanKristal";
-            var cc0Tex = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin" : "CC0/floor_hutan");
+            var cc0A = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin" : "CC0/floor_hutan");
+            var cc0B = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin2" : "CC0/floor_hutan2");
             Texture2D tex;
             float repeat;
-            if (cc0Tex != null)
+            if (cc0A != null && cc0B != null)
             {
-                tex = cc0Tex;
-                tex.wrapMode = TextureWrapMode.Repeat;
-                tex.filterMode = FilterMode.Point;
-                repeat = 31f;
+                // Compose a 256px ground patch from 4x4 floor tiles with
+                // deterministic speckle so the repeat reads as ground detail,
+                // not one flat colour. Then tint toward the night palette.
+                tex = new Texture2D(256, 256, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+                var rng = new Nocxur.Core.Rng(12345);
+                for (int ty = 0; ty < 16; ty++)
+                {
+                    for (int tx = 0; tx < 16; tx++)
+                    {
+                        var src = (tx + ty) % 2 == 0 ? cc0A : cc0B;
+                        for (int py = 0; py < 16; py++)
+                        {
+                            for (int px = 0; px < 16; px++)
+                            {
+                                Color c = src.GetPixel(px, py);
+                                float speck = rng.Next();
+                                if (speck > 0.93f) c = Color.Lerp(c, Color.black, 0.35f);
+                                else if (speck < 0.04f) c = Color.Lerp(c, new Color(0.75f, 0.72f, 0.6f), 0.4f);
+                                tex.SetPixel(tx * 16 + px, ty * 16 + py, c);
+                            }
+                        }
+                    }
+                }
+                tex.Apply();
+                repeat = 5f;
             }
             else
             {
@@ -284,6 +350,7 @@ namespace Nocxur.Presentation
             var spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
             sr.sprite = spr;
             var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
+            mat.color = new Color(0.62f, 0.58f, 0.8f);
             mat.SetTextureScale("_MainTex", new Vector2(repeat, repeat));
             sr.material = mat;
             sr.sortingOrder = -10;
@@ -322,15 +389,15 @@ namespace Nocxur.Presentation
             playerView = go.AddComponent<SpriteRenderer>();
             playerView.sprite = SpriteFactory.ForCharacter(sprites, SessionConfig.CharacterId);
             playerView.sortingOrder = 10;
-            float ps = sprites.cc0Loaded ? 0.95f : 1.15f;
+            float ps = sprites.cc0Loaded ? 1.35f : 1.15f;
             go.transform.localScale = new Vector3(ps, ps, 1f);
             var lightGo = new GameObject("LanternGlow");
             lightGo.transform.SetParent(go.transform, false);
             var ls = lightGo.AddComponent<SpriteRenderer>();
-            ls.sprite = circleSprite;
-            ls.color = new Color(1f, 0.84f, 0.33f, 0.16f);
+            ls.sprite = MakeRadialSprite(new Color(1f, 0.84f, 0.33f, 0.5f));
+            ls.color = Color.white;
             ls.sortingOrder = 9;
-            lightGo.transform.localScale = new Vector3(7f, 7f, 1f);
+            lightGo.transform.localScale = new Vector3(4.2f, 4.2f, 1f);
             var shadowGo = new GameObject("BlobShadow");
             shadowGo.transform.SetParent(go.transform, false);
             var shadowSr = shadowGo.AddComponent<SpriteRenderer>();
@@ -346,10 +413,11 @@ namespace Nocxur.Presentation
             var canvas = UiFactory.MakeCanvas();
             var root = canvas.transform;
 
-            var xpPanel = UiFactory.Panel(root, "XpBar", new Color(0f, 0f, 0f, 0.55f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -18f), new Vector2(0f, 0f));
+            var xpPanel = UiFactory.Panel(root, "XpBar", new Color(0f, 0f, 0f, 0.55f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -26f), new Vector2(0f, 0f));
             xpBar = MakeBar(xpPanel.transform, new Color(0.3f, 0.7f, 1f));
-            levelText = UiFactory.MakeText(xpPanel.transform, "", 22, Color.white, TextAnchor.MiddleLeft);
+            levelText = UiFactory.MakeText(xpPanel.transform, "", 20, Color.white, TextAnchor.MiddleLeft);
             levelText.rectTransform.offsetMin = new Vector2(10f, 0f);
+            levelText.rectTransform.offsetMax = new Vector2(-10f, 0f);
 
             var left = UiFactory.Panel(root, "HudLeft", Color.clear, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -150f), new Vector2(420f, -26f));
             var hpPanel = UiFactory.Panel(left.transform, "HpPanel", new Color(0f, 0f, 0f, 0.6f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -30f), new Vector2(0f, 0f));
@@ -368,12 +436,22 @@ namespace Nocxur.Presentation
             bossPanel.SetActive(false);
             bossBarRoot = bossPanel;
 
-            var right = UiFactory.Panel(root, "HudRight", Color.clear, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-520f, -70f), new Vector2(-12f, -26f));
+            var right = UiFactory.Panel(root, "HudRight", Color.clear, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-340f, -170f), new Vector2(-12f, -34f));
             timerText = UiFactory.MakeText(right.transform, "10:00", 34, Color.white, TextAnchor.MiddleRight);
+            timerText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            timerText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            timerText.rectTransform.offsetMin = new Vector2(0f, -40f);
+            timerText.rectTransform.offsetMax = new Vector2(0f, 0f);
             killText = UiFactory.MakeText(right.transform, "", 24, Color.white, TextAnchor.MiddleRight);
-            killText.rectTransform.offsetMin = new Vector2(-260f, 0f);
+            killText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            killText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            killText.rectTransform.offsetMin = new Vector2(0f, -76f);
+            killText.rectTransform.offsetMax = new Vector2(0f, -42f);
             coinText = UiFactory.MakeText(right.transform, "", 24, UiFactory.Gold, TextAnchor.MiddleRight);
-            coinText.rectTransform.offsetMin = new Vector2(-160f, 0f);
+            coinText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            coinText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            coinText.rectTransform.offsetMin = new Vector2(0f, -112f);
+            coinText.rectTransform.offsetMax = new Vector2(0f, -78f);
             pauseButton = UiFactory.MakeButton(topRightButtonHost(right.transform), T("pause"), TogglePause, 52f);
             pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
 
@@ -758,9 +836,10 @@ namespace Nocxur.Presentation
             SyncDecor();
             var p = ToWorld(sim.PlayerX, sim.PlayerY);
             playerView.transform.position = p;
+            if (vignetteQuad != null) vignetteQuad.transform.position = new Vector3(p.x, p.y, 0f);
             float tiltDeg = Mathf.Clamp(sim.MoveXNow * 8f, -8f, 8f);
             float squash = sim.dashTimer > 0f ? 1.12f : 1f;
-            float basePs = sprites.cc0Loaded ? 0.95f : 1.15f;
+            float basePs = sprites.cc0Loaded ? 1.35f : 1.15f;
             playerView.transform.rotation = Quaternion.Euler(0f, 0f, -tiltDeg);
             playerView.transform.localScale = new Vector3(basePs * squash, basePs * (sim.dashTimer > 0f ? 0.9f : 1f), 1f);
             float bob = sim.PlayerHp > 0f && (Math.Abs(sim.MoveXNow) + Math.Abs(sim.MoveYNow) > 0.1f) ? Mathf.Sin(Time.time * 10f) * 0.03f : 0f;
@@ -812,7 +891,7 @@ namespace Nocxur.Presentation
                     }
                 }
                 float baseScale = sprites.cc0Loaded
-                    ? (sheetUsed && e.type == "boss" ? 1.15f : e.type == "boss" ? 2.3f : e.elite ? 1.35f : 0.85f)
+                    ? (sheetUsed && e.type == "boss" ? 1.5f : e.type == "boss" ? 2.3f : e.elite ? 1.7f : 1.15f)
                     : (e.elite ? 1.7f : e.type == "boss" ? 2.6f : 1.1f);
                 if (!viewSeenAt.ContainsKey(e.id)) viewSeenAt[e.id] = sim.Time;
                 float spawnScale = Mathf.Clamp((sim.Time - viewSeenAt[e.id]) * 4f, 0.05f, 1f);
