@@ -78,6 +78,13 @@ namespace Nocxur.Presentation
         private bool resultApplied;
         private SimResult appliedBase;
         private bool merchantOpen;
+        private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
+        private readonly List<ParticleView> particles = new List<ParticleView>();
+        private readonly Dictionary<int, Vector2> prevEnemyPos = new Dictionary<int, Vector2>();
+        private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
+        private int lastLevelView = 1;
+        private readonly List<Text> damageTexts = new List<Text>();
         private AudioSource musicSourceA;
         private AudioSource musicSourceB;
         private AudioClip musicClip;
@@ -245,20 +252,36 @@ namespace Nocxur.Presentation
 
         private void BuildGround()
         {
-            // Large ground quad with a generated two-tone tile texture, snapped
-            // to the tile grid so the pattern scrolls forever.
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-            tex.SetPixel(0, 0, simGroundA());
-            tex.SetPixel(1, 0, simGroundB());
-            tex.SetPixel(0, 1, simGroundB());
-            tex.SetPixel(1, 1, simGroundA());
-            tex.Apply();
+            // Large ground quad snapped to the tile grid so the pattern scrolls
+            // forever. Prefers the CC0 floor tile for the selected area and
+            // falls back to a generated two-tone texture.
+            bool ruin = SessionConfig.AreaId == "reruntuhanKristal";
+            var cc0Tex = Resources.Load<Texture2D>(ruin ? "CC0/floor_ruin" : "CC0/floor_hutan");
+            Texture2D tex;
+            float repeat;
+            if (cc0Tex != null)
+            {
+                tex = cc0Tex;
+                tex.wrapMode = TextureWrapMode.Repeat;
+                tex.filterMode = FilterMode.Point;
+                repeat = 31f;
+            }
+            else
+            {
+                tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+                tex.SetPixel(0, 0, simGroundA());
+                tex.SetPixel(1, 0, simGroundB());
+                tex.SetPixel(0, 1, simGroundB());
+                tex.SetPixel(1, 1, simGroundA());
+                tex.Apply();
+                repeat = 200f;
+            }
             groundQuad = new GameObject("Ground");
             var sr = groundQuad.AddComponent<SpriteRenderer>();
-            var spr = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 16f);
+            var spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
             sr.sprite = spr;
             var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
-            mat.SetTextureScale("_MainTex", new Vector2(200f, 200f));
+            mat.SetTextureScale("_MainTex", new Vector2(repeat, repeat));
             sr.material = mat;
             sr.sortingOrder = -10;
             groundQuad.transform.localScale = new Vector3(40f, 40f, 1f);
@@ -296,7 +319,8 @@ namespace Nocxur.Presentation
             playerView = go.AddComponent<SpriteRenderer>();
             playerView.sprite = SpriteFactory.ForCharacter(sprites, SessionConfig.CharacterId);
             playerView.sortingOrder = 10;
-            go.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
+            float ps = sprites.cc0Loaded ? 0.95f : 1.15f;
+            go.transform.localScale = new Vector3(ps, ps, 1f);
             var lightGo = new GameObject("LanternGlow");
             lightGo.transform.SetParent(go.transform, false);
             var ls = lightGo.AddComponent<SpriteRenderer>();
@@ -352,6 +376,17 @@ namespace Nocxur.Presentation
             pauseRoot = MakeOverlay(root, "Pause");
             resultRoot = MakeOverlay(root, "Result");
             merchantRoot = MakeOverlay(root, "Merchant");
+            for (int i = 0; i < 30; i++)
+            {
+                var dt = UiFactory.MakeText(root, "", 30, Color.white);
+                dt.raycastTarget = false;
+                var drt = dt.GetComponent<RectTransform>();
+                drt.anchorMin = new Vector2(0.5f, 0.5f);
+                drt.anchorMax = new Vector2(0.5f, 0.5f);
+                drt.sizeDelta = new Vector2(170f, 44f);
+                dt.gameObject.SetActive(false);
+                damageTexts.Add(dt);
+            }
         }
 
         private Transform topRightButtonHost(Transform right)
@@ -422,6 +457,7 @@ namespace Nocxur.Presentation
 
             if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? 0.07f : 0f;
             SyncViews();
+            UpdateDamageTexts();
             UpdateHud();
             HandleStateOverlays();
         }
@@ -541,10 +577,128 @@ namespace Nocxur.Presentation
             }
         }
 
+        private void SpawnBurst(Vector3 worldPos, Color color, int count, float speed)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                float v = speed * UnityEngine.Random.Range(0.35f, 1f);
+                var go = GetFromPool(quadSprite, 0.12f, 0.12f, color, 8);
+                go.transform.position = worldPos;
+                particles.Add(new ParticleView
+                {
+                    go = go,
+                    vel = new Vector2(Mathf.Cos(a) * v, Mathf.Sin(a) * v - 0.6f),
+                    life = 0.45f, maxLife = 0.45f, ring = false, baseScale = UnityEngine.Random.Range(0.08f, 0.16f),
+                });
+            }
+            while (particles.Count > 150)
+            {
+                var old = particles[0];
+                particles.RemoveAt(0);
+                ReleaseToPool(old.go);
+            }
+        }
+
+        private void SpawnRing(Vector3 worldPos, Color color)
+        {
+            var go = GetFromPool(circleSprite, 0.4f, 0.4f, color, 8);
+            go.transform.position = worldPos;
+            particles.Add(new ParticleView { go = go, vel = Vector2.zero, life = 0.5f, maxLife = 0.5f, ring = true, baseScale = 0.4f });
+        }
+
+        private void UpdateParticles(float dt)
+        {
+            var current = new HashSet<int>();
+            foreach (var e in sim.Enemies)
+            {
+                current.Add(e.id);
+                if (e.hitFlash > 0.55f)
+                {
+                    float last = lastSparkAt.TryGetValue(e.id, out float lv) ? lv : -1f;
+                    if (sim.Time - last > 0.18f)
+                    {
+                        lastSparkAt[e.id] = sim.Time;
+                        SpawnBurst(ToWorld(e.x, e.y), new Color(1f, 0.85f, 0.3f), 3, 1.8f);
+                    }
+                }
+            }
+            var gone = new List<int>();
+            foreach (var kv in prevEnemyPos) if (!current.Contains(kv.Key)) gone.Add(kv.Key);
+            foreach (int id in gone)
+            {
+                var pos = prevEnemyPos[id];
+                SpawnBurst(ToWorld(pos.x, pos.y), new Color(0.72f, 0.55f, 1f), 12, 3f);
+                prevEnemyPos.Remove(id);
+                viewSeenAt.Remove(id);
+                lastSparkAt.Remove(id);
+            }
+            foreach (var e in sim.Enemies) prevEnemyPos[e.id] = new Vector2(e.x, e.y);
+            if (sim.Level != lastLevelView)
+            {
+                lastLevelView = sim.Level;
+                SpawnRing(ToWorld(sim.PlayerX, sim.PlayerY), UiFactory.Cyan);
+            }
+            if (sim.dashTimer > 0f)
+            {
+                var go = GetFromPool(circleSprite, 0.3f, 0.3f, UiFactory.Cyan, 8);
+                go.transform.position = ToWorld(sim.PlayerX, sim.PlayerY);
+                particles.Add(new ParticleView { go = go, vel = new Vector2(-sim.MoveXNow * 0.4f, -sim.MoveYNow * 0.4f), life = 0.3f, maxLife = 0.3f, ring = false, baseScale = 0.3f });
+            }
+            for (int i = particles.Count - 1; i >= 0; i--)
+            {
+                var pt = particles[i];
+                pt.life -= dt;
+                if (pt.life <= 0f)
+                {
+                    ReleaseToPool(pt.go);
+                    particles.RemoveAt(i);
+                    continue;
+                }
+                var pos = pt.go.transform.position;
+                pos.x += pt.vel.x * dt;
+                pos.y += pt.vel.y * dt;
+                if (!pt.ring) pt.vel.y -= 5.2f * dt;
+                pt.go.transform.position = pos;
+                float ratio = pt.life / pt.maxLife;
+                if (pt.ring)
+                {
+                    float s = pt.baseScale + (1f - ratio) * 3.2f;
+                    pt.go.transform.localScale = new Vector3(s, s, 1f);
+                }
+                var sr = pt.go.GetComponent<SpriteRenderer>();
+                if (sr != null) { var c = sr.color; c.a = ratio; sr.color = c; }
+            }
+        }
+
+        private void UpdateDamageTexts()
+        {
+            for (int i = 0; i < damageTexts.Count; i++)
+            {
+                var label = damageTexts[i];
+                if (i >= sim.Texts.Count) { label.gameObject.SetActive(false); continue; }
+                var t = sim.Texts[i];
+                label.gameObject.SetActive(true);
+                label.text = t.value;
+                label.color = ColorUtility.TryParseHtmlString(t.color, out var c) ? c : Color.white;
+                Vector3 screen = cam.WorldToScreenPoint(ToWorld(t.x, t.y));
+                float rise = (0.7f - t.life) * 40f;
+                label.rectTransform.anchoredPosition = new Vector2(
+                    (screen.x / Mathf.Max(1f, Screen.width)) * 1920f - 960f,
+                    (screen.y / Mathf.Max(1f, Screen.height)) * 1080f - 540f + rise);
+            }
+        }
+
         private void SyncViews()
         {
+            UpdateParticles(Time.deltaTime);
             var p = ToWorld(sim.PlayerX, sim.PlayerY);
             playerView.transform.position = p;
+            float tiltDeg = Mathf.Clamp(sim.MoveXNow * 8f, -8f, 8f);
+            float squash = sim.dashTimer > 0f ? 1.12f : 1f;
+            float basePs = sprites.cc0Loaded ? 0.95f : 1.15f;
+            playerView.transform.rotation = Quaternion.Euler(0f, 0f, -tiltDeg);
+            playerView.transform.localScale = new Vector3(basePs * squash, basePs * (sim.dashTimer > 0f ? 0.9f : 1f), 1f);
             float bob = sim.PlayerHp > 0f && (Math.Abs(sim.MoveXNow) + Math.Abs(sim.MoveYNow) > 0.1f) ? Mathf.Sin(Time.time * 10f) * 0.03f : 0f;
             playerView.transform.position += new Vector3(0f, bob, 0f);
 
@@ -564,12 +718,25 @@ namespace Nocxur.Presentation
             {
                 var sr = go.GetComponent<SpriteRenderer>();
                 sr.sprite = SpriteFactory.ForEnemy(sprites, e.type);
-                float s = e.elite ? 1.7f : e.type == "boss" ? 2.6f : 1.1f;
+                float baseScale = sprites.cc0Loaded
+                    ? (e.type == "boss" ? 2.3f : e.elite ? 1.35f : 0.85f)
+                    : (e.elite ? 1.7f : e.type == "boss" ? 2.6f : 1.1f);
+                if (!viewSeenAt.ContainsKey(e.id)) viewSeenAt[e.id] = sim.Time;
+                float spawnScale = Mathf.Clamp((sim.Time - viewSeenAt[e.id]) * 4f, 0.05f, 1f);
+                float s = baseScale * spawnScale;
+                float bobY = Mathf.Sin(Time.time * 7f + e.id * 1.37f) * 0.04f;
                 go.transform.localScale = new Vector3(s, s, 1f);
-                go.transform.position = ToWorld(e.x, e.y);
+                go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 5f + e.id) * 4f);
+                go.transform.position = ToWorld(e.x, e.y) + new Vector3(0f, bobY, 0f);
                 sr.sortingOrder = 5;
-                if (e.hitFlash > 0.4f) sr.color = new Color(1.6f, 1.6f, 1.6f, 1f);
-                else sr.color = Color.white;
+                Color tint = e.type == "boss" ? new Color(1f, 0.85f, 0.85f)
+                    : e.type == "shadow" ? new Color(0.75f, 0.7f, 0.95f)
+                    : e.type == "bat" || e.type == "eliteBatQueen" ? new Color(0.9f, 0.8f, 0.8f)
+                    : e.type == "archer" || e.type == "eliteSummoner" ? new Color(0.85f, 0.95f, 0.85f)
+                    : new Color(0.92f, 0.88f, 0.85f);
+                sr.color = e.hitFlash > 0.4f
+                    ? new Color(tint.r * 1.7f, tint.g * 1.7f, tint.b * 1.7f, 1f)
+                    : tint;
             });
 
             SyncDictionary(projectileViews, sim.Projectiles, pr => pr.id, (pr, go) =>
@@ -624,15 +791,31 @@ namespace Nocxur.Presentation
                 sr.sortingOrder = 6;
                 if (d.kind == "merchant")
                 {
-                    sr.sprite = sprites.lantern;
+                    sr.sprite = sprites.merchant;
                     sr.color = Color.white;
-                    go.transform.localScale = new Vector3(2.2f, 2.7f, 1f);
+                    float ms = sprites.cc0Loaded ? 1.5f : 2.2f;
+                    go.transform.localScale = new Vector3(ms, ms * 1.2f, 1f);
                 }
                 else if (d.kind == "chest" || d.kind == "treasure")
                 {
-                    sr.sprite = quadSprite;
-                    sr.color = new Color(0.65f, 0.42f, 0.18f);
-                    go.transform.localScale = new Vector3(0.85f, 0.6f, 1f);
+                    if (sprites.chest != null)
+                    {
+                        sr.sprite = sprites.chest;
+                        sr.color = Color.white;
+                        go.transform.localScale = new Vector3(1.1f, 1.1f, 1f);
+                    }
+                    else
+                    {
+                        sr.sprite = quadSprite;
+                        sr.color = new Color(0.65f, 0.42f, 0.18f);
+                        go.transform.localScale = new Vector3(0.85f, 0.6f, 1f);
+                    }
+                }
+                else if (d.kind == "meat" && sprites.potion != null)
+                {
+                    sr.sprite = sprites.potion;
+                    sr.color = Color.white;
+                    go.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
                 }
                 else
                 {

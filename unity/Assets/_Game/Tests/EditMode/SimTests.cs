@@ -172,6 +172,17 @@ namespace Nocxur.Tests
         }
 
         [Test]
+        public void SpriteFactoryUsesCc0Sprites()
+        {
+            var set = Nocxur.Presentation.SpriteFactory.BuildAll();
+            Assert.IsTrue(set.cc0Loaded, "CC0 sprites under Resources/CC0 did not load");
+            Assert.IsNotNull(set.lira);
+            Assert.IsNotNull(set.shadow);
+            Assert.IsNotNull(set.chest);
+            Assert.IsNotNull(set.potion);
+        }
+
+        [Test]
         public void SaveChecksumRejectsTamper()
         {
             var save = new SaveData { coins = 10 };

@@ -28,6 +28,7 @@ namespace Nocxur.EditorTools
         {
             EnsureFolders();
             CreateDatabaseAsset();
+            ConfigureCc0Imports();
             CreateScenes();
             TryCreateUrpPipeline();
             ApplyPlayerSettings();
@@ -91,6 +92,27 @@ namespace Nocxur.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             buildContents();
             EditorSceneManager.SaveScene(scene, path);
+        }
+
+        private static void ConfigureCc0Imports()
+        {
+            string folder = "Assets/_Game/Resources/CC0";
+            if (!AssetDatabase.IsValidFolder(folder)) return;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 16f;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.wrapMode = path.Contains("floor_") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                importer.alphaIsTransparency = true;
+                EditorUtility.SetDirty(importer);
+                importer.SaveAndReimport();
+            }
         }
 
         private static void CreateScenes()

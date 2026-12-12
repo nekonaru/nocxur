@@ -160,6 +160,8 @@ namespace Nocxur.Presentation
         public sealed class SpriteSet
         {
             public Sprite lira, brann, sefa, shadow, bat, golem, archer, charger, boss, lantern;
+            public Sprite chest, potion;
+            public bool cc0Loaded;
         }
 
         public static SpriteSet BuildAll()
@@ -172,7 +174,7 @@ namespace Nocxur.Presentation
             var batPal = new Dictionary<char, string>(enemyPal) { ['B'] = "#5a4390" };
             var golemPal = new Dictionary<char, string>(enemyPal) { ['D'] = "#6e5a44", ['w'] = "#a8895e" };
             var archerPal = new Dictionary<char, string>(enemyPal) { ['D'] = "#3b2d57", ['H'] = "#2e5a3d", ['B'] = "#3d2b1f", ['F'] = "#f2c9a0", ['Y'] = "#d8c690" };
-            return new SpriteSet
+            var set = new SpriteSet
             {
                 lira = Make(PlayerMap, liraPal),
                 brann = Make(PlayerMap, brannPal),
@@ -185,6 +187,28 @@ namespace Nocxur.Presentation
                 boss = Make(BossMap, enemyPal),
                 lantern = Make(LanternMap, Pal(('K', "#14101f"), ('G', "#5ee6e6"), ('F', "#ffd678"), ('C', "#5ee6e6"))),
             };
+            // CC0 sprites (Kenney Tiny Dungeon) replace generated art when the
+            // Resources/CC0 files are present, keeping the code generated maps
+            // as fallback so the game still runs from an unsetup project.
+            Sprite Cc0(string n) => Resources.Load<Sprite>("CC0/" + n);
+            if (Cc0("player_lira") != null)
+            {
+                set.lira = Cc0("player_lira");
+                set.brann = Cc0("player_brann") ?? set.brann;
+                set.sefa = Cc0("player_sefa") ?? set.sefa;
+                set.shadow = Cc0("enemy_shadow") ?? set.shadow;
+                set.bat = Cc0("enemy_bat") ?? set.bat;
+                set.golem = Cc0("enemy_golem") ?? set.golem;
+                set.archer = Cc0("enemy_archer") ?? set.archer;
+                set.charger = Cc0("enemy_charger") ?? set.charger;
+                set.boss = Cc0("enemy_boss") ?? set.boss;
+                set.merchant = null; // replaced below with merchant sprite
+                set.merchant = Cc0("merchant") ?? set.merchant;
+                set.chest = Cc0("chest");
+                set.potion = Cc0("potion");
+                set.cc0Loaded = true;
+            }
+            return set;
         }
 
         public static Sprite ForEnemy(SpriteSet set, string type)
