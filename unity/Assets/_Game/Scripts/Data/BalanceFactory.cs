@@ -68,7 +68,9 @@ namespace Nocxur.Data
             aura.radius = 88f; aura.evolutionKey = "evo_smallSun";
             var mine = W("runeMine", ElementId.Earth, WeaponForm.Mine, 24f, 2.2f, 1, 0, 1.3f, "oldCrystal");
             mine.radius = 62f; mine.triggerRadius = 44f; mine.life = 14f; mine.evolutionKey = "evo_runeField";
-            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine };
+            var zephyr = W("zephyrBlade", ElementId.Wind, WeaponForm.Projectile, 9f, 0.5f, 1, 1, 1f, "windBoots");
+            zephyr.speed = 640f; zephyr.life = 0.9f; zephyr.evolutionKey = "evo_tempestFan";
+            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine, zephyr };
         }
 
         public sealed class LevelStats
@@ -82,6 +84,8 @@ namespace Nocxur.Data
             public float area;
             public float radius;
             public int jumps;
+            public ElementId element;
+            public int bounce;
         }
 
         public static LevelStats WeaponAtLevel(WeaponData w, int level)
@@ -99,6 +103,8 @@ namespace Nocxur.Data
                 area = w.area * (1f + 0.06f * (lv - 1)),
                 radius = w.radius * (1f + 0.06f * (lv - 1)),
                 jumps = w.jumps + (lv - 1) / 3,
+                element = w.element,
+                bounce = 0,
             };
         }
 

@@ -31,6 +31,7 @@ namespace Nocxur.Save
         public Dictionary<string, int> areaBest = new Dictionary<string, int>();
         public List<string> journal = new List<string>();
         public List<string> bookSeen = new List<string> { "lightArrow" };
+        public List<string> bookmarksFusion = new List<string>();
         public SettingsData settings = new SettingsData();
         public int totalRuns;
         public int totalKills;
@@ -102,6 +103,7 @@ namespace Nocxur.Save
             if (save.areaBest == null) save.areaBest = new Dictionary<string, int>();
             if (save.journal == null) save.journal = new List<string>();
             if (save.bookSeen == null) save.bookSeen = new List<string> { "lightArrow" };
+            if (save.bookmarksFusion == null) save.bookmarksFusion = new List<string>();
             if (save.settings == null) save.settings = new SettingsData();
         }
 

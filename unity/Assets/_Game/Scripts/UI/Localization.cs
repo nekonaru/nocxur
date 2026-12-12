@@ -67,6 +67,13 @@ namespace Nocxur.UI
             { "trial_glassLantern", "Glass Lantern: 25 percent less HP. Rewards x1.8." },
             { "trial_endlessHorde", "Endless Horde: more spawns. Rewards x2." },
             { "seedLabel", "Seed" },
+            { "kurniaTitle", "Kurnia Fajar" }, { "kurniaCharge", "Dawn Charge" },
+            { "kurniaChargeDesc", "Fill the ultimate meter and restore 20 percent HP." },
+            { "mod_pierce", "Piercing Tip" }, { "mod_extra", "Extra Shot" }, { "mod_damage", "Power Stone" },
+            { "mod_area", "Wide Rune" }, { "mod_rapid", "Swift Rune" }, { "mod_bounce", "Bounce Rune" },
+            { "classPathBuy", "Class path" }, { "eventFog", "FOG" }, { "eventMeteor", "METEOR RAIN" },
+            { "fusionBookmark", "Bookmark fusion" },
+            { "w_zephyrBlade", "Zephyr Blade" }, { "evo_tempestFan", "Tempest Fan" },
         };
 
         private static readonly Dictionary<string, string> Id = new Dictionary<string, string>
@@ -130,6 +137,13 @@ namespace Nocxur.UI
             { "trial_hungryDark", "Gelap Lapar: lebih cepat dan alot. Hadiah x1,8." },
             { "trial_endlessHorde", "Gerombolan Tiada Akhir: spawn lebih banyak. Hadiah x2." },
             { "seedLabel", "Seed" },
+            { "kurniaTitle", "Kurnia Fajar" }, { "kurniaCharge", "Muatan Fajar" },
+            { "kurniaChargeDesc", "Isi penuh meter ultimate dan pulihkan 20 persen HP." },
+            { "mod_pierce", "Ujung Penembus" }, { "mod_extra", "Tembakan Ekstra" }, { "mod_damage", "Batu Daya" },
+            { "mod_area", "Rune Lebar" }, { "mod_rapid", "Rune Cepat" }, { "mod_bounce", "Rune Pantul" },
+            { "classPathBuy", "Jalur class" }, { "eventFog", "KABUT" }, { "eventMeteor", "HUJAN METEOR" },
+            { "fusionBookmark", "Bookmark fusi" },
+            { "w_zephyrBlade", "Pisau Zephyr" }, { "evo_tempestFan", "Kipas Tempest" },
         };
 
         public static string CurrentLang = "id";

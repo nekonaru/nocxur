@@ -218,6 +218,24 @@ namespace Nocxur.UI
                     }
                     var btn = UiFactory.MakeButton(list, label, action, 64f);
                     btn.interactable = interactable;
+                    if (owned)
+                    {
+                        string charId = c.id;
+                        int tier = save.classPaths.TryGetValue(charId, out int existing) ? existing : 0;
+                        if (tier < 3)
+                        {
+                            int[] costs = { 1, 2, 3 };
+                            int cost = costs[tier];
+                            var pathBtn = UiFactory.MakeButton(list, $"{T("classPathBuy")} {charId} {tier}/3 · {cost} {T("classPoints")}", () =>
+                            {
+                                save.classPoints -= cost;
+                                save.classPaths[charId] = tier + 1;
+                                Persist();
+                                OpenCharacterPanel();
+                            }, 56f);
+                            pathBtn.interactable = save.classPoints >= cost;
+                        }
+                    }
                 }
             });
         }
@@ -290,6 +308,32 @@ namespace Nocxur.UI
                 {
                     var row = UiFactory.MakeText(list, T("relic_" + r.id), 24, UiFactory.TextWhite, TextAnchor.MiddleLeft);
                     row.GetComponent<LayoutElement>().preferredHeight = 40f;
+                }
+                UiFactory.MakeText(list, T("fusion"), 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
+                foreach (var pair in BalanceFactory.Fusions())
+                {
+                    string pairKey = pair.Key;
+                    string[] elements = pairKey.Split('|');
+                    var ids = new List<string>();
+                    foreach (string el in elements)
+                    {
+                        foreach (var wd in db.weapons)
+                        {
+                            if (wd.element.ToString().ToLowerInvariant() == el) { ids.Add(wd.id); break; }
+                        }
+                    }
+                    ids.Sort();
+                    string weaponPair = string.Join("|", ids);
+                    bool marked = save.bookmarksFusion.Contains(weaponPair);
+                    string fusionLabel = T("fusion_" + pair.Value.ToString());
+                    string capturedPair = weaponPair;
+                    UiFactory.MakeButton(list, $"{fusionLabel} · {pairKey}: {(marked ? T("on") : T("off"))}", () =>
+                    {
+                        if (save.bookmarksFusion.Contains(capturedPair)) save.bookmarksFusion.Remove(capturedPair);
+                        else save.bookmarksFusion.Add(capturedPair);
+                        Persist();
+                        OpenBookPanel();
+                    }, 56f);
                 }
                 UiFactory.MakeText(list, "Ultimate", 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
                 foreach (string line in new[]

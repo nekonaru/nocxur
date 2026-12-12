@@ -163,5 +163,80 @@ namespace Nocxur.Tests
             Assert.IsNotNull(SaveSystem.Deserialize(raw));
             Assert.AreEqual(10, SaveSystem.Deserialize(raw).coins);
         }
+        [Test]
+        public void FusedWeaponUsesHybridElement()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 31);
+            sim.Weapons.Clear();
+            sim.Weapons.Add(new OwnedWeapon { id = "flameBolt", level = 4 });
+            sim.Weapons.Add(new OwnedWeapon { id = "dewAura", level = 4 });
+            sim.ApplyChoice(new Card { kind = "fusion", aId = "flameBolt", bId = "dewAura", fusionElement = ElementId.Steam });
+            OwnedWeapon kept = null;
+            foreach (var w in sim.Weapons) if (w.fusedElement == ElementId.Steam) kept = w;
+            Assert.IsNotNull(kept);
+            var stats = sim.PlayerStats();
+            var wstats = typeof(GameSim).GetMethod("WeaponStatsOf", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(sim, new object[] { kept, stats });
+            var element = (ElementId)wstats.GetType().GetField("element").GetValue(wstats);
+            Assert.AreEqual(ElementId.Steam, element);
+        }
+
+        [Test]
+        public void ModifierRaisesPierce()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 33);
+            sim.ApplyChoice(new Card { kind = "modifier", weapon = "lightArrow", modifier = "pierce" });
+            var w = sim.Weapons.Find(x => x.id == "lightArrow");
+            Assert.AreEqual(1, w.mods["pierce"]);
+        }
+
+        [Test]
+        public void FogActivatesAtMinute3()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 37);
+            sim.Time = 179f;
+            for (int i = 0; i < 30; i++) sim.Update(0.05f, InputFrame.None);
+            Assert.Greater(sim.FogTimer, 0f);
+        }
+
+        [Test]
+        public void RuneOfDawnHealsOnce()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 39);
+            sim.Relics.Add(new RelicInstance { id = "runeOfDawn", grade = 0 });
+            sim.PlayerHp = 10f;
+            sim.Time = 479f;
+            for (int i = 0; i < 30; i++) sim.Update(0.05f, InputFrame.None);
+            Assert.Greater(sim.PlayerHp, 10f);
+            Assert.IsTrue(sim.DawnUsed);
+        }
+
+        [Test]
+        public void ClassPathRaisesLiraArea()
+        {
+            var plain = new GameSim(NewDb(), "lira", "hutanSenja", "none", 41);
+            var pathed = new GameSim(NewDb(), "lira", "hutanSenja", "none", 41, null, 2);
+            Assert.Greater(pathed.PlayerStats().areaMul, plain.PlayerStats().areaMul);
+        }
+
+        [Test]
+        public void GreedSigilRaisesCoins()
+        {
+            var plain = new GameSim(NewDb(), "lira", "hutanSenja", "none", 43);
+            var greedy = new GameSim(NewDb(), "lira", "hutanSenja", "none", 43);
+            greedy.Relics.Add(new RelicInstance { id = "greedSigil", grade = 3 });
+            plain.Kills = 100; greedy.Kills = 100;
+            plain.Level = 6; greedy.Level = 6;
+            Assert.Greater(greedy.Results().coins, plain.Results().coins);
+        }
+
+        [Test]
+        public void KurniaChoicesAreThree()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 47);
+            var cards = sim.BuildKurniaChoices();
+            Assert.AreEqual(3, cards.Count);
+        }
+
     }
 }

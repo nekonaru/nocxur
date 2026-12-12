@@ -78,6 +78,9 @@ namespace Nocxur.Presentation
         private bool resultApplied;
         private SimResult appliedBase;
         private bool merchantOpen;
+        private AudioSource musicSourceA;
+        private AudioSource musicSourceB;
+        private AudioClip musicClip;
         private object shownChoicesRef;
         private object shownRelicsRef;
 
@@ -124,6 +127,7 @@ namespace Nocxur.Presentation
                 try { restore = JsonUtility.FromJson<RestoreSnapshot>(SessionConfig.RestoreJson); } catch { restore = null; }
             }
             sim = NewSim(restore);
+            BuildMusic();
             input.DashAllowed = save.settings.dashEnabled;
             lastHp = sim.PlayerHp;
         }
@@ -136,7 +140,8 @@ namespace Nocxur.Presentation
             string areaId = restore != null ? restore.area : SessionConfig.AreaId;
             string trialId = restore != null ? restore.trial : SessionConfig.TrialId;
             int seed = restore != null ? restore.seed : (int)(DateTime.Now.Ticks % 100000000);
-            var s = new GameSim(db, charId, areaId, trialId, seed == 0 ? 1 : seed);
+            int pathTier = save.classPaths.TryGetValue(charId, out int pt) ? pt : 0;
+            var s = new GameSim(db, charId, areaId, trialId, seed == 0 ? 1 : seed, new HashSet<string>(save.bookmarksFusion), pathTier);
             s.ApplyResearchEffects(ResearchEffects());
             int path = save.classPaths.TryGetValue(charId, out int p) ? p : 0;
             if (path > 0)
@@ -174,6 +179,8 @@ namespace Nocxur.Presentation
                 if (restore.relics != null)
                     foreach (var r in restore.relics) s.Relics.Add(new RelicInstance { id = r.id, grade = r.grade });
                 s.BossSpawned = restore.bossSpawned;
+                if (restore.elitesSpawned != null)
+                    foreach (string eliteId in restore.elitesSpawned) s.elitesSpawned.Add(eliteId);
             }
             return s;
         }
@@ -189,6 +196,51 @@ namespace Nocxur.Presentation
                 effects[node.stat] = (effects.TryGetValue(node.stat, out float cur) ? cur : 0f) + node.perTier * tier;
             }
             return effects;
+        }
+
+        private void BuildMusic()
+        {
+            if (!save.settings.sound) return;
+            musicClip = MakePadClip();
+            musicSourceA = gameObject.AddComponent<AudioSource>();
+            musicSourceA.clip = musicClip;
+            musicSourceA.loop = true;
+            musicSourceA.volume = 0.10f;
+            musicSourceA.Play();
+            musicSourceB = gameObject.AddComponent<AudioSource>();
+            musicSourceB.clip = musicClip;
+            musicSourceB.loop = true;
+            musicSourceB.volume = 0f;
+            musicSourceB.pitch = 1.5f;
+            musicSourceB.Play();
+        }
+
+        private AudioClip MakePadClip()
+        {
+            int rate = 22050;
+            int seconds = 8;
+            int samples = rate * seconds;
+            var clip = AudioClip.Create("nocxur_pad", samples, 1, rate, false);
+            var data = new float[samples];
+            var chords = new[]
+            {
+                new[] { 220.0f, 261.6f, 329.6f },
+                new[] { 174.6f, 220.0f, 261.6f },
+                new[] { 196.0f, 261.6f, 329.6f },
+                new[] { 196.0f, 246.9f, 293.7f },
+            };
+            for (int i = 0; i < samples; i++)
+            {
+                float t = i / (float)samples;
+                int chordIndex = Mathf.Min(3, (int)(t * 4f));
+                float localT = t * 4f - chordIndex;
+                float env = Mathf.Sin(localT * Mathf.PI);
+                float v = 0f;
+                foreach (float f in chords[chordIndex]) v += Mathf.Sin(2f * Mathf.PI * f * (i / (float)rate));
+                data[i] = (v / 3f) * env * 0.5f;
+            }
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private void BuildGround()
@@ -368,6 +420,7 @@ namespace Nocxur.Presentation
                 }
             }
 
+            if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? 0.07f : 0f;
             SyncViews();
             UpdateHud();
             HandleStateOverlays();
@@ -632,7 +685,8 @@ namespace Nocxur.Presentation
             xpBar.fillAmount = Mathf.Clamp01((float)sim.Xp / Math.Max(1, sim.XpNext));
             levelText.text = $"{T("level")} {sim.Level}";
             float remain = sim.Infinite ? sim.Time : Mathf.Max(0f, sim.Area.nightLength - sim.Time);
-            timerText.text = FormatTime((int)remain);
+            string eventSuffix = sim.FogTimer > 0f ? " · " + T("eventFog") : sim.MeteorTimer > 0f ? " · " + T("eventMeteor") : "";
+            timerText.text = FormatTime((int)remain) + eventSuffix;
             killText.text = $"{T("kills")}: {sim.Kills}";
             coinText.text = $"{sim.RunCoins}";
             manaBar.fillAmount = sim.Mana / 100f;
@@ -662,6 +716,7 @@ namespace Nocxur.Presentation
             if (sim.State == SimState.LevelUp) ShowLevelUp();
             else if (sim.State == SimState.Chest) ShowRelicSheet();
             else if (sim.State == SimState.Blessing) ShowBlessing();
+            else if (sim.State == SimState.Kurnia) ShowKurnia();
             else if (sim.State == SimState.Won || sim.State == SimState.Lost) ShowResult();
         }
 
@@ -723,9 +778,11 @@ namespace Nocxur.Presentation
                 case "evolution":
                     var wd = db.Weapon(card.weapon);
                     return T("evolution") + ": " + (wd != null ? T(wd.evolutionKey) : card.weapon);
-                case "fusion": return T("fusion") + ": " + T("fusion_" + card.fusionElement.ToString().ToLowerInvariant());
+                case "fusion": return T("fusion") + ": " + T("fusion_" + card.fusionElement.ToString());
                 case "heal": return T("healCard");
                 case "blessing": return BlessingName(card.blessingId);
+                case "modifier": return T("mod_" + card.modifier) + ": " + T("w_" + card.weapon);
+                case "kurniaCharge": return T("kurniaCharge");
                 default: return card.kind;
             }
         }
@@ -762,6 +819,20 @@ namespace Nocxur.Presentation
             }
             if (card.kind == "fusion") return $"{T("w_" + card.aId)} + {T("w_" + card.bId)}";
             if (card.kind == "blessing") return "60s";
+            if (card.kind == "kurniaCharge") return T("kurniaChargeDesc");
+            if (card.kind == "modifier")
+            {
+                switch (card.modifier)
+                {
+                    case "pierce": return "+1 pierce";
+                    case "extra": return "+1 projectile";
+                    case "damage": return "+15 percent weapon damage";
+                    case "area": return "+12 percent weapon area";
+                    case "rapid": return "Faster weapon cooldown";
+                    case "bounce": return "+1 bounce to the next target";
+                    default: return "";
+                }
+            }
             return "";
         }
 
@@ -785,6 +856,14 @@ namespace Nocxur.Presentation
             shownChoicesRef = sim.PendingChoices;
             sound.LevelUp();
             ShowCards(T("chooseUpgrade"), sim.PendingChoices, null, null);
+        }
+
+        private void ShowKurnia()
+        {
+            if (shownChoicesRef == sim.PendingKurnia) return;
+            shownChoicesRef = sim.PendingKurnia;
+            sound.LevelUp();
+            ShowCards(T("kurniaTitle"), sim.PendingKurnia, null, null);
         }
 
         private void ShowBlessing()
@@ -957,6 +1036,8 @@ namespace Nocxur.Presentation
 
         private void FinishToMenu()
         {
+            if (musicSourceA != null) musicSourceA.Stop();
+            if (musicSourceB != null) musicSourceB.Stop();
             if (sim != null) ApplyResultsDelta(sim.Results());
             SaveSystem.ClearRestore();
             SceneManager.LoadScene("MainMenu");
@@ -981,7 +1062,7 @@ namespace Nocxur.Presentation
                 x = sim.PlayerX,
                 y = sim.PlayerY,
                 bossSpawned = sim.BossSpawned,
-                elitesSpawned = new List<string>().ToArray(),
+                elitesSpawned = new List<string>(sim.elitesSpawned).ToArray(),
             };
             var weapons = new List<RestoreWeapon>();
             foreach (var w in sim.Weapons) weapons.Add(new RestoreWeapon { id = w.id, level = w.level, evolved = w.evolved });

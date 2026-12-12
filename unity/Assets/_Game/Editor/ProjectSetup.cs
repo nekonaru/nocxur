@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -63,14 +64,25 @@ namespace Nocxur.EditorTools
 
         private static void CreateDatabaseAsset()
         {
+            var fresh = BalanceFactory.CreateDatabase();
             var existing = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
             if (existing != null)
             {
-                Debug.Log("GameDatabase asset already exists, keeping designer values.");
+                // Refresh entry lists from the factory so new content lands in
+                // the asset without manual inspector work.
+                existing.enemies = fresh.enemies;
+                existing.weapons = fresh.weapons;
+                existing.passives = fresh.passives;
+                existing.characters = fresh.characters;
+                existing.areas = fresh.areas;
+                existing.trials = fresh.trials;
+                existing.relics = fresh.relics;
+                existing.researchNodes = fresh.researchNodes;
+                EditorUtility.SetDirty(existing);
+                Debug.Log("GameDatabase asset refreshed from BalanceFactory.");
                 return;
             }
-            var db = BalanceFactory.CreateDatabase();
-            AssetDatabase.CreateAsset(db, DatabasePath);
+            AssetDatabase.CreateAsset(fresh, DatabasePath);
         }
 
         private static void CreateScene(string sceneName, Action buildContents)
@@ -109,6 +121,19 @@ namespace Nocxur.EditorTools
                 cam.orthographic = true;
                 cam.orthographicSize = 5.4f;
                 camGo.AddComponent<AudioListener>();
+                var pixelType = FindTypeByName("PixelPerfectCamera");
+                if (pixelType != null)
+                {
+                    var pixel = camGo.AddComponent(pixelType);
+                    void TrySet(string prop, object value)
+                    {
+                        var pi = pixelType.GetProperty(prop);
+                        if (pi != null && pi.CanWrite) pi.SetValue(pixel, value);
+                    }
+                    TrySet("assetsPPU", 16);
+                    TrySet("upscaleRenderTexture", true);
+                    TrySet("pixelSnapping", true);
+                }
                 var go = new GameObject("Arena");
                 go.AddComponent<ArenaController>();
             });
@@ -126,8 +151,7 @@ namespace Nocxur.EditorTools
             try
             {
                 if (AssetDatabase.LoadAssetAtPath<ScriptableObject>(PipelinePath) != null) return;
-                var rendererType = Type.GetType("UnityEngine.Rendering.Universal.Renderer2DData, Unity.RenderPipelines.Universal.Runtime")
-                    ?? Type.GetType("UnityEngine.Rendering.Universal.Renderer2DData, Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null");
+                var rendererType = FindTypeByName("Renderer2DData") ?? FindTypeByName("UniversalRenderer2DData");
                 if (rendererType == null)
                 {
                     Debug.LogWarning("Nocxur setup: 2D renderer type not found, keeping built-in pipeline.");
@@ -136,7 +160,7 @@ namespace Nocxur.EditorTools
                 var rendererData = ScriptableObject.CreateInstance(rendererType);
                 AssetDatabase.CreateAsset(rendererData, RendererPath);
 
-                var pipelineType = Type.GetType("UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset, Unity.RenderPipelines.Universal.Runtime");
+                var pipelineType = FindTypeByName("UniversalRenderPipelineAsset");
                 var pipelineAsset = ScriptableObject.CreateInstance(pipelineType);
                 var so = new SerializedObject(pipelineAsset);
                 var listProp = so.FindProperty("m_RendererDataList");
@@ -162,6 +186,22 @@ namespace Nocxur.EditorTools
             {
                 Debug.LogWarning("Nocxur setup: URP creation skipped (" + e.Message + "). Built-in pipeline still works for sprites.");
             }
+        }
+
+        private static Type FindTypeByName(string simpleName)
+        {
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type[] types;
+                try { types = assembly.GetTypes(); }
+                catch (ReflectionTypeLoadException ex) { types = ex.Types; }
+                catch { continue; }
+                foreach (var t in types)
+                {
+                    if (t != null && t.Name == simpleName) return t;
+                }
+            }
+            return null;
         }
 
         private static void ApplyPlayerSettings()

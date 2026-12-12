@@ -5,7 +5,7 @@ using Nocxur.Data;
 
 namespace Nocxur.Sim
 {
-    public enum SimState { Running, LevelUp, Chest, Merchant, Blessing, Paused, Won, Lost }
+    public enum SimState { Running, LevelUp, Chest, Merchant, Blessing, Kurnia, Paused, Won, Lost }
 
     public sealed class OwnedWeapon
     {
@@ -15,6 +15,7 @@ namespace Nocxur.Sim
         public bool evolved;
         public ElementId? fusedElement;
         public float orbitAngle;
+        public Dictionary<string, int> mods = new Dictionary<string, int>();
         public List<Vector2Like> orbPoints = new List<Vector2Like>();
     }
 
@@ -87,6 +88,7 @@ namespace Nocxur.Sim
     public sealed class Projectile
     {
         public int id; public float x, y, vx, vy, damage, life, radius; public int pierce;
+        public int bounce;
         public ElementId element; public HashSet<int> hitIds = new HashSet<int>();
     }
 
@@ -97,7 +99,7 @@ namespace Nocxur.Sim
 
     public sealed class Gem { public int id; public float x, y; public int value; public float radius = 10f; public float life = 90f; }
     public sealed class ManaBall { public int id; public float x, y; public float value; public float radius = 14f; public float life = 60f; }
-    public sealed class Drop { public int id; public string kind; public float x, y; public float radius; public float life; }
+    public sealed class Drop { public int id; public string kind; public float x, y; public float radius; public float life; public bool bossChest; }
     public sealed class Mine { public int id; public float x, y, damage, radius, trigger, life; public ElementId element; public bool evolved; }
     public sealed class Zone { public int id; public string kind; public float x, y, radius, life, tick; public ElementId element; }
     public sealed class Hazard { public int id; public float x, y, radius, timer, damage; public bool done; }
@@ -111,6 +113,7 @@ namespace Nocxur.Sim
         public string aId, bId;
         public ElementId fusionElement;
         public string blessingId;
+        public string modifier;
         public float weight;
     }
 
@@ -192,6 +195,14 @@ namespace Nocxur.Sim
         public List<DamageText> Texts = new List<DamageText>();
 
         public List<Card> PendingChoices = new List<Card>();
+        public List<Card> PendingKurnia = new List<Card>();
+        public HashSet<string> Bookmarks = new HashSet<string>();
+        public int ClassPathTier;
+        public float FogTimer, MeteorTimer;
+        public bool DawnUsed;
+        private float meteorSpawnTimer;
+        private Dictionary<long, List<Enemy>> grid;
+        private float dashCdMulEffective = 1f;
         public List<RelicInstance> PendingRelics = new List<RelicInstance>();
         public HashSet<string> BookSeen = new HashSet<string> { "lightArrow" };
         public HashSet<string> Journal = new HashSet<string>();
@@ -199,13 +210,13 @@ namespace Nocxur.Sim
         private int idSeq = 1;
         private float spawnTimer;
         private float statusTick;
-        private bool merchantSpawned, blessingSpawned;
-        private readonly HashSet<string> elitesSpawned = new HashSet<string>();
+        private bool merchantSpawned, blessingSpawned, fogSpawned, meteorRainSpawned;
+        public readonly HashSet<string> elitesSpawned = new HashSet<string>();
         private static readonly string[] EliteTypes = { "eliteCharger", "eliteSummoner", "eliteTank", "eliteBatQueen" };
         private static readonly float[] EliteTimes = { 120f, 240f, 360f, 480f };
         public bool DashAllowed = true;
 
-        public GameSim(GameDatabase db, string characterId, string areaId, string trialId, int seed)
+        public GameSim(GameDatabase db, string characterId, string areaId, string trialId, int seed, HashSet<string> bookmarks = null, int classPathTier = 0)
         {
             Db = db;
             Rng = new Rng(seed);
@@ -213,6 +224,9 @@ namespace Nocxur.Sim
             Character = db.Character(characterId) ?? db.Character("lira");
             Area = db.Area(areaId) ?? db.Area("hutanSenja");
             Trial = db.Trial(trialId);
+            if (bookmarks != null) Bookmarks = bookmarks;
+            ClassPathTier = classPathTier;
+            dashCdMulEffective = Character.dashCdMul * (characterId == "sefa" ? (float)Math.Pow(0.9, classPathTier) : 1f);
             XpNext = StatRules.XpForLevel(1);
             float hpMul = Trial.playerHpMul > 0 ? Trial.playerHpMul : 1f;
             PlayerHp = (100f + Character.maxHpMod) * hpMul;
@@ -260,6 +274,12 @@ namespace Nocxur.Sim
             }
             if (Character.passiveAreaPer5Levels != 0f)
                 areaMul += Character.passiveAreaPer5Levels * (Level / 5);
+            if (ClassPathTier > 0)
+            {
+                if (Character.id == "lira") areaMul += 0.1f * ClassPathTier;
+                if (Character.id == "brann") armor += ClassPathTier;
+                if (Character.id == "sefa") speedMul += 0.03f * ClassPathTier;
+            }
             float hpMul = Trial.playerHpMul > 0 ? Trial.playerHpMul : 1f;
             return new PlayerStats
             {
@@ -371,6 +391,37 @@ namespace Nocxur.Sim
                     Log.Add("elite:" + EliteTypes[i]);
                 }
             }
+            if (Time >= 180f && !fogSpawned)
+            {
+                fogSpawned = true;
+                FogTimer = 45f;
+                Log.Add("fog:start");
+            }
+            if (Time >= 360f && !meteorRainSpawned)
+            {
+                meteorRainSpawned = true;
+                MeteorTimer = 20f;
+                Log.Add("meteorRain:start");
+            }
+            FogTimer = Math.Max(0f, FogTimer - dt);
+            MeteorTimer = Math.Max(0f, MeteorTimer - dt);
+            if (MeteorTimer > 0f)
+            {
+                meteorSpawnTimer -= dt;
+                if (meteorSpawnTimer <= 0f)
+                {
+                    meteorSpawnTimer = 0.8f;
+                    Hazards.Add(new Hazard { id = NextId(), x = PlayerX + Rng.Range(-320f, 320f), y = PlayerY + Rng.Range(-320f, 320f), radius = 70f, timer = 0.9f, damage = 18f + Minute * 2f });
+                }
+            }
+            if (Time >= 480f && !DawnUsed && HasRelic("runeOfDawn"))
+            {
+                DawnUsed = true;
+                var stNow = PlayerStats();
+                PlayerHp = Math.Min(stNow.maxHp, PlayerHp + stNow.maxHp * 0.3f);
+                invuln = Math.Max(invuln, 2f);
+                Log.Add("runeDawn");
+            }
             if (Time >= 300f && !merchantSpawned)
             {
                 merchantSpawned = true;
@@ -400,7 +451,7 @@ namespace Nocxur.Sim
             spawnTimer -= dt;
             if (band != null && spawnTimer <= 0f && Enemies.Count < CapEnemies)
             {
-                float rate = band.rate * (Trial.spawnMul > 0 ? Trial.spawnMul : 1f);
+                float rate = band.rate * (Trial.spawnMul > 0 ? Trial.spawnMul : 1f) * (FogTimer > 0f ? 0.85f : 1f);
                 spawnTimer = 1f / Math.Max(0.1f, rate);
                 SpawnEnemy(Rng.Pick(band.pool));
             }
@@ -415,7 +466,8 @@ namespace Nocxur.Sim
             if (input.dash && dashCd <= 0f && DashAllowed)
             {
                 dashTimer = 0.18f;
-                dashCd = 6f * Character.dashCdMul;
+                if (HasRelic("runeOfTides")) Mana = Math.Min(100f, Mana + 4f * RelicMul("runeOfTides"));
+                dashCd = 6f * dashCdMulEffective;
                 invuln = Math.Max(invuln, 0.2f);
                 if (HasRelic("dashTrail"))
                     Zones.Add(new Zone { id = NextId(), kind = "dashTrail", x = PlayerX, y = PlayerY, radius = 54f, life = 2.5f });
@@ -432,6 +484,7 @@ namespace Nocxur.Sim
             BuffRegen = Math.Max(0f, BuffRegen - dt);
             if (input.ultimate && Mana >= 100f) ReleaseUltimate();
 
+            RebuildGrid();
             UpdateWeapons(dt, stats);
             UpdateEnemies(dt, stats);
             UpdateProjectiles(dt);
@@ -450,8 +503,54 @@ namespace Nocxur.Sim
             }
         }
 
+        public void RebuildGrid()
+        {
+            grid = new Dictionary<long, List<Enemy>>();
+            foreach (var e in Enemies)
+            {
+                if (e.dead) continue;
+                long key = GridKey(e.x, e.y);
+                if (!grid.TryGetValue(key, out var bucket)) { bucket = new List<Enemy>(); grid[key] = bucket; }
+                bucket.Add(e);
+            }
+        }
+
+        private static long GridKey(float x, float y)
+        {
+            long cx = (long)Math.Floor(x / 100f);
+            long cy = (long)Math.Floor(y / 100f);
+            return (cx << 32) ^ (cy & 0xffffffffL);
+        }
+
+        private IEnumerable<Enemy> GridCellsIn(float x, float y, float radius)
+        {
+            long x0 = (long)Math.Floor((x - radius) / 100f), x1 = (long)Math.Floor((x + radius) / 100f);
+            long y0 = (long)Math.Floor((y - radius) / 100f), y1 = (long)Math.Floor((y + radius) / 100f);
+            for (long cx = x0; cx <= x1; cx++)
+            {
+                for (long cy = y0; cy <= y1; cy++)
+                {
+                    long key = (cx << 32) ^ (cy & 0xffffffffL);
+                    if (grid != null && grid.TryGetValue(key, out var bucket))
+                        foreach (var e in bucket) yield return e;
+                }
+            }
+        }
+
         public Enemy NearestEnemy(float x, float y, float maxDist = float.MaxValue)
         {
+            if (grid != null && maxDist < float.MaxValue)
+            {
+                Enemy gridBest = null;
+                float gridBestDist = maxDist * maxDist;
+                foreach (var e in GridCellsIn(x, y, maxDist))
+                {
+                    if (e.dead) continue;
+                    float d = (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y);
+                    if (d < gridBestDist) { gridBestDist = d; gridBest = e; }
+                }
+                return gridBest;
+            }
             Enemy best = null;
             float bestDist = maxDist * maxDist;
             foreach (var e in Enemies)
@@ -467,7 +566,8 @@ namespace Nocxur.Sim
         {
             var outList = new List<Enemy>();
             float r2 = radius * radius;
-            foreach (var e in Enemies)
+            var source = grid != null ? GridCellsIn(x, y, radius) : (IEnumerable<Enemy>)Enemies;
+            foreach (var e in source)
             {
                 if (e.dead) continue;
                 if ((e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) <= r2) outList.Add(e);
@@ -479,11 +579,13 @@ namespace Nocxur.Sim
         {
             var wdata = Db.Weapon(owned.id);
             var baseStats = BalanceFactory.WeaponAtLevel(wdata, owned.level);
-            float damage = baseStats.damage * stats.damageMul;
-            int count = baseStats.count;
-            float cooldown = baseStats.cooldown * stats.cooldownMul;
-            float area = baseStats.area * stats.areaMul;
-            float radius = baseStats.radius * stats.areaMul;
+            int Mod(string key) => owned.mods.TryGetValue(key, out int v) ? v : 0;
+            float damage = baseStats.damage * stats.damageMul * (1f + 0.15f * Mod("damage"));
+            int count = baseStats.count + Mod("extra");
+            float cooldown = baseStats.cooldown * stats.cooldownMul * Math.Max(0.4f, 1f - 0.1f * Mod("rapid"));
+            float area = baseStats.area * stats.areaMul * (1f + 0.12f * Mod("area"));
+            float radius = baseStats.radius * stats.areaMul * (1f + 0.12f * Mod("area"));
+            int pierce = baseStats.pierce == 99 ? 99 : baseStats.pierce + Mod("pierce");
             if (wdata.form == WeaponForm.Projectile)
                 count = (int)StatRules.Resolve("projectileCount", count + stats.projectileAdd, 0f, 1f);
             if (owned.evolved)
@@ -495,6 +597,9 @@ namespace Nocxur.Sim
             baseStats.count = count;
             baseStats.area = area;
             baseStats.radius = radius;
+            baseStats.pierce = pierce;
+            baseStats.bounce = Mod("bounce");
+            baseStats.element = owned.fusedElement ?? w.element;
             if (wdata.form == WeaponForm.Chain)
                 baseStats.jumps = (int)StatRules.Resolve("chainJumps", baseStats.jumps, 0f, 1f);
             return baseStats;
@@ -510,6 +615,7 @@ namespace Nocxur.Sim
                 case "chainLightning": damage *= 1.7f; cooldown *= 0.6f; break;
                 case "dewAura": damage *= 2.2f; break;
                 case "runeMine": damage *= 1.8f; break;
+                case "zephyrBlade": damage *= 1.9f; count += 1; break;
             }
         }
 
@@ -538,7 +644,7 @@ namespace Nocxur.Sim
                                     id = NextId(), x = PlayerX, y = PlayerY,
                                     vx = (float)Math.Cos(a) * wdata.speed,
                                     vy = (float)Math.Sin(a) * wdata.speed,
-                                    damage = w.damage, pierce = w.pierce, element = wdata.element,
+                                    damage = w.damage, pierce = w.pierce, element = w.element, bounce = w.bounce,
                                     life = wdata.life * stats.durationMul, radius = 7f * w.area,
                                 });
                             }
@@ -559,7 +665,7 @@ namespace Nocxur.Sim
                         {
                             if (e.orbitHitCd > 0f) continue;
                             e.orbitHitCd = 0.45f;
-                            DamageEnemy(e, w.damage, wdata.element, stats);
+                            DamageEnemy(e, w.damage, w.element, stats);
                         }
                     }
                 }
@@ -574,7 +680,7 @@ namespace Nocxur.Sim
                         while (current != null && hit.Count <= w.jumps)
                         {
                             hit.Add(current.id);
-                            DamageEnemy(current, dmg, wdata.element, stats);
+                            DamageEnemy(current, dmg, w.element, stats);
                             dmg *= 0.75f;
                             var from = current;
                             Enemy next = null; float best = 240f * 240f;
@@ -595,10 +701,10 @@ namespace Nocxur.Sim
                         owned.timer = w.cooldown;
                         float radius = wdata.radius * stats.areaMul;
                         foreach (var e in EnemiesWithin(PlayerX, PlayerY, radius))
-                            DamageEnemy(e, w.damage, wdata.element, stats);
+                            DamageEnemy(e, w.damage, w.element, stats);
                         if (owned.evolved && owned.id == "dewAura")
                             PlayerHp = Math.Min(stats.maxHp, PlayerHp + w.damage * 0.03f);
-                        Zones.Add(new Zone { id = NextId(), kind = "aura", x = PlayerX, y = PlayerY, radius = radius, life = w.cooldown, element = wdata.element });
+                        Zones.Add(new Zone { id = NextId(), kind = "aura", x = PlayerX, y = PlayerY, radius = radius, life = w.cooldown, element = w.element });
                     }
                 }
                 else if (wdata.form == WeaponForm.Mine)
@@ -608,7 +714,7 @@ namespace Nocxur.Sim
                         owned.timer = w.cooldown;
                         Mines.Add(new Mine
                         {
-                            id = NextId(), x = PlayerX, y = PlayerY, damage = w.damage, element = wdata.element,
+                            id = NextId(), x = PlayerX, y = PlayerY, damage = w.damage, element = w.element,
                             radius = wdata.radius * stats.areaMul, trigger = wdata.triggerRadius * stats.areaMul,
                             life = wdata.life * stats.durationMul, evolved = owned.evolved,
                         });
@@ -678,7 +784,7 @@ namespace Nocxur.Sim
                         e.shootTimer -= dt;
                         if (e.shootTimer <= 0f && dist < 560f && EnemyBullets.Count < CapEnemyBullets)
                         {
-                            e.shootTimer = (e.shootCd > 0f ? e.shootCd : 3f) * (e.dazzled > 0f ? 1.6f : 1f);
+                            e.shootTimer = (e.shootCd > 0f ? e.shootCd : 3f) * (e.dazzled > 0f ? 1.6f : 1f) * (FogTimer > 0f ? 0.8f : 1f);
                             EnemyBullets.Add(new Bullet { id = NextId(), x = e.x, y = e.y, vx = ux * 190f, vy = uy * 190f, damage = e.damage, radius = 8f, life = 4f });
                         }
                         if (e.summonEvery > 0f)
@@ -925,7 +1031,10 @@ namespace Nocxur.Sim
             enemy.dead = true;
             Kills++;
             if (enemy.xp > 0) DropGems(enemy.x, enemy.y, enemy.xp);
-            if (Rng.Chance(0.08f)) RunCoins += 1;
+            float greedMul = HasRelic("greedSigil") ? RelicMul("greedSigil") : 0f;
+            if (Rng.Chance(0.08f * (1f + 0.5f * greedMul))) RunCoins += 1;
+            if (HasRelic("manaHarvest") && Rng.Chance(0.1f * RelicMul("manaHarvest")))
+                Mana = Math.Min(100f, Mana + 2f);
             if (Rng.Chance(0.02f)) Drops.Add(new Drop { id = NextId(), kind = "meat", x = enemy.x, y = enemy.y, radius = 18f, life = 30f });
             if (Rng.Chance(0.008f)) Drops.Add(new Drop { id = NextId(), kind = Rng.Chance(0.5f) ? "magnet" : "bomb", x = enemy.x, y = enemy.y, radius = 18f, life = 30f });
 
@@ -952,7 +1061,7 @@ namespace Nocxur.Sim
             {
                 BossDefeated = true;
                 ManaBalls.Add(new ManaBall { id = NextId(), x = enemy.x, y = enemy.y, value = 50f, radius = 18f, life = 9999f });
-                Drops.Add(new Drop { id = NextId(), kind = "chest", x = enemy.x + 40f, y = enemy.y, radius = 28f, life = 9999f });
+                Drops.Add(new Drop { id = NextId(), kind = "chest", bossChest = true, x = enemy.x + 40f, y = enemy.y, radius = 28f, life = 9999f });
                 Journal.Add("boss_kill");
                 if (!Infinite && !FinalWaveSpawned)
                 {
@@ -1016,7 +1125,33 @@ namespace Nocxur.Sim
                     {
                         pr.hitIds.Add(e.id);
                         DamageEnemy(e, pr.damage, pr.element, stats);
-                        if (pr.hitIds.Count > pr.pierce) pr.life = 0f;
+                        if (pr.hitIds.Count > pr.pierce)
+                        {
+                            bool bounced = false;
+                            if (pr.bounce > 0)
+                            {
+                                Enemy target = null;
+                                float best = 320f * 320f;
+                                foreach (var cand in Enemies)
+                                {
+                                    if (cand.dead || pr.hitIds.Contains(cand.id)) continue;
+                                    float dd = (cand.x - pr.x) * (cand.x - pr.x) + (cand.y - pr.y) * (cand.y - pr.y);
+                                    if (dd < best) { best = dd; target = cand; }
+                                }
+                                if (target != null)
+                                {
+                                    float ang = (float)Math.Atan2(target.y - pr.y, target.x - pr.x);
+                                    float spd = (float)Math.Sqrt(pr.vx * pr.vx + pr.vy * pr.vy);
+                                    pr.vx = (float)Math.Cos(ang) * spd;
+                                    pr.vy = (float)Math.Sin(ang) * spd;
+                                    pr.bounce -= 1;
+                                    pr.pierce = pr.hitIds.Count;
+                                    pr.life = Math.Max(pr.life, 0.6f);
+                                    bounced = true;
+                                }
+                            }
+                            if (!bounced) pr.life = 0f;
+                        }
                         break;
                     }
                 }
@@ -1093,7 +1228,7 @@ namespace Nocxur.Sim
                 else if (d.kind == "chest" || d.kind == "treasure")
                 {
                     d.life = 0f;
-                    OpenRelicSheet();
+                    OpenRelicSheet(d);
                     return;
                 }
             }
@@ -1174,7 +1309,13 @@ namespace Nocxur.Sim
             var evo = EvolutionCandidate();
             if (evo != null) pool.Add(new Card { kind = "evolution", weapon = evo.id, weight = 3f });
             var fus = FusionCandidate();
-            if (fus.HasValue) pool.Add(new Card { kind = "fusion", aId = fus.Value.Item1.id, bId = fus.Value.Item2.id, fusionElement = fus.Value.Item3, weight = 2.6f });
+            if (fus.HasValue)
+            {
+                string pairKey = string.CompareOrdinal(fus.Value.Item1.id, fus.Value.Item2.id) <= 0
+                    ? fus.Value.Item1.id + "|" + fus.Value.Item2.id
+                    : fus.Value.Item2.id + "|" + fus.Value.Item1.id;
+                pool.Add(new Card { kind = "fusion", aId = fus.Value.Item1.id, bId = fus.Value.Item2.id, fusionElement = fus.Value.Item3, weight = Bookmarks.Contains(pairKey) ? 4.2f : 2.6f });
+            }
             if (Weapons.Count < 5 && Db.weapons != null)
             {
                 foreach (var wd in Db.weapons)
@@ -1192,6 +1333,15 @@ namespace Nocxur.Sim
                     int lv = Passives.TryGetValue(pd.id, out int v) ? v : 0;
                     if (lv < 5 && (lv > 0 || passiveKinds < 5))
                         pool.Add(new Card { kind = "passive", passive = pd.id, weight = 1.2f });
+                }
+            }
+            foreach (var ownedWeapon in Weapons)
+            {
+                foreach (string modId in new[] { "pierce", "extra", "damage", "area", "rapid", "bounce" })
+                {
+                    int cur = ownedWeapon.mods.TryGetValue(modId, out int v) ? v : 0;
+                    int cap = modId == "pierce" ? 2 : 3;
+                    if (cur < cap) pool.Add(new Card { kind = "modifier", weapon = ownedWeapon.id, modifier = modId, weight = 0.85f });
                 }
             }
             pool.Add(new Card { kind = "heal", weight = 0.5f });
@@ -1233,6 +1383,21 @@ namespace Nocxur.Sim
                 var w = Weapons.Find(x => x.id == card.weapon);
                 if (w != null) w.level = Math.Min(8, w.level + 1);
             }
+            else if (card.kind == "modifier")
+            {
+                var w = Weapons.Find(x => x.id == card.weapon);
+                if (w != null)
+                {
+                    int cur = w.mods.TryGetValue(card.modifier, out int mv) ? mv : 0;
+                    w.mods[card.modifier] = cur + 1;
+                }
+            }
+            else if (card.kind == "kurniaCharge")
+            {
+                Mana = 100f;
+                var st2 = PlayerStats();
+                PlayerHp = Math.Min(st2.maxHp, PlayerHp + st2.maxHp * 0.2f);
+            }
             else if (card.kind == "passive")
             {
                 int lv = Passives.TryGetValue(card.passive, out int v) ? v : 0;
@@ -1269,7 +1434,7 @@ namespace Nocxur.Sim
                 else if (card.blessingId == "blessDamage") BuffDamage = 60f;
                 else if (card.blessingId == "blessRegen") BuffRegen = 60f;
             }
-            if (State == SimState.LevelUp || State == SimState.Blessing) State = SimState.Running;
+            if (State == SimState.LevelUp || State == SimState.Blessing || State == SimState.Kurnia) State = SimState.Running;
         }
 
         public bool RerollChoices()
@@ -1323,12 +1488,45 @@ namespace Nocxur.Sim
             return new RelicInstance { id = chosen.id, grade = grade };
         }
 
-        public void OpenRelicSheet()
+        public List<Card> BuildKurniaChoices()
         {
+            var cards = new List<Card>();
+            var fus = FusionCandidate();
+            if (fus.HasValue) cards.Add(new Card { kind = "fusion", aId = fus.Value.Item1.id, bId = fus.Value.Item2.id, fusionElement = fus.Value.Item3 });
+            var notOwned = new List<string>();
+            if (Db.weapons != null)
+                foreach (var wd in Db.weapons)
+                    if (!Weapons.Exists(w => w.id == wd.id)) notOwned.Add(wd.id);
+            if (notOwned.Count > 0) cards.Add(new Card { kind = "weaponNew", weapon = Rng.Pick(notOwned) });
+            var upgradable = Weapons.FindAll(w => w.level < 8);
+            if (upgradable.Count > 0) cards.Add(new Card { kind = "weaponUp", weapon = Rng.Pick(upgradable).id });
+            cards.Add(new Card { kind = "kurniaCharge" });
+            cards.Sort((a, b) => Rng.Next().CompareTo(Rng.Next()));
+            if (cards.Count > 3) cards.RemoveRange(3, cards.Count - 3);
+            return cards;
+        }
+
+        public void OpenKurnia()
+        {
+            PendingKurnia = BuildKurniaChoices();
+            State = SimState.Kurnia;
+            Log.Add("kurnia");
+        }
+
+        public void OpenRelicSheet(Drop drop = null)
+        {
+            bool isBossChest = drop != null && drop.bossChest;
+            float kurniaChance = isBossChest ? 0.5f : drop != null && drop.kind == "chest" ? 0.2f : 0f;
+            if (Rng.Chance(kurniaChance))
+            {
+                OpenKurnia();
+                return;
+            }
+            float bonus = HasRelic("eliteSense") ? 0.35f : 0f;
             PendingRelics.Clear();
             for (int i = 0; i < 3; i++)
             {
-                var r = RollRelic();
+                var r = RollRelic(bonus);
                 if (r != null) PendingRelics.Add(r);
             }
             if (PendingRelics.Count == 0) { RunCoins += 30; State = SimState.Running; return; }
@@ -1420,7 +1618,7 @@ namespace Nocxur.Sim
                 timeSurvived = (int)Time,
                 kills = Kills,
                 level = Level,
-                coins = (int)Math.Round((RunCoins + Kills / 5 + clearBonus) * trialMul),
+                coins = (int)Math.Round((RunCoins + Kills / 5 + clearBonus) * trialMul * (HasRelic("greedSigil") ? 1f + 0.15f * RelicMul("greedSigil") : 1f)),
                 researchPoints = (int)Math.Round((Level / 2 + elites + clearBonus / 5f) * trialMul),
                 classPoints = BossDefeated ? 3 : (Time >= 300f ? 1 : 0),
                 seed = Seed,
