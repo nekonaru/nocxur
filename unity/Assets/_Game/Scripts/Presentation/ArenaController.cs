@@ -68,6 +68,7 @@ namespace Nocxur.Presentation
         private Image hpBar, xpBar, manaBar, bossBar;
         private GameObject bossBarRoot;
         private Transform weaponIconsRoot;
+        private Text weaponText;
         private Button dashButton, ultButton, pauseButton;
         private GameObject cardsRoot;
         private GameObject pauseRoot;
@@ -319,16 +320,35 @@ namespace Nocxur.Presentation
                     for (int tx = 0; tx < 16; tx++)
                     {
                         var src = (tx + ty) % 2 == 0 ? cc0A : cc0B;
+                        float tileTint = 0.78f + rng.Next() * 0.42f;
                         for (int py = 0; py < 16; py++)
                         {
                             for (int px = 0; px < 16; px++)
                             {
                                 Color c = src.GetPixel(px, py);
+                                c.r *= tileTint; c.g *= tileTint; c.b *= tileTint;
                                 float speck = rng.Next();
-                                if (speck > 0.93f) c = Color.Lerp(c, Color.black, 0.35f);
-                                else if (speck < 0.04f) c = Color.Lerp(c, new Color(0.75f, 0.72f, 0.6f), 0.4f);
+                                if (speck > 0.9f) c = Color.Lerp(c, Color.black, 0.5f);
+                                else if (speck < 0.06f) c = Color.Lerp(c, new Color(0.8f, 0.75f, 0.62f), 0.5f);
                                 tex.SetPixel(tx * 16 + px, ty * 16 + py, c);
                             }
+                        }
+                    }
+                }
+                for (int blob = 0; blob < 260; blob++)
+                {
+                    int bx = rng.Range(0, 256);
+                    int by = rng.Range(0, 256);
+                    int br = rng.Range(1, 4);
+                    bool dark = rng.Chance(0.6f);
+                    for (int dy = -br; dy <= br; dy++)
+                    {
+                        for (int dx = -br; dx <= br; dx++)
+                        {
+                            int px = (bx + dx + 256) % 256;
+                            int py = (by + dy + 256) % 256;
+                            Color c = tex.GetPixel(px, py);
+                            tex.SetPixel(px, py, dark ? Color.Lerp(c, Color.black, 0.4f) : Color.Lerp(c, new Color(0.72f, 0.68f, 0.55f), 0.35f));
                         }
                     }
                 }
@@ -394,10 +414,10 @@ namespace Nocxur.Presentation
             var lightGo = new GameObject("LanternGlow");
             lightGo.transform.SetParent(go.transform, false);
             var ls = lightGo.AddComponent<SpriteRenderer>();
-            ls.sprite = MakeRadialSprite(new Color(1f, 0.84f, 0.33f, 0.5f));
+            ls.sprite = MakeRadialSprite(new Color(1f, 0.84f, 0.33f, 0.3f));
             ls.color = Color.white;
             ls.sortingOrder = 9;
-            lightGo.transform.localScale = new Vector3(4.2f, 4.2f, 1f);
+            lightGo.transform.localScale = new Vector3(2.8f, 2.8f, 1f);
             var shadowGo = new GameObject("BlobShadow");
             shadowGo.transform.SetParent(go.transform, false);
             var shadowSr = shadowGo.AddComponent<SpriteRenderer>();
@@ -430,7 +450,9 @@ namespace Nocxur.Presentation
             manaText.rectTransform.anchorMax = new Vector2(1f, 1f);
             manaText.rectTransform.offsetMin = new Vector2(0f, -82f);
             manaText.rectTransform.offsetMax = new Vector2(0f, -56f);
-            weaponIconsRoot = UiFactory.Panel(left.transform, "Weapons", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(0f, -88f)).transform;
+            var weaponsPanel = UiFactory.Panel(left.transform, "Weapons", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(0f, -88f));
+            weaponIconsRoot = weaponsPanel.transform;
+            weaponText = UiFactory.MakeText(weaponsPanel.transform, "", 22, UiFactory.Cyan, TextAnchor.MiddleLeft);
             var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -64f), new Vector2(320f, -40f));
             bossBar = MakeBar(bossPanel.transform, new Color(0.85f, 0.25f, 0.35f));
             bossPanel.SetActive(false);
@@ -454,6 +476,13 @@ namespace Nocxur.Presentation
             coinText.rectTransform.offsetMax = new Vector2(0f, -78f);
             pauseButton = UiFactory.MakeButton(topRightButtonHost(right.transform), T("pause"), TogglePause, 52f);
             pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
+            // MakeButton sizes come from layout groups. Outside one, the rect
+            // defaults to zero width and the label wraps per character.
+            var pauseRt = pauseButton.GetComponent<RectTransform>();
+            pauseRt.anchorMin = Vector2.zero;
+            pauseRt.anchorMax = Vector2.one;
+            pauseRt.offsetMin = Vector2.zero;
+            pauseRt.offsetMax = Vector2.zero;
 
             var touchRoot = UiFactory.Panel(root, "TouchBtns", Color.clear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-190f, 90f), new Vector2(-16f, 260f));
             var touchLayout = touchRoot.AddComponent<VerticalLayoutGroup>();
@@ -484,7 +513,7 @@ namespace Nocxur.Presentation
 
         private Transform topRightButtonHost(Transform right)
         {
-            var host = UiFactory.Panel(right, "PauseHost", Color.clear, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-120f, -26f), new Vector2(0f, 26f));
+            var host = UiFactory.Panel(right, "PauseHost", Color.clear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-124f, 0f), new Vector2(-4f, 56f));
             return host.transform;
         }
 
@@ -1065,7 +1094,12 @@ namespace Nocxur.Presentation
                 var img = ultButton.GetComponent<Image>();
                 if (img != null) img.color = sim.Mana >= 100f ? UiFactory.Cyan : UiFactory.ButtonBg;
             }
-            // Weapon chips are rebuilt by the HUD layout when the run starts.
+            if (weaponText != null)
+            {
+                var parts = new List<string>();
+                foreach (var w in sim.Weapons) parts.Add($"{T("w_" + w.id)} Lv{w.level}");
+                weaponText.text = string.Join(" · ", parts);
+            }
         }
 
         private static string FormatTime(int sec)
