@@ -145,6 +145,118 @@ export class Renderer {
   constructor() {
     this.sprites = {};
     this.buildSprites();
+    this.cc0 = {};
+    this.cc0Tinted = {};
+    this.particles = [];
+    this.prevEnemies = new Map();
+    this.seenAt = new Map();
+    this.lastSpark = new Map();
+    this.lastLevel = 1;
+    this.lastDrawT = 0;
+    this.loadCc0();
+  }
+
+  loadCc0() {
+    const names = ['player_lira', 'player_brann', 'player_sefa', 'enemy_shadow', 'enemy_bat', 'enemy_golem', 'enemy_archer', 'enemy_charger', 'enemy_boss', 'merchant', 'chest', 'potion', 'floor_hutan', 'floor_hutan2', 'floor_ruin', 'floor_ruin2'];
+    for (const name of names) {
+      const img = new Image();
+      img.onload = () => {
+        const tinted = document.createElement('canvas');
+        tinted.width = img.width;
+        tinted.height = img.height;
+        const cctx = tinted.getContext('2d');
+        cctx.drawImage(img, 0, 0);
+        const isFloor = name.startsWith('floor');
+        cctx.globalCompositeOperation = 'source-atop';
+        cctx.fillStyle = isFloor ? 'rgba(16,10,40,0.28)' : 'rgba(20,12,44,0.20)';
+        cctx.fillRect(0, 0, tinted.width, tinted.height);
+        this.cc0Tinted[name] = tinted;
+      };
+      img.src = `assets/cc0/${name}.png`;
+      this.cc0[name] = img;
+    }
+  }
+
+  cc0Sprite(name) {
+    return this.cc0Tinted[name] || null;
+  }
+
+  spawnBurst(x, y, color, count = 10, speed = 130) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = speed * (0.35 + Math.random() * 0.65);
+      this.particles.push({
+        kind: 'dot', x, y,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30,
+        life: 0.45, maxLife: 0.45, color, size: 3 + Math.random() * 3,
+      });
+    }
+    if (this.particles.length > 150) this.particles.splice(0, this.particles.length - 150);
+  }
+
+  spawnRing(x, y, color) {
+    this.particles.push({ kind: 'ring', x, y, vx: 0, vy: 0, life: 0.5, maxLife: 0.5, color, size: 10 });
+  }
+
+  updateParticles(dt, sim) {
+    // Spawn scale-in and death bursts are view-only juice keyed by enemy id.
+    const current = new Set();
+    for (const e of sim.enemies) {
+      current.add(e.id);
+      if (!this.seenAt.has(e.id)) this.seenAt.set(e.id, sim.time);
+      if (e.hitFlash > 0.55) {
+        const last = this.lastSpark.get(e.id) || -1;
+        if (sim.time - last > 0.18) {
+          this.lastSpark.set(e.id, sim.time);
+          this.spawnBurst(e.x, e.y, '#ffd84d', 3, 90);
+        }
+      }
+    }
+    for (const [id, prev] of this.prevEnemies) {
+      if (!current.has(id)) {
+        this.spawnBurst(prev.x, prev.y, '#b78cff', 12, 150);
+        this.seenAt.delete(id);
+        this.lastSpark.delete(id);
+      }
+    }
+    this.prevEnemies = new Map(sim.enemies.map((e) => [e.id, { x: e.x, y: e.y }]));
+    if (sim.level !== this.lastLevel) {
+      this.lastLevel = sim.level;
+      this.spawnRing(sim.player.x, sim.player.y, '#5ee6e6');
+    }
+    if (sim.player.dashTimer > 0) {
+      this.particles.push({
+        kind: 'dot', x: sim.player.x + (Math.random() - 0.5) * 16, y: sim.player.y + (Math.random() - 0.5) * 16,
+        vx: -sim.player.vx * 0.2, vy: -sim.player.vy * 0.2,
+        life: 0.3, maxLife: 0.3, color: '#5ee6e6', size: 4,
+      });
+    }
+    for (const pt of this.particles) {
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      if (pt.kind === 'dot') pt.vy += 260 * dt;
+      if (pt.kind === 'ring') pt.size += 260 * dt;
+    }
+    this.particles = this.particles.filter((pt) => pt.life > 0);
+  }
+
+  drawParticles(ctx) {
+    for (const pt of this.particles) {
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.globalAlpha = alpha;
+      if (pt.kind === 'ring') {
+        ctx.strokeStyle = pt.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      }
+    }
+    ctx.globalAlpha = 1;
   }
 
   buildSprites() {
@@ -165,6 +277,15 @@ export class Renderer {
   }
 
   spriteFor(enemy) {
+    const cc0Names = {
+      shadow: 'enemy_shadow', bat: 'enemy_bat', eliteBatQueen: 'enemy_bat',
+      golem: 'enemy_golem', eliteTank: 'enemy_golem',
+      archer: 'enemy_archer', eliteSummoner: 'enemy_archer',
+      charger: 'enemy_charger', eliteCharger: 'enemy_charger',
+      boss: 'enemy_boss',
+    };
+    const cc0 = this.cc0Sprite(cc0Names[enemy.type] || 'enemy_shadow');
+    if (cc0) return cc0;
     if (enemy.type === 'boss') return this.sprites.boss;
     if (enemy.type === 'bat' || enemy.type === 'eliteBatQueen') return this.sprites.bat;
     if (enemy.type === 'golem' || enemy.type === 'eliteTank') return this.sprites.golem;
@@ -182,7 +303,11 @@ export class Renderer {
     ctx.translate(-camX, -camY);
     const view = { w: viewW / scale, h: viewH / scale, x: camX, y: camY };
 
+    const frameDt = Math.min(0.05, Math.max(0, sim.time - this.lastDrawT));
+    this.lastDrawT = sim.time;
+    this.updateParticles(frameDt, sim);
     this.drawGround(ctx, sim, view);
+    this.drawParticles(ctx);
     // zones under entities
     for (const z of sim.zones) {
       ctx.globalAlpha = z.kind === 'dashTrail' ? 0.5 : 0.18;
@@ -274,8 +399,15 @@ export class Renderer {
     for (let x = x0; x < view.x + view.w + tile; x += tile) {
       for (let y = y0; y < view.y + view.h + tile; y += tile) {
         const h = hash2(x / tile, y / tile);
-        ctx.fillStyle = h % 3 === 0 ? sim.area.groundB : sim.area.groundA;
-        ctx.fillRect(x, y, tile, tile);
+        const floorA = this.cc0Sprite(sim.area.id === 'reruntuhanKristal' ? 'floor_ruin' : 'floor_hutan');
+        const floorB = this.cc0Sprite(sim.area.id === 'reruntuhanKristal' ? 'floor_ruin2' : 'floor_hutan2');
+        const floorImg = h % 4 === 0 ? floorB : floorA;
+        if (floorImg) {
+          ctx.drawImage(floorImg, x, y, tile, tile);
+        } else {
+          ctx.fillStyle = h % 3 === 0 ? sim.area.groundB : sim.area.groundA;
+          ctx.fillRect(x, y, tile, tile);
+        }
         if (h % 11 === 0) {
           ctx.fillStyle = 'rgba(94,230,230,0.25)';
           ctx.fillRect(x + 18, y + 22, 5, 5);
@@ -296,6 +428,15 @@ export class Renderer {
 
   drawDrop(ctx, sim, d) {
     if (d.kind === 'merchant') {
+      const cc0Merchant = this.cc0Sprite('merchant');
+      if (cc0Merchant) {
+        ctx.drawImage(cc0Merchant, d.x - 30, d.y - 44, 60, 60);
+        ctx.fillStyle = '#ffd84d';
+        ctx.font = 'bold 16px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('MERCHANT', d.x, d.y - 56);
+        return;
+      }
       const spr = this.sprites.merchant;
       ctx.drawImage(spr, d.x - 36, d.y - 52, 72, 90);
       ctx.fillStyle = '#ffd84d';
@@ -305,6 +446,11 @@ export class Renderer {
       return;
     }
     if (d.kind === 'chest' || d.kind === 'treasure') {
+      const cc0Chest = this.cc0Sprite('chest');
+      if (cc0Chest) {
+        ctx.drawImage(cc0Chest, d.x - 26, d.y - 26, 52, 52);
+        return;
+      }
       ctx.fillStyle = '#8a5a24';
       ctx.fillRect(d.x - 20, d.y - 14, 40, 28);
       ctx.fillStyle = '#f6c453';
@@ -313,6 +459,11 @@ export class Renderer {
       return;
     }
     if (d.kind === 'meat') {
+      const cc0Potion = this.cc0Sprite('potion');
+      if (cc0Potion) {
+        ctx.drawImage(cc0Potion, d.x - 16, d.y - 16, 32, 32);
+        return;
+      }
       ctx.fillStyle = '#e86a6a';
       ctx.fillRect(d.x - 9, d.y - 7, 16, 14);
       ctx.fillStyle = '#f2e3c8';
@@ -336,16 +487,26 @@ export class Renderer {
 
   drawEnemy(ctx, sim, e) {
     const spr = this.spriteFor(e);
-    const w = spr.width * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
-    const h = spr.height * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
-    ctx.drawImage(spr, e.x - w / 2, e.y - h / 2, w, h);
+    const seenT = this.seenAt.get(e.id) ?? sim.time;
+    const spawnScale = Math.min(1, Math.max(0.05, (sim.time - seenT) * 4));
+    const bobY = Math.sin(sim.time * 7 + e.id * 1.37) * 2.5;
+    const tilt = Math.sin(sim.time * 5 + e.id) * 0.07;
+    const baseW = spr.width * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
+    const baseH = spr.height * (e.elite ? 1.6 : 1) * (e.type === 'boss' ? 2.2 : 1);
+    const w = baseW * spawnScale;
+    const h = baseH * spawnScale;
+    ctx.save();
+    ctx.translate(e.x, e.y + bobY);
+    ctx.rotate(tilt);
+    ctx.drawImage(spr, -w / 2, -h / 2, w, h);
     if (e.hitFlash > 0.4) {
       ctx.globalAlpha = (e.hitFlash - 0.4) * 1.2;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(spr, e.x - w / 2, e.y - h / 2, w, h);
+      ctx.drawImage(spr, -w / 2, -h / 2, w, h);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
     }
+    ctx.restore();
     if (e.chargeState === 'windup') {
       ctx.strokeStyle = '#ff5a3c';
       ctx.lineWidth = 3;
@@ -369,9 +530,18 @@ export class Renderer {
 
   drawPlayer(ctx, sim) {
     const p = sim.player;
-    const spr = this.sprites[sim.character.id] || this.sprites.lira;
-    const bob = Math.sin(sim.time * 10) * (Math.hypot(p.vx, p.vy) > 5 ? 2 : 0);
-    ctx.drawImage(spr, p.x - 19, p.y - 24 + bob, 38, 48);
+    const spr = this.cc0Sprite('player_' + sim.character.id) || this.sprites[sim.character.id] || this.sprites.lira;
+    const moving = Math.hypot(p.vx, p.vy) > 5;
+    const bob = Math.sin(sim.time * 11) * (moving ? 2.5 : 0.8);
+    const tilt = Math.max(-0.14, Math.min(0.14, p.vx * 0.0007));
+    const squashX = p.dashTimer > 0 ? 1.12 : 1;
+    const squashY = p.dashTimer > 0 ? 0.9 : 1;
+    ctx.save();
+    ctx.translate(p.x, p.y + bob);
+    ctx.rotate(tilt);
+    ctx.scale(squashX, squashY);
+    ctx.drawImage(spr, -24, -30, 48, 60);
+    ctx.restore();
     if (p.invuln > 0) {
       ctx.strokeStyle = 'rgba(94,230,230,0.8)';
       ctx.lineWidth = 2;
