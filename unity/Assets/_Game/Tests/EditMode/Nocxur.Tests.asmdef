@@ -3,7 +3,8 @@
     "rootNamespace": "Nocxur.Tests",
     "references": [
         "Nocxur.Runtime",
-        "Nocxur.Editor"
+        "Nocxur.Editor",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"
