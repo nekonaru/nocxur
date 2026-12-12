@@ -160,7 +160,9 @@ namespace Nocxur.Tests
                 var start = typeof(Nocxur.UI.MenuController).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance);
                 Assert.IsNotNull(start);
                 start.Invoke(menu, null);
-                int buttons = go.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length;
+                // UiFactory.MakeCanvas parents the canvas to the scene root,
+                // not under the menu GameObject, so count scene-wide.
+                int buttons = Object.FindObjectsOfType<UnityEngine.UI.Button>().Length;
                 Assert.GreaterOrEqual(buttons, 8);
             }
             finally
