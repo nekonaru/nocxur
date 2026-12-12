@@ -388,7 +388,7 @@ namespace Nocxur.Presentation
                 Plot(x + 1, y, pebble);
             }
             tex.Apply();
-            float repeat = 6f;
+            float repeat = 12f;
             groundQuad = new GameObject("Ground");
             var sr = groundQuad.AddComponent<SpriteRenderer>();
             var spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
@@ -398,7 +398,10 @@ namespace Nocxur.Presentation
             mat.SetTextureScale("_MainTex", new Vector2(repeat, repeat));
             sr.material = mat;
             sr.sortingOrder = -10;
-            groundQuad.transform.localScale = new Vector3(40f, 40f, 1f);
+            // Sprite is 256px at 16 PPU (16 world units). Scale 2.5 makes the
+            // quad 40 units wide so a texture repeat covers about 3.3 units
+            // and the value-noise grain stays fine at screen scale.
+            groundQuad.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
         }
 
         private Color simGroundA()
@@ -952,7 +955,7 @@ namespace Nocxur.Presentation
                 cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
                 if (groundQuad != null)
                 {
-                    float tile = 1.25f;
+                    float tile = 40f / 12f / 2f;
                     groundQuad.transform.position = new Vector3(Mathf.Round(p.x / tile) * tile, Mathf.Round(p.y / tile) * tile, -1f);
                 }
             }
