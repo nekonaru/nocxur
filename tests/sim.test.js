@@ -222,3 +222,19 @@ test('kurnia choices are three unique cards', () => {
   const kinds = new Set(cards.map((c) => c.kind + ':' + (c.weapon || c.aId || c.modifier || '')));
   assert.equal(kinds.size, 3);
 });
+
+
+test('new weapons exist and crit passive raises crit chance', () => {
+  const sim = new Sim({ seed: 53 });
+  sim.passives.critStone = 2;
+  assert.ok(sim.playerStats().critChance > 0.14);
+  sim.applyChoice({ kind: 'weaponNew', weapon: 'tidalBolt' });
+  assert.ok(sim.weapons.some((w) => w.id === 'tidalBolt'));
+});
+
+test('armor plating relic raises armor stat', () => {
+  const plain = new Sim({ seed: 59 });
+  const plated = new Sim({ seed: 59 });
+  plated.relics.push({ id: 'armorPlating', grade: 0 });
+  assert.ok(plated.playerStats().armor > plain.playerStats().armor);
+});

@@ -131,6 +131,36 @@ export const WEAPONS = {
     damage: 9, cooldown: 0.5, count: 1, pierce: 1, area: 1, speed: 640, life: 0.9, bounce: 0,
     pairedPassive: 'windBoots', evolutionNameKey: 'evo_tempestFan',
   },
+  tidalBolt: {
+    id: 'tidalBolt', element: 'water', form: 'projectile',
+    damage: 10, cooldown: 0.9, count: 1, pierce: 0, area: 1, speed: 480, life: 1.1, bounce: 0,
+    pairedPassive: 'magnetStone', evolutionNameKey: 'evo_tidalLance',
+  },
+  stormOrbit: {
+    id: 'stormOrbit', element: 'lightning', form: 'orbit',
+    damage: 7, cooldown: 0.5, count: 2, pierce: 99, area: 1.4, orbitRadius: 72, orbitSpeed: 2.6,
+    pairedPassive: 'hourglass', evolutionNameKey: 'evo_tempestCrown',
+  },
+  stoneChain: {
+    id: 'stoneChain', element: 'earth', form: 'chain',
+    damage: 16, cooldown: 1.8, count: 3, pierce: 0, area: 1, range: 330, jumps: 3,
+    pairedPassive: 'moonArmor', evolutionNameKey: 'evo_mountainChain',
+  },
+  galeAura: {
+    id: 'galeAura', element: 'wind', form: 'aura',
+    damage: 6, cooldown: 0.7, count: 1, pierce: 99, area: 1.5, radius: 95,
+    pairedPassive: 'windBoots', evolutionNameKey: 'evo_skyCyclone',
+  },
+  dawnChain: {
+    id: 'dawnChain', element: 'light', form: 'chain',
+    damage: 11, cooldown: 1.5, count: 4, pierce: 0, area: 1, range: 360, jumps: 4,
+    pairedPassive: 'dawnLeaf', evolutionNameKey: 'evo_dawnVerdict',
+  },
+  emberMine: {
+    id: 'emberMine', element: 'fire', form: 'mine',
+    damage: 26, cooldown: 2.4, count: 1, pierce: 0, area: 1.4, radius: 66, trigger: 46, life: 14,
+    pairedPassive: 'oldCrystal', evolutionNameKey: 'evo_hellforgeField',
+  },
 };
 
 export function weaponLevelStats(weaponId, level) {
@@ -161,6 +191,8 @@ export const PASSIVES = {
   runeMirror: { id: 'runeMirror', perLevel: { areaMul: 0.12 } },
   oldCrystal: { id: 'oldCrystal', perLevel: { durationMul: 0.15 } },
   twinEcho: { id: 'twinEcho', perLevel: { projectileAdd: 1 } },
+  critStone: { id: 'critStone', perLevel: { critChance: 0.05 } },
+  bloodChalice: { id: 'bloodChalice', perLevel: { lifesteal: 0.01 } },
 };
 
 export const EVOLUTIONS = {
@@ -171,6 +203,12 @@ export const EVOLUTIONS = {
   dewAura: { nameKey: 'evo_smallSun', damageMul: 2.2, healOnTick: 0.03, descKey: 'evo_smallSun_desc' },
   runeMine: { nameKey: 'evo_runeField', damageMul: 1.8, chainExplode: true, descKey: 'evo_runeField_desc' },
   zephyrBlade: { nameKey: 'evo_tempestFan', damageMul: 1.9, countAdd: 1, descKey: 'evo_tempestFan_desc' },
+  tidalBolt: { nameKey: 'evo_tidalLance', damageMul: 2.0, countAdd: 1, descKey: 'evo_tidalLance_desc' },
+  stormOrbit: { nameKey: 'evo_tempestCrown', damageMul: 1.9, areaMul: 1.4, descKey: 'evo_tempestCrown_desc' },
+  stoneChain: { nameKey: 'evo_mountainChain', damageMul: 1.8, cooldownMul: 0.7, descKey: 'evo_mountainChain_desc' },
+  galeAura: { nameKey: 'evo_skyCyclone', damageMul: 2.1, areaMul: 1.5, descKey: 'evo_skyCyclone_desc' },
+  dawnChain: { nameKey: 'evo_dawnVerdict', damageMul: 1.8, cooldownMul: 0.65, descKey: 'evo_dawnVerdict_desc' },
+  emberMine: { nameKey: 'evo_hellforgeField', damageMul: 1.9, descKey: 'evo_hellforgeField_desc' },
 };
 
 export const FUSIONS = {
@@ -298,6 +336,10 @@ export const RELICS = [
   { id: 'runeOfEmbers', gradeWeights: [55, 30, 11, 4], rune: true },
   { id: 'runeOfTides', gradeWeights: [55, 30, 11, 4], rune: true },
   { id: 'runeOfDawn', gradeWeights: [65, 24, 9, 2], rune: true },
+  { id: 'xpSurge', gradeWeights: [55, 30, 11, 4] },
+  { id: 'armorPlating', gradeWeights: [55, 30, 11, 4] },
+  { id: 'dashEcho', gradeWeights: [60, 26, 10, 4], rune: true },
+  { id: 'soulLantern', gradeWeights: [55, 30, 11, 4], rune: true },
 ];
 
 export const RELIC_GRADES = ['common', 'rare', 'epic', 'legendary'];

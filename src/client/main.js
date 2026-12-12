@@ -328,14 +328,14 @@ const PASSIVE_DESC = {
     magnetStone: '+30 percent magnet per level', fireGauntlet: '+10 percent damage per level',
     hourglass: '-8 percent cooldown per level', moonArmor: '+1 armor per level',
     dawnLeaf: '+0.4 HP regen per level', runeMirror: '+12 percent area per level',
-    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level',
+    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level', critStone: '+5 percent crit chance per level', bloodChalice: '+1 percent lifesteal per level',
   },
   id: {
     ironHeart: '+20 HP maksimum per level', windBoots: '+8 persen kecepatan per level',
     magnetStone: '+30 persen magnet per level', fireGauntlet: '+10 persen damage per level',
     hourglass: '-8 persen cooldown per level', moonArmor: '+1 armor per level',
     dawnLeaf: '+0,4 regen HP per level', runeMirror: '+12 persen area per level',
-    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level',
+    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level', critStone: '+5 persen peluang kritis per level', bloodChalice: '+1 persen lifesteal per level',
   },
 };
 
@@ -345,14 +345,14 @@ const RELIC_DESC = {
     manaHarvest: 'Kills feed the ultimate meter', thornWard: 'Being hit bites back',
     eliteSense: 'Elites drop richer chests', greedSigil: 'More coins from everything',
     secondWind: 'Survive once at low HP', runeOfEmbers: 'Every 25 kills: ember burst',
-    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst',
+    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration',
   },
   id: {
     dashTrail: 'Dash meninggalkan jejak api', killExplode: 'Kill bisa meledak',
     manaHarvest: 'Kill mengisi meter ultimate', thornWard: 'Terkena hit membalas',
     eliteSense: 'Elit menjatuhkan peti lebih kaya', greedSigil: 'Koin lebih banyak dari segalanya',
     secondWind: 'Selamat sekali saat HP rendah', runeOfEmbers: 'Tiap 25 kill: ledakan bara',
-    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih',
+    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan',
   },
 };
 
