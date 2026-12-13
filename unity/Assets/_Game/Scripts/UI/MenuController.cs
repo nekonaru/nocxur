@@ -183,6 +183,8 @@ namespace Nocxur.UI
             scroll.horizontal = false;
             var content = UiFactory.VerticalList(scrollGo.transform);
             scroll.content = content.GetComponent<RectTransform>();
+            var fitter = content.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             build(content.transform);
         }
 

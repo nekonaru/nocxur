@@ -64,5 +64,40 @@ namespace Nocxur.PlayModeTests
             Assert.Greater(arena.SimForTests.Time, 1f);
             Assert.Greater(arena.SimForTests.Enemies.Count, 0);
         }
+
+        private static bool ClickButtonByLabel(string label)
+        {
+            foreach (var button in Object.FindObjectsOfType<Button>())
+            {
+                var text = button.GetComponentInChildren<Text>();
+                if (text != null && text.text == label)
+                {
+                    var eventData = new PointerEventData(EventSystem.current);
+                    ExecuteEvents.Execute(button.gameObject, eventData, ExecuteEvents.pointerClickHandler);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        [UnityTest]
+        public IEnumerator MenuPanelsOpenWithThumbnailsAndScrolling()
+        {
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            for (int i = 0; i < 20; i++) yield return null;
+            Assert.IsTrue(ClickButtonByLabel(Nocxur.UI.Localization.T("area")), "area button not found");
+            for (int i = 0; i < 10; i++) yield return null;
+            int thumbs = 0;
+            foreach (var tr in Object.FindObjectsOfType<Transform>())
+                if (tr.name == "AreaThumb") thumbs++;
+            Assert.AreEqual(3, thumbs, "area rows should carry thumbnails");
+            Assert.IsTrue(ClickButtonByLabel(Nocxur.UI.Localization.T("close")), "close button not found");
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.IsTrue(ClickButtonByLabel(Nocxur.UI.Localization.T("research")), "research button not found");
+            for (int i = 0; i < 15; i++) yield return null;
+            var scroll = Object.FindObjectOfType<ScrollRect>();
+            Assert.IsNotNull(scroll, "panel scroll rect not found");
+            Assert.Greater(scroll.content.rect.height, 1500f, "research content should grow past the viewport instead of compressing rows");
+        }
     }
 }
