@@ -1570,6 +1570,7 @@ namespace Nocxur.Sim
                 XpNext = StatRules.XpForLevel(Level);
                 PendingChoices = BuildChoices();
                 State = SimState.LevelUp;
+                ExplosionFxList.Add(new ExplosionFx { x = PlayerX, y = PlayerY, radius = 90f, life = 0.4f, maxLife = 0.4f, element = ElementId.Light });
                 Log.Add("levelup");
             }
         }

@@ -94,6 +94,8 @@ namespace Nocxur.UI
             string hintText = T("menuHintTouch") + (UnityEngine.InputSystem.Keyboard.current != null ? " · " + T("menuHintKeys") : "");
             var hint = UiFactory.MakeText(list.transform, hintText, 24, new Color(0.56f, 0.63f, 0.79f));
             hint.GetComponent<LayoutElement>().preferredHeight = 84f;
+            var versionText = UiFactory.MakeText(list.transform, "v" + Application.version, 20, new Color(0.5f, 0.55f, 0.7f));
+            versionText.GetComponent<LayoutElement>().preferredHeight = 32f;
 
             var fadeGo = new GameObject("Fade");
             fadeGo.transform.SetParent(root, false);

@@ -629,5 +629,15 @@ namespace Nocxur.Tests
             Assert.GreaterOrEqual(sim.ExplosionFxList[0].radius, 90f);
         }
 
+        [Test]
+        public void LevelUpSpawnsExplosionFx()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 151);
+            sim.GainXp(999);
+            Assert.AreEqual(SimState.LevelUp, sim.State);
+            Assert.Greater(sim.ExplosionFxList.Count, 0);
+            Assert.GreaterOrEqual(sim.ExplosionFxList[0].radius, 90f);
+        }
+
     }
 }

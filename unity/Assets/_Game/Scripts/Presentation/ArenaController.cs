@@ -516,8 +516,14 @@ namespace Nocxur.Presentation
             weaponText.rectTransform.anchorMax = new Vector2(1f, 0.42f);
             weaponText.rectTransform.offsetMin = Vector2.zero;
             weaponText.rectTransform.offsetMax = Vector2.zero;
-            var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -64f), new Vector2(320f, -40f));
+            var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -92f), new Vector2(320f, -40f));
             bossBar = MakeBar(bossPanel.transform, new Color(0.85f, 0.25f, 0.35f));
+            var bossLabel = UiFactory.MakeText(bossPanel.transform, "BOSS", 20, UiFactory.Gold);
+            bossLabel.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            bossLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            bossLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            bossLabel.rectTransform.anchoredPosition = new Vector2(0f, 0f);
+            bossLabel.rectTransform.sizeDelta = new Vector2(200f, 26f);
             bossPanel.SetActive(false);
             bossBarRoot = bossPanel;
 
@@ -905,6 +911,7 @@ namespace Nocxur.Presentation
                 label.gameObject.SetActive(true);
                 label.text = t.value;
                 label.color = ColorUtility.TryParseHtmlString(t.color, out var c) ? c : Color.white;
+                label.fontSize = t.color == "#ffd84d" ? 38 : 30;
                 Vector3 screen = cam.WorldToScreenPoint(ToWorld(t.x, t.y));
                 float rise = (0.7f - t.life) * 40f;
                 label.rectTransform.anchoredPosition = new Vector2(
@@ -917,6 +924,7 @@ namespace Nocxur.Presentation
         private Sprite grassSprite;
         private Sprite rockSprite;
         private Sprite flowerSprite;
+        private Sprite lanternSprite;
         private string weaponSig = "";
 
         private void SyncDecor()
@@ -928,6 +936,7 @@ namespace Nocxur.Presentation
                 grassSprite = SpriteFactory.Make(rows, pal);
                 rockSprite = SpriteFactory.RockSprite();
                 flowerSprite = SpriteFactory.FlowerSprite();
+                lanternSprite = SpriteFactory.LanternPostSprite();
             }
             float cell = 2.56f;
             long cx0 = (long)Math.Floor((sim.PlayerX / Scale - 6f) / cell);
@@ -949,9 +958,10 @@ namespace Nocxur.Presentation
                         go = new GameObject("Decor");
                         go.transform.SetParent(viewRoot, false);
                         var sr = go.AddComponent<SpriteRenderer>();
-                        uint variant = h % 5;
+                        uint variant = h % 9;
                         if (variant == 0) { sr.sprite = rockSprite; sr.color = new Color(0.8f, 0.8f, 0.85f, 0.9f); }
                         else if (variant == 1) { sr.sprite = flowerSprite; sr.color = Color.white; }
+                        else if (variant == 4) { sr.sprite = lanternSprite; sr.color = Color.white; }
                         else { sr.sprite = grassSprite; sr.color = new Color(0.55f, 0.75f, 0.55f, 0.85f); }
                         sr.sortingOrder = 0;
                         float ox = ((h >> 8) % 100) / 100f - 0.5f;
@@ -959,6 +969,7 @@ namespace Nocxur.Presentation
                         float sc = 0.85f + ((h >> 24) % 40) / 80f;
                         go.transform.position = new Vector3(cx * cell + ox * cell, cy * cell + oy * cell, 0f);
                         go.transform.localScale = new Vector3(sc, sc, 1f);
+                        if (variant == 4) go.transform.localScale = new Vector3(sc * 0.8f, sc * 1.6f, 1f);
                         decorViews[key] = go;
                     }
                 }
@@ -1420,6 +1431,8 @@ namespace Nocxur.Presentation
                 var iconImg = iconGo.AddComponent<Image>();
                 iconImg.sprite = CardIcon(captured);
                 iconImg.color = CardIconColor(captured);
+                var btnImg = btn.GetComponent<Image>();
+                if (btnImg != null) btnImg.color = Color.Lerp(UiFactory.ButtonBg, CardIconColor(captured), 0.35f);
                 iconImg.raycastTarget = false;
                 iconImg.rectTransform.anchorMin = new Vector2(0f, 1f);
                 iconImg.rectTransform.anchorMax = new Vector2(0f, 1f);

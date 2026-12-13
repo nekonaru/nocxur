@@ -166,6 +166,7 @@ namespace Nocxur.Presentation
             public Sprite chest, potion;
             public readonly Dictionary<string, Sprite[]> animSide = new Dictionary<string, Sprite[]>();
             public readonly Dictionary<string, Sprite[]> animFront = new Dictionary<string, Sprite[]>();
+            public Sprite eliteCharger, eliteSummoner, eliteTank, eliteBatQueen;
             public readonly Dictionary<ElementId, Sprite> elementSprites = new Dictionary<ElementId, Sprite>();
             public readonly Dictionary<string, Sprite> passiveIcons = new Dictionary<string, Sprite>();
             public bool cc0Loaded;
@@ -272,6 +273,18 @@ namespace Nocxur.Presentation
                     FillRectPx(tex, Mathf.RoundToInt(cx) - half, yy, half * 2 + 1, 1, cape);
                 }
             }
+            if (crown)
+            {
+                Color cape = new Color(0.48f, 0.12f, 0.24f, 1f);
+                int capeTop = Mathf.RoundToInt(shY);
+                int capeBase = Mathf.RoundToInt(baseY);
+                for (int yy = capeBase; yy <= capeTop; yy++)
+                {
+                    float tt = capeTop > capeBase ? (yy - capeBase) / (float)(capeTop - capeBase) : 0f;
+                    int half = Mathf.Max(1, Mathf.RoundToInt(h * (0.28f - tt * 0.12f)));
+                    FillRectPx(tex, Mathf.RoundToInt(cx) - half, yy, half * 2 + 1, 1, cape);
+                }
+            }
             LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx - h * 0.10f + swing * 0.4f), Mathf.RoundToInt(baseY + h * 0.03f + liftL), main, thick);
             LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx + h * 0.10f - swing * 0.4f), Mathf.RoundToInt(baseY + h * 0.03f + liftR), main, thick);
             LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx), Mathf.RoundToInt(neckY), main, thick);
@@ -279,6 +292,18 @@ namespace Nocxur.Presentation
             {
                 LinePx(tex, Mathf.RoundToInt(cx - h * 0.05f), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx - h * 0.05f), Mathf.RoundToInt(neckY), main, thick);
                 LinePx(tex, Mathf.RoundToInt(cx + h * 0.05f), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx + h * 0.05f), Mathf.RoundToInt(neckY), main, thick);
+            }
+            {
+                int torsoW = Mathf.Max(2, Mathf.RoundToInt(h * (0.10f + bulk * 0.03f)));
+                Color clothing = Color.Lerp(main, accent, 0.35f);
+                FillRectPx(tex, Mathf.RoundToInt(cx) - torsoW / 2, Mathf.RoundToInt(hipY), torsoW, Mathf.Max(1, Mathf.RoundToInt(shY - hipY)), clothing);
+                if (bulk >= 2)
+                {
+                    int padW = Mathf.Max(2, Mathf.RoundToInt(h * 0.11f));
+                    int padH = Mathf.Max(2, Mathf.RoundToInt(h * 0.06f));
+                    FillRectPx(tex, Mathf.RoundToInt(cx - h * 0.17f), Mathf.RoundToInt(shY - padH / 2), padW, padH, main);
+                    FillRectPx(tex, Mathf.RoundToInt(cx + h * 0.06f), Mathf.RoundToInt(shY - padH / 2), padW, padH, main);
+                }
             }
             {
                 int torsoW = Mathf.Max(2, Mathf.RoundToInt(h * (0.10f + bulk * 0.03f)));
@@ -809,6 +834,20 @@ namespace Nocxur.Presentation
             return spr;
         }
 
+        public static Sprite LanternPostSprite()
+        {
+            var tex = new Texture2D(16, 32, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            ClearTex(tex);
+            Color wood = new Color(0.36f, 0.24f, 0.12f, 1f);
+            FillRectPx(tex, 7, 0, 2, 24, wood);
+            FillRectPx(tex, 4, 0, 8, 2, wood);
+            FillRectPx(tex, 5, 24, 6, 2, wood);
+            FillRectPx(tex, 5, 21, 6, 3, new Color(1f, 0.78f, 0.35f, 1f));
+            FillRectPx(tex, 6, 22, 4, 1, new Color(1f, 0.92f, 0.60f, 1f));
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, 16, 32), new Vector2(0.5f, 0.1f), 16f);
+        }
+
         public static Sprite PassiveIcon(SpriteSet set, string passiveId)
         {
             if (set.passiveIcons.TryGetValue(passiveId, out var spr)) return spr;
@@ -904,21 +943,21 @@ namespace Nocxur.Presentation
             {
                 float a = rng.Range(0f, 6.283f);
                 float d = rng.Next() * 54f;
-                int gx = 84 + Mathf.RoundToInt(Mathf.Cos(a) * d);
+                int gx = 58 + Mathf.RoundToInt(Mathf.Cos(a) * d);
                 int gy = 46 + Mathf.RoundToInt(Mathf.Sin(a) * d * 0.55f);
                 if (gx < 0 || gy < 0 || gx >= w || gy >= h) continue;
                 Color pc = tex.GetPixel(gx, gy);
                 Plot(tex, gx, gy, Color.Lerp(pc, new Color(1f, 0.62f, 0.25f), 0.25f));
             }
-            LinePx(tex, 66, 42, 102, 48, new Color(0.43f, 0.29f, 0.12f), 3);
-            LinePx(tex, 66, 48, 102, 42, new Color(0.36f, 0.24f, 0.10f), 3);
-            FillRectPx(tex, 76, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
-            FillRectPx(tex, 79, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
-            FillRectPx(tex, 82, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
-            FillRectPx(tex, 83, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
-            DrawStickOn(tex, 32, 40, 48, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
-            DrawStickOn(tex, 84, 38, 46, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
-            DrawStickOn(tex, 136, 40, 48, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
+            LinePx(tex, 40, 42, 76, 48, new Color(0.43f, 0.29f, 0.12f), 3);
+            LinePx(tex, 40, 48, 76, 42, new Color(0.36f, 0.24f, 0.10f), 3);
+            FillRectPx(tex, 50, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
+            FillRectPx(tex, 53, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
+            FillRectPx(tex, 56, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
+            FillRectPx(tex, 57, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
+            DrawStickOn(tex, 20, 40, 44, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
+            DrawStickOn(tex, 58, 38, 42, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
+            DrawStickOn(tex, 96, 40, 44, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
         }
@@ -930,30 +969,34 @@ namespace Nocxur.Presentation
             {
                 liraWalk = new[]
                 {
-                    StickSprite(32, 36, 32f, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff"),
-                    StickSprite(32, 36, 32f, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 1, 1, "staff"),
+                    StickSprite(48, 54, 48f, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff"),
+                    StickSprite(48, 54, 48f, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 1, 1, "staff"),
                 },
                 brannWalk = new[]
                 {
-                    StickSprite(34, 36, 32f, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 0, 2, "shield"),
-                    StickSprite(34, 36, 32f, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield"),
+                    StickSprite(48, 54, 48f, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 0, 2, "shield"),
+                    StickSprite(48, 54, 48f, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield"),
                 },
                 sefaWalk = new[]
                 {
-                    StickSprite(32, 36, 32f, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers"),
-                    StickSprite(32, 36, 32f, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 1, 1, "daggers"),
+                    StickSprite(48, 54, 48f, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers"),
+                    StickSprite(48, 54, 48f, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 1, 1, "daggers"),
                 },
-                shadow = StickSprite(32, 36, 32f, white, white, 0, 1, ""),
-                bat = StickSprite(40, 36, 32f, white, white, 0, 1, "wings"),
-                golem = StickSprite(36, 38, 32f, white, white, 0, 2, "horns"),
-                brute = StickSprite(36, 38, 32f, white, white, 0, 3, "horns"),
-                splitter = StickSprite(36, 38, 32f, white, new Color(0.55f, 1f, 0.55f), 0, 2, "belly"),
-                archer = StickSprite(32, 36, 32f, white, new Color(0.85f, 0.78f, 0.55f), 0, 1, "bow"),
-                charger = StickSprite(34, 36, 32f, white, white, 0, 1, "horns", 0.12f),
-                bomber = StickSprite(32, 36, 32f, white, new Color(1f, 0.70f, 0.30f), 0, 1, "belly"),
-                spitter = StickSprite(32, 40, 32f, white, white, 0, 1, "longneck"),
-                boss = StickSprite(48, 54, 24f, white, new Color(1f, 0.85f, 0.30f), 0, 2, "horns", 0f, true),
-                lantern = StickSprite(32, 38, 32f, white, new Color(1f, 0.85f, 0.30f), 0, 1, "orb"),
+                shadow = StickSprite(48, 54, 48f, white, white, 0, 1, ""),
+                bat = StickSprite(56, 54, 48f, white, white, 0, 1, "wings"),
+                golem = StickSprite(52, 56, 48f, white, white, 0, 2, "horns"),
+                brute = StickSprite(52, 56, 48f, white, white, 0, 3, "horns"),
+                splitter = StickSprite(52, 56, 48f, white, new Color(0.55f, 1f, 0.55f), 0, 2, "belly"),
+                archer = StickSprite(48, 54, 48f, white, new Color(0.85f, 0.78f, 0.55f), 0, 1, "bow"),
+                charger = StickSprite(50, 54, 48f, white, white, 0, 1, "horns", 0.12f),
+                bomber = StickSprite(48, 54, 48f, white, new Color(1f, 0.70f, 0.30f), 0, 1, "belly"),
+                spitter = StickSprite(48, 58, 48f, white, white, 0, 1, "longneck"),
+                boss = StickSprite(64, 72, 32f, white, new Color(1f, 0.85f, 0.30f), 0, 2, "horns", 0f, true),
+                eliteCharger = StickSprite(50, 54, 48f, white, white, 0, 1, "horns", 0.12f, true),
+                eliteSummoner = StickSprite(48, 54, 48f, white, new Color(1f, 0.85f, 0.30f), 0, 1, "orb", 0f, true),
+                eliteTank = StickSprite(52, 56, 48f, white, white, 0, 3, "horns", 0f, true),
+                eliteBatQueen = StickSprite(56, 54, 48f, white, white, 0, 1, "wings", 0f, true),
+                lantern = StickSprite(48, 56, 48f, white, new Color(1f, 0.85f, 0.30f), 0, 1, "orb"),
             };
             set.lira = set.liraWalk[0];
             set.brann = set.brannWalk[0];
@@ -998,14 +1041,18 @@ namespace Nocxur.Presentation
             switch (type)
             {
                 case "boss": return set.boss;
-                case "bat": case "wisp": case "eliteBatQueen": return set.bat;
-                case "golem": case "eliteTank": return set.golem;
+                case "bat": case "wisp": return set.bat;
+                case "eliteBatQueen": return set.eliteBatQueen;
+                case "golem": return set.golem;
+                case "eliteTank": return set.eliteTank;
                 case "splitter": return set.splitter;
                 case "brute": return set.brute;
                 case "bomber": return set.bomber;
                 case "spitter": return set.spitter;
-                case "archer": case "eliteSummoner": return set.archer;
-                case "charger": case "eliteCharger": return set.charger;
+                case "archer": return set.archer;
+                case "eliteSummoner": return set.eliteSummoner;
+                case "charger": return set.charger;
+                case "eliteCharger": return set.eliteCharger;
                 default: return set.shadow;
             }
         }

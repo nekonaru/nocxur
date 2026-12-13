@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.2.0
+
+Stickman lebih tajam, varian elit bermahkota, tiang lentera, label bos, dan ring level up, dirilis sebagai versi 1.2.0.
+
+## Peningkatan
+
+- **Stickman resolusi lebih tinggi.** Kanvas figur membesar dari 32 ke 48 piksel pada ukuran dunia yang sama, sehingga anggota badan dan aksesori tetap tajam di HP.
+- **Figur berpakaian dan berjubah.** Stickman mendapat isian pakaian badan, bantalan bahu pada figur besar, dan jubah untuk elit bermahkota serta bos.
+- **Varian elit bermahkota.** Elite charger, summoner, tank, dan bat queen kini punya sprite bermahkota sendiri, bukan sekadar bentuk dasar yang diperbesar.
+- **Dekorasi tiang lentera.** Tiang lampu hangat bergabung dengan batu dan bunga bercahaya dalam scatter arena di kedua build.
+- **Label bos dan tint kartu.** Bar bos mendapat label BOSS, kartu upgrade menuju warna elemennya, angka damage crit tampil lebih besar, dan trio menu meringkuk terlihat penuh di samping api.
+- **Ring level up.** Naik level memancarkan ring cahaya mengembang di sekitar pemain pada kedua build.
+
 ## v1.1.0
 
 Poles visual dan antarmuka: stickman lebih kaya, ikon menu dan panel, ikon senjata HUD, dan dekorasi tanah bervariasi, dirilis sebagai versi 1.1.0.

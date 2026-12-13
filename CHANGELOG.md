@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.2.0
+
+Crispier stickmen, crowned elite variants, lantern posts, boss label, and level up rings, shipped as version 1.2.0.
+
+## Improvements
+
+- **Higher resolution stickmen.** Figure canvases grew from 32 to 48 pixels at matched world size, so limbs and props stay crisp on phones.
+- **Clothed figures and capes.** Stickmen gain torso clothing fills, shoulder pads on bulky figures, and a cape for crowned elites and the boss.
+- **Crowned elite variants.** Elite charger, summoner, tank, and bat queen now have their own crowned sprites instead of scaled base forms.
+- **Lantern post decor.** Warm lamp posts join rocks and glow flowers in the arena scatter on both builds.
+- **Boss label and card tints.** The boss bar gains a BOSS label, upgrade cards tint toward their element color, crit damage numbers render larger, and the menu trio huddles fully visible beside the fire.
+- **Level up rings.** Leveling up emits an expanding light ring around the player on both builds.
+
 ## v1.1.0
 
 Visual and interface polish: richer stickmen, menu and panel icons, HUD weapon icons, and varied ground decor, shipped as version 1.1.0.
