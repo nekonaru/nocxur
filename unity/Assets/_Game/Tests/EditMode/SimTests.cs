@@ -174,24 +174,39 @@ namespace Nocxur.Tests
         }
 
         [Test]
-        public void SpriteFactoryUsesCc0Sprites()
+        public void SpriteFactoryBuildsStickmen()
         {
             var set = Nocxur.Presentation.SpriteFactory.BuildAll();
-            Assert.IsTrue(set.cc0Loaded, "CC0 sprites under Resources/CC0 did not load");
+            Assert.IsFalse(set.cc0Loaded, "Stickman generation must not depend on CC0 sprite files");
             Assert.IsNotNull(set.lira);
             Assert.IsNotNull(set.shadow);
+            Assert.IsNotNull(set.boss);
+            Assert.IsNotNull(set.brute);
+            Assert.IsNotNull(set.bomber);
+            Assert.IsNotNull(set.spitter);
+            Assert.IsNotNull(set.splitter);
             Assert.IsNotNull(set.chest);
             Assert.IsNotNull(set.potion);
+            Assert.AreNotSame(set.shadow, set.bat);
+            Assert.AreNotSame(set.lira.texture, set.boss.texture);
         }
 
         [Test]
-        public void SpriteSheetsProvideWalkFrames()
+        public void PlayerWalkFramesExist()
         {
             var set = Nocxur.Presentation.SpriteFactory.BuildAll();
-            Assert.IsTrue(set.animSide.TryGetValue("shadow", out var shadowFrames));
-            Assert.AreEqual(4, shadowFrames.Length);
-            Assert.IsTrue(set.animFront.TryGetValue("boss", out var bossFrames));
-            Assert.AreEqual(4, bossFrames.Length);
+            Assert.AreEqual(2, set.liraWalk.Length);
+            Assert.AreEqual(2, set.brannWalk.Length);
+            Assert.AreEqual(2, set.sefaWalk.Length);
+            foreach (var frame in set.liraWalk) Assert.IsNotNull(frame);
+            Assert.AreNotSame(set.liraWalk[0], set.liraWalk[1]);
+            Assert.IsNotNull(Nocxur.Presentation.SpriteFactory.ElementSprite(set, ElementId.Fire));
+            Assert.AreNotSame(
+                Nocxur.Presentation.SpriteFactory.ElementSprite(set, ElementId.Fire),
+                Nocxur.Presentation.SpriteFactory.ElementSprite(set, ElementId.Water));
+            Assert.IsNotNull(Nocxur.Presentation.SpriteFactory.PassiveIcon(set, "wisdomOrb"));
+            Assert.IsNotNull(Nocxur.Presentation.SpriteFactory.MenuBackground());
+            Assert.IsNotNull(Nocxur.Presentation.SpriteFactory.RingSprite());
         }
 
         [Test]
