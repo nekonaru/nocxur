@@ -360,15 +360,15 @@ namespace Nocxur.Presentation
                     tex.SetPixel(x, y, new Color(baseColor.r * shade, baseColor.g * shade, baseColor.b * shade, 1f));
                 }
             }
-            for (int i = 0; i < 1600; i++)
+            for (int i = 0; i < 2600; i++)
             {
                 int x = rng.Range(0, 256);
                 int y = rng.Range(0, 256);
                 Color c = tex.GetPixel(x, y);
                 float speck = rng.Next();
                 Color target = speck < 0.5f ? Color.black : new Color(0.75f, 0.7f, 0.58f);
-                Plot(x, y, Color.Lerp(c, target, 0.45f));
-                if (rng.Chance(0.3f)) Plot(x + 1, y, Color.Lerp(c, target, 0.3f));
+                Plot(x, y, Color.Lerp(c, target, 0.6f));
+                if (rng.Chance(0.3f)) Plot(x + 1, y, Color.Lerp(c, target, 0.4f));
             }
             if (!ruin)
             {
@@ -391,7 +391,7 @@ namespace Nocxur.Presentation
                 Plot(x + 1, y, pebble);
             }
             tex.Apply();
-            float repeat = 12f;
+            float repeat = 4f;
             groundQuad = new GameObject("Ground");
             var sr = groundQuad.AddComponent<SpriteRenderer>();
             var spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
@@ -402,8 +402,9 @@ namespace Nocxur.Presentation
             sr.material = mat;
             sr.sortingOrder = -10;
             // Sprite is 256px at 16 PPU (16 world units). Scale 2.5 makes the
-            // quad 40 units wide so a texture repeat covers about 3.3 units
-            // and the value-noise grain stays fine at screen scale.
+            // quad 40 units wide. Repeat 4 puts one texture repeat over 10
+            // units, so a texture pixel lands near 2 screen pixels and the
+            // point-filtered grain stays crisp instead of minifying away.
             groundQuad.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
         }
 
@@ -978,7 +979,7 @@ namespace Nocxur.Presentation
                 }
                 if (groundQuad != null)
                 {
-                    float tile = 40f / 12f / 2f;
+                    float tile = 40f / 4f / 2f;
                     groundQuad.transform.position = new Vector3(Mathf.Round(p.x / tile) * tile, Mathf.Round(p.y / tile) * tile, -1f);
                 }
             }
