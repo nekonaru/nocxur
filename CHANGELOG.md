@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.4.0
+
+Boss and elite banners, chest glow, ultimate ready tick, and elite display names, shipped as version 1.4.0.
+
+## Improvements
+
+- **Boss and elite banners.** Boss spawns and elite arrivals now announce themselves with a center banner naming the area boss or the elite.
+- **Elite display names.** Elite arrivals now show proper localized names such as Ash Knight and Mist Witch instead of raw identifiers.
+- **Ultimate ready tick.** A soft pickup tick sounds the moment the ultimate meter fills.
+- **Chest glow pulse.** Chest and treasure drops pulse with a warm glow so they read clearly in the dark.
+
 ## v1.3.0
 
 Distinct enemy silhouettes, crystal decor, HUD counter icons, dash ready tick, and panel portraits, shipped as version 1.3.0.

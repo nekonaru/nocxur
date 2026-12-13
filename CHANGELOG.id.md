@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.4.0
+
+Banner bos dan elit, denyut chest, dengung ultimate siap, dan nama tampilan elit, dirilis sebagai versi 1.4.0.
+
+## Peningkatan
+
+- **Banner bos dan elit.** Kemunculan bos dan elit kini diumumkan dengan banner tengah yang menyebut arena bos atau nama elitnya.
+- **Nama tampilan elit.** Kedatangan elit kini menampilkan nama lokalisasi yang benar seperti Ksatria Abu dan Penyihir Kabut, bukan pengenal mentah.
+- **Dengung ultimate siap.** Klik pickup lembut berbunyi saat meter ultimate penuh.
+- **Denyut cahaya chest.** Drop chest dan harta kini berdenyut dengan cahaya hangat agar mudah terlihat dalam gelap.
+
 ## v1.3.0
 
 Siluet musuh khas, dekorasi kristal, ikon penghitung HUD, dengung dash siap, dan potret panel, dirilis sebagai versi 1.3.0.

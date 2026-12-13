@@ -70,6 +70,9 @@ namespace Nocxur.Presentation
         private Text hpText, levelText, timerText, killText, coinText, manaText;
         private Image hpBar, xpBar, manaBar, bossBar;
         private GameObject bossBarRoot;
+        private Text bossBanner;
+        private float bossBannerTime;
+        private bool ultWasReady;
         private Transform weaponIconsRoot;
         private Text weaponText;
         private Button dashButton, ultButton, pauseButton;
@@ -525,6 +528,13 @@ namespace Nocxur.Presentation
             bossLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
             bossLabel.rectTransform.anchoredPosition = new Vector2(0f, 0f);
             bossLabel.rectTransform.sizeDelta = new Vector2(200f, 26f);
+            bossBanner = UiFactory.MakeText(root, "", 44, UiFactory.Gold);
+            bossBanner.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            bossBanner.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            bossBanner.rectTransform.pivot = new Vector2(0.5f, 1f);
+            bossBanner.rectTransform.anchoredPosition = new Vector2(0f, -110f);
+            bossBanner.rectTransform.sizeDelta = new Vector2(700f, 90f);
+            bossBanner.gameObject.SetActive(false);
             bossPanel.SetActive(false);
             bossBarRoot = bossPanel;
 
@@ -725,7 +735,9 @@ namespace Nocxur.Presentation
                 if (entry == "dash") sound.DashSound();
                 else if (entry == "ultimate") sound.UltimateSound();
                 else if (entry == "levelup") sound.LevelUp();
-                else if (entry == "boss:spawn" || entry.StartsWith("elite:") || entry == "finalWave:spawn") sound.BossAlarm();
+                else if (entry == "boss:spawn") { sound.BossAlarm(); ShowBossBanner("BOSS\n" + T(string.IsNullOrEmpty(sim.Area.nameKey) ? sim.Area.id : sim.Area.nameKey), UiFactory.Gold); }
+                else if (entry.StartsWith("elite:")) { sound.BossAlarm(); ShowBossBanner(EliteName(entry.Substring(6)), new Color(0.79f, 0.55f, 1f)); }
+                else if (entry == "finalWave:spawn") sound.BossAlarm();
                 else if (entry == "merchant:spawn") sound.Pickup();
                 else if (entry == "explode" || entry == "bomber:explode") shakeMag = Mathf.Max(shakeMag, 0.22f);
             }
@@ -1203,6 +1215,8 @@ namespace Nocxur.Presentation
                         sr.color = new Color(0.65f, 0.42f, 0.18f);
                         go.transform.localScale = new Vector3(0.85f, 0.6f, 1f);
                     }
+                    float chestPulse = 1f + 0.10f * Mathf.Sin(Time.time * 4f);
+                    go.transform.localScale = new Vector3(go.transform.localScale.x * chestPulse, go.transform.localScale.y * chestPulse, 1f);
                 }
                 else if (d.kind == "meat" && sprites.potion != null)
                 {
@@ -1298,6 +1312,27 @@ namespace Nocxur.Presentation
             }
         }
 
+        private void ShowBossBanner(string text, Color color)
+        {
+            if (bossBanner == null) return;
+            bossBanner.text = text;
+            bossBanner.color = color;
+            bossBannerTime = 2.5f;
+            bossBanner.gameObject.SetActive(true);
+        }
+
+        private string EliteName(string type)
+        {
+            switch (type)
+            {
+                case "eliteCharger": return T("elite_ashKnight");
+                case "eliteSummoner": return T("elite_mistWitch");
+                case "eliteTank": return T("elite_crackedGolem");
+                case "eliteBatQueen": return T("elite_batQueen");
+                default: return type;
+            }
+        }
+
         private void UpdateHud()
         {
             var stats = sim.PlayerStats();
@@ -1314,6 +1349,14 @@ namespace Nocxur.Presentation
             {
                 bossBarRoot.SetActive(boss != null);
                 if (boss != null && bossBar != null) bossBar.fillAmount = Mathf.Clamp01(boss.hp / boss.maxHp);
+            }
+            if (bossBanner != null && bossBannerTime > 0f)
+            {
+                bossBannerTime -= Time.deltaTime;
+                var bc = bossBanner.color;
+                bc.a = Mathf.Clamp01(bossBannerTime / 0.6f);
+                bossBanner.color = bc;
+                if (bossBannerTime <= 0f) bossBanner.gameObject.SetActive(false);
             }
             killText.text = $"{T("kills")}: {sim.Kills}";
             coinText.text = $"{sim.RunCoins}";
@@ -1373,6 +1416,9 @@ namespace Nocxur.Presentation
                 }
                 var ultLabel = ultButton.GetComponentInChildren<Text>();
                 if (ultLabel != null) ultLabel.text = sim.Mana >= 100f ? T("ultimate") : $"{T("ultimate")} {Mathf.Floor(sim.Mana)}%";
+                bool ultReadyNow = sim.Mana >= 100f;
+                if (ultReadyNow && !ultWasReady) sound.Pickup();
+                ultWasReady = ultReadyNow;
             }
             if (weaponText != null)
             {
