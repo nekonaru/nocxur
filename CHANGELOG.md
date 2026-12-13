@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.3.0
+
+Distinct enemy silhouettes, crystal decor, HUD counter icons, dash ready tick, and panel portraits, shipped as version 1.3.0.
+
+## Improvements
+
+- **Distinct enemy silhouettes.** Winged flyers gain pointed ears, archers gain a hood arc, and bulky horned brutes grow rocky head spikes.
+- **Crystal decor.** Cyan crystal clusters join the arena scatter beside rocks, glow flowers, and lantern posts.
+- **HUD counter icons.** Kill and coin counters gain small skull and coin icons beside their text.
+- **Dash ready tick.** A soft click sounds the moment dash comes off cooldown.
+- **Panel portraits.** Pause and result screens show your hero portrait, the result title now tints by victory or defeat, and merchant goods carry icons.
+- **Menu trio reposition.** The campfire trio huddles fully clear of the menu card at the lower left.
+
 ## v1.2.0
 
 Crispier stickmen, crowned elite variants, lantern posts, boss label, and level up rings, shipped as version 1.2.0.

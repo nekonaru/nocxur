@@ -364,7 +364,7 @@ namespace Nocxur.UI
                         SessionConfig.TrialId = id;
                         Persist();
                         ClosePanel();
-                    }, 64f);
+                    }, 64f, SpriteFactory.MenuIcon(menuSprites, "skull"));
                 }
             });
         }

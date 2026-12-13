@@ -342,6 +342,20 @@ namespace Nocxur.Presentation
                 for (int i = -1; i <= 1; i++)
                     FillRectPx(tex, chx + i * cw / 3 - 1, cyTop + bandH, 3, Mathf.Max(2, Mathf.RoundToInt(h * 0.06f)), gold);
             }
+            if (bulk >= 3 && prop == "horns")
+            {
+                for (int i = -1; i <= 1; i++)
+                {
+                    int spikeX = Mathf.RoundToInt(headX + i * headR * 0.55f);
+                    int spikeBase = Mathf.RoundToInt(headY + headR * 0.8f);
+                    int spikeH = Mathf.Max(2, Mathf.RoundToInt(h * 0.10f));
+                    for (int dy = 0; dy < spikeH; dy++)
+                    {
+                        int halfSpike = Mathf.Max(0, Mathf.RoundToInt((1f - dy / (float)spikeH) * h * 0.035f));
+                        FillRectPx(tex, spikeX - halfSpike, spikeBase + dy, halfSpike * 2 + 1, 1, main);
+                    }
+                }
+            }
             if (prop == "staff")
             {
                 int topX = Mathf.RoundToInt(handRx + h * 0.05f);
@@ -364,6 +378,13 @@ namespace Nocxur.Presentation
             }
             else if (prop == "bow")
             {
+                for (int a = 20; a <= 160; a += 10)
+                {
+                    float rad = a * Mathf.PI / 180f;
+                    int hx = Mathf.RoundToInt(headX + Mathf.Cos(rad) * headR * 1.3f);
+                    int hy = Mathf.RoundToInt(headY + Mathf.Sin(rad) * headR * 1.3f);
+                    FillRectPx(tex, hx - 1, hy - 1, 2, 2, main);
+                }
                 int bx = Mathf.RoundToInt(handRx + h * 0.07f);
                 int by = Mathf.RoundToInt(handRy);
                 int br = Mathf.Max(3, Mathf.RoundToInt(h * 0.15f));
@@ -377,6 +398,17 @@ namespace Nocxur.Presentation
             else if (prop == "wings")
             {
                 float flap = pose == 0 ? h * 0.05f : -h * 0.03f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    int earX = Mathf.RoundToInt(headX + side * headR * 0.55f);
+                    int earBase = Mathf.RoundToInt(headY + headR * 0.75f);
+                    int earH = Mathf.Max(2, Mathf.RoundToInt(h * 0.09f));
+                    for (int dy = 0; dy < earH; dy++)
+                    {
+                        int halfEar = Mathf.Max(0, Mathf.RoundToInt((1f - dy / (float)earH) * headR * 0.35f));
+                        FillRectPx(tex, earX - halfEar, earBase + dy, halfEar * 2 + 1, 1, main);
+                    }
+                }
                 LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(cx - h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), main, thick);
                 LinePx(tex, Mathf.RoundToInt(cx - h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), Mathf.RoundToInt(cx - h * 0.27f), Mathf.RoundToInt(shY - h * 0.08f + flap), main, thick);
                 LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(cx + h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), main, thick);
@@ -848,6 +880,13 @@ namespace Nocxur.Presentation
             return Sprite.Create(tex, new Rect(0, 0, 16, 32), new Vector2(0.5f, 0.1f), 16f);
         }
 
+        public static Sprite CrystalSprite()
+        {
+            string[] rows = { "....C....", "...CCC...", "...CCC...", "..CCCCC..", "..CCCCC..", ".CCCCCCC.", ".CCCCCCC." };
+            var pal = Pal(('C', "#5ee6e6"));
+            return Make(rows, pal);
+        }
+
         public static Sprite PassiveIcon(SpriteSet set, string passiveId)
         {
             if (set.passiveIcons.TryGetValue(passiveId, out var spr)) return spr;
@@ -943,21 +982,21 @@ namespace Nocxur.Presentation
             {
                 float a = rng.Range(0f, 6.283f);
                 float d = rng.Next() * 54f;
-                int gx = 58 + Mathf.RoundToInt(Mathf.Cos(a) * d);
+                int gx = 46 + Mathf.RoundToInt(Mathf.Cos(a) * d);
                 int gy = 46 + Mathf.RoundToInt(Mathf.Sin(a) * d * 0.55f);
                 if (gx < 0 || gy < 0 || gx >= w || gy >= h) continue;
                 Color pc = tex.GetPixel(gx, gy);
                 Plot(tex, gx, gy, Color.Lerp(pc, new Color(1f, 0.62f, 0.25f), 0.25f));
             }
-            LinePx(tex, 40, 42, 76, 48, new Color(0.43f, 0.29f, 0.12f), 3);
-            LinePx(tex, 40, 48, 76, 42, new Color(0.36f, 0.24f, 0.10f), 3);
-            FillRectPx(tex, 50, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
-            FillRectPx(tex, 53, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
-            FillRectPx(tex, 56, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
-            FillRectPx(tex, 57, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
-            DrawStickOn(tex, 20, 40, 44, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
-            DrawStickOn(tex, 58, 38, 42, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
-            DrawStickOn(tex, 96, 40, 44, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
+            LinePx(tex, 28, 42, 64, 48, new Color(0.43f, 0.29f, 0.12f), 3);
+            LinePx(tex, 28, 48, 64, 42, new Color(0.36f, 0.24f, 0.10f), 3);
+            FillRectPx(tex, 38, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
+            FillRectPx(tex, 41, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
+            FillRectPx(tex, 44, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
+            FillRectPx(tex, 45, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
+            DrawStickOn(tex, 12, 40, 42, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
+            DrawStickOn(tex, 46, 38, 40, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
+            DrawStickOn(tex, 80, 40, 42, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
         }

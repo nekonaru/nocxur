@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.3.0
+
+Siluet musuh khas, dekorasi kristal, ikon penghitung HUD, dengung dash siap, dan potret panel, dirilis sebagai versi 1.3.0.
+
+## Peningkatan
+
+- **Siluet musuh khas.** Penerbang bersayap mendapat telinga runcing, pemanah mendapat busur tudung, dan brute bertanduk besar menumbuhkan duri kepala berbatu.
+- **Dekorasi kristal.** Rumpun kristal cyan bergabung dalam scatter arena di samping batu, bunga bercahaya, dan tiang lentera.
+- **Ikon penghitung HUD.** Penghitung kill dan koin mendapat ikon tengkorak dan koin kecil di samping teksnya.
+- **Dengung dash siap.** Klik lembut berbunyi saat dash selesai cooldown.
+- **Potret panel.** Layar jeda dan hasil menampilkan potret pahlawanmu, judul hasil kini menuju sesuai menang atau kalah, dan barang merchant membawa ikon.
+- **Posisi ulang trio menu.** Trio api unggun meringkuk terlihat penuh di kiri bawah, bersih dari kartu menu.
+
 ## v1.2.0
 
 Stickman lebih tajam, varian elit bermahkota, tiang lentera, label bos, dan ring level up, dirilis sebagai versi 1.2.0.

@@ -93,6 +93,7 @@ namespace Nocxur.Presentation
         private int lastSeenTextId;
         private float lastHitSoundAt = -1f;
         private float lastBeatAt = -1f;
+        private bool dashWasReady = true;
         private float lastHpView = 100f;
         private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
@@ -543,6 +544,26 @@ namespace Nocxur.Presentation
             coinText.rectTransform.anchorMax = new Vector2(1f, 1f);
             coinText.rectTransform.offsetMin = new Vector2(0f, -112f);
             coinText.rectTransform.offsetMax = new Vector2(-134f, -78f);
+            var coinIconGo = new GameObject("CoinIcon");
+            coinIconGo.transform.SetParent(right.transform, false);
+            var coinIconImg = coinIconGo.AddComponent<Image>();
+            coinIconImg.sprite = SpriteFactory.MenuIcon(sprites, "coin");
+            coinIconImg.raycastTarget = false;
+            coinIconImg.rectTransform.anchorMin = new Vector2(1f, 1f);
+            coinIconImg.rectTransform.anchorMax = new Vector2(1f, 1f);
+            coinIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            coinIconImg.rectTransform.anchoredPosition = new Vector2(-150f, -95f);
+            coinIconImg.rectTransform.sizeDelta = new Vector2(26f, 26f);
+            var skullIconGo = new GameObject("SkullIcon");
+            skullIconGo.transform.SetParent(right.transform, false);
+            var skullIconImg = skullIconGo.AddComponent<Image>();
+            skullIconImg.sprite = SpriteFactory.MenuIcon(sprites, "skull");
+            skullIconImg.raycastTarget = false;
+            skullIconImg.rectTransform.anchorMin = new Vector2(1f, 1f);
+            skullIconImg.rectTransform.anchorMax = new Vector2(1f, 1f);
+            skullIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            skullIconImg.rectTransform.anchoredPosition = new Vector2(-150f, -59f);
+            skullIconImg.rectTransform.sizeDelta = new Vector2(26f, 26f);
             pauseButton = UiFactory.MakeButton(topRightButtonHost(right.transform), T("pause"), TogglePause, 52f);
             pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
             // MakeButton sizes come from layout groups. Outside one, the rect
@@ -912,6 +933,7 @@ namespace Nocxur.Presentation
                 label.text = t.value;
                 label.color = ColorUtility.TryParseHtmlString(t.color, out var c) ? c : Color.white;
                 label.fontSize = t.color == "#ffd84d" ? 38 : 30;
+                label.fontSize = t.color == "#ffd84d" ? 38 : 30;
                 Vector3 screen = cam.WorldToScreenPoint(ToWorld(t.x, t.y));
                 float rise = (0.7f - t.life) * 40f;
                 label.rectTransform.anchoredPosition = new Vector2(
@@ -925,6 +947,7 @@ namespace Nocxur.Presentation
         private Sprite rockSprite;
         private Sprite flowerSprite;
         private Sprite lanternSprite;
+        private Sprite crystalSprite;
         private string weaponSig = "";
 
         private void SyncDecor()
@@ -937,6 +960,7 @@ namespace Nocxur.Presentation
                 rockSprite = SpriteFactory.RockSprite();
                 flowerSprite = SpriteFactory.FlowerSprite();
                 lanternSprite = SpriteFactory.LanternPostSprite();
+                crystalSprite = SpriteFactory.CrystalSprite();
             }
             float cell = 2.56f;
             long cx0 = (long)Math.Floor((sim.PlayerX / Scale - 6f) / cell);
@@ -962,6 +986,7 @@ namespace Nocxur.Presentation
                         if (variant == 0) { sr.sprite = rockSprite; sr.color = new Color(0.8f, 0.8f, 0.85f, 0.9f); }
                         else if (variant == 1) { sr.sprite = flowerSprite; sr.color = Color.white; }
                         else if (variant == 4) { sr.sprite = lanternSprite; sr.color = Color.white; }
+                        else if (variant == 5) { sr.sprite = crystalSprite; sr.color = new Color(0.8f, 1f, 1f, 0.95f); }
                         else { sr.sprite = grassSprite; sr.color = new Color(0.55f, 0.75f, 0.55f, 0.85f); }
                         sr.sortingOrder = 0;
                         float ox = ((h >> 8) % 100) / 100f - 0.5f;
@@ -970,6 +995,7 @@ namespace Nocxur.Presentation
                         go.transform.position = new Vector3(cx * cell + ox * cell, cy * cell + oy * cell, 0f);
                         go.transform.localScale = new Vector3(sc, sc, 1f);
                         if (variant == 4) go.transform.localScale = new Vector3(sc * 0.8f, sc * 1.6f, 1f);
+                        if (variant == 5) go.transform.localScale = new Vector3(sc * 1.4f, sc * 1.4f, 1f);
                         decorViews[key] = go;
                     }
                 }
@@ -1325,6 +1351,9 @@ namespace Nocxur.Presentation
                 dashButton.interactable = sim.dashCd <= 0f && save.settings.dashEnabled;
                 var label = dashButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = sim.dashCd > 0f ? $"{T("dash")} {sim.dashCd:0.0}" : T("dash");
+                bool dashReadyNow = sim.dashCd <= 0f && save.settings.dashEnabled;
+                if (dashReadyNow && !dashWasReady) sound.Click();
+                dashWasReady = dashReadyNow;
                 var dashImg = dashButton.GetComponent<Image>();
                 if (dashImg != null) dashImg.color = !save.settings.dashEnabled ? new Color(0.25f, 0.25f, 0.3f) : sim.dashCd <= 0f ? UiFactory.Cyan : UiFactory.ButtonBg;
             }
@@ -1431,6 +1460,8 @@ namespace Nocxur.Presentation
                 var iconImg = iconGo.AddComponent<Image>();
                 iconImg.sprite = CardIcon(captured);
                 iconImg.color = CardIconColor(captured);
+                var btnImg = btn.GetComponent<Image>();
+                if (btnImg != null) btnImg.color = Color.Lerp(UiFactory.ButtonBg, CardIconColor(captured), 0.35f);
                 var btnImg = btn.GetComponent<Image>();
                 if (btnImg != null) btnImg.color = Color.Lerp(UiFactory.ButtonBg, CardIconColor(captured), 0.35f);
                 iconImg.raycastTarget = false;
@@ -1665,6 +1696,18 @@ namespace Nocxur.Presentation
                     if (sim.BuyMerchant(itemId)) { sound.Pickup(); merchantOpen = false; merchantRoot.SetActive(false); ShowMerchant(); }
                 }, 60f);
                 btn.interactable = sim.RunCoins >= price;
+                var merchantIconGo = new GameObject("MerchantIcon");
+                merchantIconGo.transform.SetParent(btn.transform, false);
+                var merchantIconImg = merchantIconGo.AddComponent<Image>();
+                merchantIconImg.sprite = itemId == "healFull" ? SpriteFactory.PassiveIcon(sprites, "ironHeart") : itemId == "magnetAll" ? SpriteFactory.PassiveIcon(sprites, "magnetStone") : itemId == "bombClear" ? SpriteFactory.RelicIcon(sprites, "killExplode") : SpriteFactory.RelicIcon(sprites, "manaHarvest");
+                merchantIconImg.raycastTarget = false;
+                merchantIconImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                merchantIconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                merchantIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                merchantIconImg.rectTransform.anchoredPosition = new Vector2(38f, 0f);
+                merchantIconImg.rectTransform.sizeDelta = new Vector2(40f, 40f);
+                var merchantBtnText = btn.GetComponentInChildren<Text>();
+                if (merchantBtnText != null) merchantBtnText.rectTransform.offsetMin = new Vector2(64f, merchantBtnText.rectTransform.offsetMin.y);
             }
             UiFactory.MakeButton(list.transform, T("merchantLeave"), CloseMerchant, 60f);
         }
@@ -1689,6 +1732,15 @@ namespace Nocxur.Presentation
                 var list = UiFactory.VerticalList(box.transform);
                 var title = UiFactory.MakeText(list.transform, T("pause"), 40, UiFactory.Gold);
                 title.GetComponent<LayoutElement>().preferredHeight = 60f;
+                var pausePortraitGo = new GameObject("PausePortrait");
+                pausePortraitGo.transform.SetParent(list.transform, false);
+                pausePortraitGo.AddComponent<LayoutElement>().preferredHeight = 100f;
+                var pausePortraitImg = pausePortraitGo.AddComponent<Image>();
+                pausePortraitImg.sprite = SpriteFactory.ForCharacter(sprites, SessionConfig.CharacterId);
+                pausePortraitImg.preserveAspect = true;
+                pausePortraitImg.raycastTarget = false;
+                var pauseStats = UiFactory.MakeText(list.transform, $"Lv{sim.Level} · {T("kills")} {sim.Kills} · {Mathf.Ceil(sim.PlayerHp)} HP", 24, UiFactory.TextWhite);
+                pauseStats.GetComponent<LayoutElement>().preferredHeight = 40f;
                 UiFactory.MakeButton(list.transform, T("resume"), () => { sim.Resume(); pauseRoot.SetActive(false); }, 64f);
                 UiFactory.MakeButton(list.transform, T("quitToMenu"), () => { pauseRoot.SetActive(false); FinishToMenu(); }, 64f);
             }
@@ -1733,7 +1785,14 @@ namespace Nocxur.Presentation
             resultRoot.SetActive(true);
             var box = UiFactory.CenterPanel(resultRoot.transform, "Box", 720f, 700f);
             var list = UiFactory.VerticalList(box.transform);
-            var title = UiFactory.MakeText(list.transform, results.won ? T("victory") : T("defeat"), 38, UiFactory.Gold);
+            var portraitGo = new GameObject("ResultPortrait");
+            portraitGo.transform.SetParent(list.transform, false);
+            portraitGo.AddComponent<LayoutElement>().preferredHeight = 120f;
+            var portraitImg = portraitGo.AddComponent<Image>();
+            portraitImg.sprite = SpriteFactory.ForCharacter(sprites, SessionConfig.CharacterId);
+            portraitImg.preserveAspect = true;
+            portraitImg.raycastTarget = false;
+            var title = UiFactory.MakeText(list.transform, results.won ? T("victory") : T("defeat"), 38, results.won ? UiFactory.Gold : new Color(0.95f, 0.45f, 0.45f));
             title.GetComponent<LayoutElement>().preferredHeight = 64f;
             foreach (var pair in new[]
             {
