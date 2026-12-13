@@ -470,3 +470,11 @@ test('elite death emits an explosion effect', () => {
   assert.ok(sim.explosions.length > 0);
   assert.ok(sim.explosions.some((f) => f.radius >= 90));
 });
+
+
+test('level up emits a ring explosion at the player', () => {
+  const sim = new Sim({ seed: 151 });
+  sim.gainXp(999);
+  assert.equal(sim.state, 'levelup');
+  assert.ok(sim.explosions.some((f) => f.radius >= 90));
+});

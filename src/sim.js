@@ -1191,6 +1191,7 @@ export class Sim {
       this.xpNext = xpForLevel(this.level);
       this.pendingChoices = this.buildChoices();
       this.state = 'levelup';
+      this.explosions.push({ x: this.player.x, y: this.player.y, radius: 90, life: 0.4, maxLife: 0.4, element: 'light' });
       this.log.push('levelup');
       break;
     }

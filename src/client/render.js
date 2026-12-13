@@ -564,6 +564,17 @@ export class Renderer {
           ctx.fillStyle = '#ffd84d';
           ctx.fillRect(fx3 - 1, fy3 - 11, 3, 3);
         }
+        if (h % 9 === 4) {
+          const lx = x + 20 + (h % 24);
+          const ly = y + 40 + (h % 14);
+          ctx.fillStyle = 'rgba(255,190,80,0.16)';
+          ctx.beginPath(); ctx.arc(lx, ly - 22, 17, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6e4a1f';
+          ctx.fillRect(lx - 2, ly - 22, 4, 22);
+          ctx.fillRect(lx - 6, ly - 28, 12, 5);
+          ctx.fillStyle = '#ffd84d';
+          ctx.fillRect(lx - 4, ly - 27, 8, 4);
+        }
       }
     }
     // darkness vignette at world edge of view: night fog ring far from player

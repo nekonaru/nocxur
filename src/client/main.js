@@ -490,13 +490,16 @@ function cardIconSvg(card) {
 
 function showCards(title, cards, footerHtml) {
   const wrap = $('cards');
-  const cardHtml = cards.map((card, i) => `
-    <button class="choiceCard" data-card="${i}">
+  const cardHtml = cards.map((card, i) => {
+    const elCol = card.weapon && WEAPONS[card.weapon] ? elementColor(WEAPONS[card.weapon].element) : '';
+    return `
+    <button class="choiceCard" data-card="${i}"${elCol ? ` style="border-color:${elCol}"` : ''}>
       <div class="cardKind">${card.kind}</div>
       <div class="cardIcon">${cardIconSvg(card)}</div>
       <div class="cardTitle">${cardTitle(card)}</div>
       <div class="cardDesc">${cardDesc(card)}</div>
-    </button>`).join('');
+    </button>`;
+  }).join('');
   wrap.innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${title}</h2><div class="cardsRow">${cardHtml}</div>${footerHtml || ''}</div>`;
   wrap.hidden = false;
   wrap.querySelectorAll('[data-card]').forEach((el) => {
