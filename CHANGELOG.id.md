@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## v0.8.0
+
+Bentuk musuh dan senjata baru, guncangan layar, umpan balik hit, jeda otomatis, dan backup save, dirilis sebagai versi 0.8.0.
+
+## Fitur baru
+
+- **Musuh Wisp.** Penerbang cepat yang meliuk melewati gerombolan dan mengabaikan steering separasi.
+- **Mortir Komet.** Senjata api yang melontarkan cangkang peledak ke kerumunan sasaran dengan damage area.
+- **Pasif Orb Kebijaksanaan.** Tiap level menambah bonus pengalaman 8 persen dari semua sumber.
+- **Relik Frost Ward.** Hit kontak membuat musuh di sekitar pemain melambat sesaat.
+
+## Peningkatan
+
+- **Guncangan layar.** Ledakan, detonasi bomber, dan damage yang diterima mengguncang kamera sesaat di kedua build.
+- **Suara hit.** Angka damage kini memicu tick hit ter-throttle di build web dan Unity.
+- **Jeda otomatis.** Menyembunyikan tab atau men-background-kan app membuka layar jeda, bukan membiarkan run lanjut tanpa pengawasan.
+- **Backup save.** Setiap persist menyimpan save valid sebelumnya sebagai cadangan bila file utama rusak.
+
 ## v0.7.0
 
 Jenis musuh baru, steering separasi, malam harian, dan kenyamanan mobile, dirilis sebagai versi 0.7.0.

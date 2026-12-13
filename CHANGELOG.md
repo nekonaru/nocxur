@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## v0.8.0
+
+New enemy and weapon forms, screen shake, hit feedback, auto pause, and save backup, shipped as version 0.8.0.
+
+## New features
+
+- **Wisp enemy.** A fast flyer that weaves through the horde and ignores separation steering.
+- **Comet Mortar.** A fire weapon that lobs explosive shells onto target clusters for area damage.
+- **Wisdom Orb passive.** Each level adds 8 percent bonus experience from every source.
+- **Frost Ward relic.** Contact hits hinder nearby enemies and slow their approach.
+
+## Improvements
+
+- **Screen shake.** Explosions, bomber detonations, and damage taken kick the camera briefly on both builds.
+- **Hit sounds.** Damage numbers now trigger a throttled hit tick in the web and Unity builds.
+- **Auto pause.** Hiding the tab or backgrounding the app opens the pause screen instead of letting the run continue unattended.
+- **Save backup.** Every persist keeps the previous valid save as a fallback if the main file is corrupted.
+
 ## v0.7.0
 
 New enemy types, separation steering, daily nights, and mobile comfort settings, shipped as version 0.7.0.
