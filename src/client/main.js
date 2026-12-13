@@ -198,6 +198,10 @@ function showMenu() {
   $('panel').hidden = true;
   const snap = readRestore();
   $('continueBtn').hidden = !snap;
+  if (snap) {
+    const lbl = $('continueBtn').querySelector('[data-label]');
+    if (lbl) lbl.textContent = `${T('continueRun')} · ${fmtTime(Math.floor(snap.time || 0))}`;
+  }
   updateMenuWallet();
   renderMenuInfo();
 }
@@ -228,6 +232,9 @@ function panelShell(title, body) {
 
 function areaUnlocked(areaId) {
   if (areaId === 'hutanSenja') return true;
+  if (areaId === 'reruntuhanKristal') return save.areasCleared.includes('hutanSenja');
+  if (areaId === 'danauCermin') return save.areasCleared.includes('reruntuhanKristal');
+  if (areaId === 'kawahBara') return save.areasCleared.includes('danauCermin');
   return save.areasCleared.includes('hutanSenja');
 }
 
@@ -313,6 +320,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setVibration">${s.vibration === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsShake')}</span>
       <button class="btn small" data-action="setShake">${s.shake === false ? T('off') : T('on')}</button></div>
+    <div class="setRow"><span>${T('settingsDamage')}</span>
+      <button class="btn small" data-action="setDamage">${s.showDamage === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsDash')}</span>
       <button class="btn small" data-action="setDash">${s.dashEnabled === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsJoystick')}</span>
@@ -359,14 +368,14 @@ const RELIC_DESC = {
     manaHarvest: 'Kills feed the ultimate meter', thornWard: 'Being hit bites back',
     eliteSense: 'Elites drop richer chests', greedSigil: 'More coins from everything',
     secondWind: 'Survive once at low HP', runeOfEmbers: 'Every 25 kills: ember burst',
-    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration', frostWard: 'Hits hinder nearby enemies', soulSiphon: 'Kills restore a little HP',
+    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration', frostWard: 'Hits hinder nearby enemies', soulSiphon: 'Kills restore a little HP', phoenixFeather: 'Revive once at half health',
   },
   id: {
     dashTrail: 'Dash meninggalkan jejak api', killExplode: 'Kill bisa meledak',
     manaHarvest: 'Kill mengisi meter ultimate', thornWard: 'Terkena hit membalas',
     eliteSense: 'Elit menjatuhkan peti lebih kaya', greedSigil: 'Koin lebih banyak dari segalanya',
     secondWind: 'Selamat sekali saat HP rendah', runeOfEmbers: 'Tiap 25 kill: ledakan bara',
-    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan', frostWard: 'Hit memperlambat musuh dekat', soulSiphon: 'Kill memulihkan sedikit HP',
+    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan', frostWard: 'Hit memperlambat musuh dekat', soulSiphon: 'Kill memulihkan sedikit HP', phoenixFeather: 'Hidup kembali sekali dengan separuh HP',
   },
 };
 
@@ -863,7 +872,7 @@ function loop(ts) {
       }
     }
   }
-  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal', shake: save.settings.shake === false ? 0 : shakeImpulse });
+  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal', shake: save.settings.shake === false ? 0 : shakeImpulse, showDamage: save.settings.showDamage !== false });
   shakeImpulse = 0;
   input.drawStick(ctx);
   updateHUD();
@@ -952,6 +961,10 @@ $('panel').addEventListener('click', (e) => {
     openSettingsPanel();
   } else if (action === 'setShake') {
     save.settings.shake = save.settings.shake === false ? true : false;
+    persist();
+    openSettingsPanel();
+  } else if (action === 'setDamage') {
+    save.settings.showDamage = save.settings.showDamage === false ? true : false;
     persist();
     openSettingsPanel();
   } else if (action === 'setSound') {

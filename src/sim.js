@@ -368,9 +368,16 @@ export class Sim {
     this.texts = this.texts.filter((t) => t.life > 0);
 
     if (p.hp <= 0 && !this.lost) {
-      this.lost = true;
-      this.state = 'lost';
-      this.log.push('lost');
+      if (this.hasRelic('phoenixFeather') && !this.phoenixUsed) {
+        this.phoenixUsed = true;
+        p.hp = stats.maxHp * 0.5;
+        p.invuln = 2;
+        this.log.push('phoenix');
+      } else {
+        this.lost = true;
+        this.state = 'lost';
+        this.log.push('lost');
+      }
     }
   }
 

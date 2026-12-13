@@ -470,7 +470,7 @@ export class Renderer {
 
     this.drawPlayer(ctx, sim);
 
-    if (!opts.minimalTexts) {
+    if (!opts.minimalTexts && opts.showDamage !== false) {
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
       for (const t of sim.texts) {
@@ -503,6 +503,11 @@ export class Renderer {
       ctx.fillRect(barX - 2, barY - 2, barW + 4, 16);
       ctx.fillStyle = '#c62f4d';
       ctx.fillRect(barX, barY, barW * Math.max(0, boss.hp / boss.maxHp), 12);
+      ctx.fillStyle = '#f6c453';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      const areaNames = { hutanSenja: 'Hutan Senja', reruntuhanKristal: 'Reruntuhan Kristal', danauCermin: 'Danau Cermin', kawahBara: 'Kawah Bara' };
+      ctx.fillText(`BOSS · ${areaNames[sim.area.id] || sim.area.id}`, viewW / 2, barY - 8);
     }
     return view;
   }
@@ -532,7 +537,7 @@ export class Renderer {
           ctx.fillStyle = 'rgba(246,196,83,0.20)';
           ctx.fillRect(x + 40, y + 44, 4, 4);
         }
-        if (h % 5 === 0) {
+        if (h % 5 === 0 && sim.area.id !== 'kawahBara') {
           ctx.fillStyle = 'rgba(74,140,84,0.8)';
           const gx = x + 14 + (h % 29);
           const gy = y + 30 + (h % 23);

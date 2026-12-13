@@ -315,6 +315,22 @@ export const AREAS = {
       { from: 480, to: 600, rate: 19, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
     ],
   },
+  kawahBara: {
+    id: 'kawahBara',
+    nameKey: 'area_kawahBara',
+    nightLength: 600,
+    chestKillEvery: 140,
+    finalWaveCount: 48,
+    scalingMul: 1.9,
+    groundA: '#2b1610',
+    groundB: '#1d0f0b',
+    spawnBands: [
+      { from: 0, to: 120, rate: 6, pool: ['shadow', 'bat', 'charger', 'bomber'] },
+      { from: 120, to: 300, rate: 10, pool: ['shadow', 'golem', 'charger', 'bomber', 'splitter'] },
+      { from: 300, to: 480, rate: 14, pool: ['shadow', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
+      { from: 480, to: 600, rate: 21, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
+    ],
+  },
 };
 
 export function dailySeed(date = new Date()) {
@@ -375,6 +391,7 @@ export const RELICS = [
   { id: 'soulLantern', gradeWeights: [55, 30, 11, 4], rune: true },
   { id: 'frostWard', gradeWeights: [60, 25, 11, 4] },
   { id: 'soulSiphon', gradeWeights: [55, 30, 11, 4] },
+  { id: 'phoenixFeather', gradeWeights: [70, 20, 8, 2] },
 ];
 
 export const RELIC_GRADES = ['common', 'rare', 'epic', 'legendary'];

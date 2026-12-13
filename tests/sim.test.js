@@ -478,3 +478,28 @@ test('level up emits a ring explosion at the player', () => {
   assert.equal(sim.state, 'levelup');
   assert.ok(sim.explosions.some((f) => f.radius >= 90));
 });
+
+
+test('phoenix feather revives once at half health', () => {
+  const sim = new Sim({ seed: 157 });
+  sim.relics.push({ id: 'phoenixFeather', grade: 0 });
+  sim.player.hp = 1;
+  sim.spawnEnemy('shadow', { pos: { x: sim.player.x, y: sim.player.y } });
+  sim.update(0.05, {});
+  assert.equal(sim.state, 'running');
+  assert.ok(sim.player.hp > 40);
+  sim.player.hp = 1;
+  sim.player.invuln = 0;
+  sim.player.hitInvulnTimer = 0;
+  sim.spawnEnemy('shadow', { pos: { x: sim.player.x, y: sim.player.y } });
+  sim.update(0.05, {});
+  assert.equal(sim.state, 'lost');
+});
+
+test('ember crater area exists with bomber bands', async () => {
+  const { AREAS } = await import('../src/data.js');
+  const area = AREAS.kawahBara;
+  assert.ok(area);
+  assert.equal(area.scalingMul, 1.9);
+  assert.ok(area.spawnBands[0].pool.includes('bomber'));
+});
