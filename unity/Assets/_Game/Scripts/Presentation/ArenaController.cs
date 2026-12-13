@@ -130,7 +130,6 @@ namespace Nocxur.Presentation
                 lr.widthMultiplier = 0.05f;
                 lr.material = new Material(Shader.Find("Sprites/Default"));
                 lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                lr.receiveShadow = false;
                 chainLines[ci] = lr;
             }
             boomRings = new GameObject[8];
