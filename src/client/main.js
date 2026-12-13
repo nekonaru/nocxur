@@ -45,6 +45,7 @@ let lastTextIdSeen = 0;
 let lastHitSoundAt = 0;
 let lastBeatAt = 0;
 let dashWasReady = true;
+let ultWasReady = false;
 let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
@@ -748,6 +749,9 @@ function updateHUD() {
     ultBtn.disabled = sim.mana < 100;
     ultBtn.classList.toggle('ready', sim.mana >= 100);
     ultBtn.textContent = sim.mana >= 100 ? T('ultimate') : `${T('ultimate')} ${Math.floor(sim.mana)}%`;
+    const ultReadyNow = sim.mana >= 100;
+    if (ultReadyNow && !ultWasReady) sound.pickup();
+    ultWasReady = ultReadyNow;
   }
   const icons = $('weaponIcons');
   if (icons) {
@@ -756,6 +760,17 @@ function updateHUD() {
       return `<span class="wChip" style="border-color:${col}"><span class="wIcon">${cardIconSvg({ kind: 'weaponNew', weapon: w.id })}</span>${T('w_' + w.id)} Lv${w.level}${w.evolved ? ' +' : ''}</span>`;
     }).join('');
   }
+}
+
+let bossBannerTimer = null;
+function showBossBanner(text, elite) {
+  const el = $('bossBanner');
+  if (!el) return;
+  el.innerHTML = text.replace('\n', '<br>');
+  el.classList.toggle('elite', !!elite);
+  el.hidden = false;
+  if (bossBannerTimer) clearTimeout(bossBannerTimer);
+  bossBannerTimer = setTimeout(() => { el.hidden = true; }, 2500);
 }
 
 function handleLogSounds() {
@@ -772,8 +787,8 @@ function handleLogSounds() {
     if (entry === 'dash') sound.dash();
     else if (entry === 'ultimate') sound.ultimate();
     else if (entry === 'levelup') sound.levelup();
-    else if (entry === 'boss:spawn') sound.boss();
-    else if (entry.startsWith('elite:')) sound.boss();
+    else if (entry === 'boss:spawn') { sound.boss(); showBossBanner('BOSS\n' + T(sim.area.nameKey || sim.area.id), false); }
+    else if (entry.startsWith('elite:')) { sound.boss(); const eliteNames = { eliteCharger: 'elite_ashKnight', eliteSummoner: 'elite_mistWitch', eliteTank: 'elite_crackedGolem', eliteBatQueen: 'elite_batQueen' }; showBossBanner(T(eliteNames[entry.slice(6)] || entry.slice(6)), true); }
     else if (entry === 'finalWave:spawn') sound.boss();
     else if (entry === 'meteorRain:start') sound.boss();
     else if (entry === 'kurnia') sound.levelup();

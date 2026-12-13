@@ -620,6 +620,9 @@ export class Renderer {
       return;
     }
     if (d.kind === 'chest' || d.kind === 'treasure') {
+      const pulse = 0.5 + 0.5 * Math.sin(sim.time * 4);
+      ctx.fillStyle = `rgba(246,196,83,${0.10 + pulse * 0.10})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, 34 + pulse * 6, 0, Math.PI * 2); ctx.fill();
       const cc0Chest = this.cc0Sprite('chest');
       if (cc0Chest) {
         ctx.drawImage(cc0Chest, d.x - 26, d.y - 26, 52, 52);
