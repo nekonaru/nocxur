@@ -575,6 +575,21 @@ export class Renderer {
           ctx.fillStyle = '#ffd84d';
           ctx.fillRect(lx - 4, ly - 27, 8, 4);
         }
+        if (h % 7 === 5) {
+          const cx3 = x + 18 + (h % 26);
+          const cy3 = y + 38 + (h % 16);
+          ctx.fillStyle = '#5ee6e6';
+          ctx.beginPath();
+          ctx.moveTo(cx3, cy3 - 16);
+          ctx.lineTo(cx3 + 6, cy3 - 4);
+          ctx.lineTo(cx3 + 4, cy3 + 6);
+          ctx.lineTo(cx3 - 4, cy3 + 6);
+          ctx.lineTo(cx3 - 6, cy3 - 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.5)';
+          ctx.fillRect(cx3 - 1, cy3 - 13, 2, 8);
+        }
       }
     }
     // darkness vignette at world edge of view: night fog ring far from player
@@ -760,6 +775,18 @@ export class Renderer {
       ctx.fillRect(headX - cw / 2, topY, cw, h * 0.045);
       for (let i = -1; i <= 1; i++) ctx.fillRect(headX + i * cw / 3 - h * 0.02, topY - h * 0.055, h * 0.04, h * 0.055);
     }
+    if (bulk >= 3 && prop === 'horns') {
+      ctx.fillStyle = color;
+      for (let i = -1; i <= 1; i++) {
+        const sxp = headX + i * headR * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(sxp - h * 0.035, headY - headR * 0.75);
+        ctx.lineTo(sxp, headY - headR * 1.45);
+        ctx.lineTo(sxp + h * 0.035, headY - headR * 0.75);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     if (prop === 'staff') {
       const topX = handR.x + h * 0.06;
       const topY = headY - headR * 1.5;
@@ -778,10 +805,22 @@ export class Renderer {
       seg(handL.x, handL.y, handL.x - h * 0.10, handL.y + h * 0.04, accent);
       seg(handR.x, handR.y, handR.x + h * 0.10, handR.y + h * 0.04, accent);
     } else if (prop === 'bow') {
+      ctx.strokeStyle = color; ctx.lineWidth = Math.max(2, h * 0.05);
+      ctx.beginPath(); ctx.arc(headX, headY, headR * 1.3, Math.PI * 0.95, Math.PI * 2.05); ctx.stroke();
       ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, h * 0.035);
       ctx.beginPath(); ctx.arc(handR.x + h * 0.05, handR.y, h * 0.16, -1.1, 1.1); ctx.stroke();
       seg(handR.x + h * 0.05, handR.y - h * 0.14, handR.x + h * 0.05, handR.y + h * 0.14, color, Math.max(1.5, h * 0.02));
     } else if (prop === 'wings') {
+      ctx.fillStyle = color;
+      for (const side of [-1, 1]) {
+        const earX = headX + side * headR * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(earX - h * 0.035, headY - headR * 0.75);
+        ctx.lineTo(earX, headY - headR * 1.55);
+        ctx.lineTo(earX + h * 0.035, headY - headR * 0.75);
+        ctx.closePath();
+        ctx.fill();
+      }
       const flap = Math.sin(phase * 2) * h * 0.07;
       seg(x, shY, x - h * 0.34, shY - h * 0.16 - flap);
       seg(x - h * 0.34, shY - h * 0.16 - flap, x - h * 0.29, shY + h * 0.09 - flap * 0.4);
@@ -858,7 +897,7 @@ export class Renderer {
     pine(w * 0.085, h * 0.22);
     pine(w * 0.905, h * 0.26);
     pine(w * 0.95, h * 0.34);
-    const fx0 = w * 0.5;
+    const fx0 = w * 0.16;
     const fy0 = h * 0.90;
     const glow = ctx.createRadialGradient(fx0, fy0, 4, fx0, fy0, h * 0.16);
     glow.addColorStop(0, 'rgba(255,170,60,0.30)');
@@ -875,9 +914,9 @@ export class Renderer {
     ctx.fillStyle = '#ffd84d';
     ctx.beginPath(); ctx.moveTo(fx0 - h * 0.014, fy0); ctx.lineTo(fx0 - flick, fy0 - h * 0.04); ctx.lineTo(fx0 + h * 0.014, fy0); ctx.closePath(); ctx.fill();
     const th = h * 0.24;
-    this.stickFigure(ctx, fx0 - h * 0.17, fy0 + h * 0.012, th, '#7ae6e6', '#ffd84d', Math.sin(t * 2) * 0.4, 1, 'staff', false);
+    this.stickFigure(ctx, fx0 - h * 0.13, fy0 + h * 0.012, th, '#7ae6e6', '#ffd84d', Math.sin(t * 2) * 0.4, 1, 'staff', false);
     this.stickFigure(ctx, fx0, fy0 - h * 0.012, th * 0.94, '#ffd84d', '#8fb8ff', Math.sin(t * 2 + 2) * 0.4, 2, 'shield', false);
-    this.stickFigure(ctx, fx0 + h * 0.17, fy0 + h * 0.012, th, '#c99aff', '#e6d9ff', Math.sin(t * 2 + 4) * 0.4, 1, 'daggers', false);
+    this.stickFigure(ctx, fx0 + h * 0.13, fy0 + h * 0.012, th, '#c99aff', '#e6d9ff', Math.sin(t * 2 + 4) * 0.4, 1, 'daggers', false);
   }
 
   drawPlayer(ctx, sim) {

@@ -44,6 +44,7 @@ let shakeImpulse = 0;
 let lastTextIdSeen = 0;
 let lastHitSoundAt = 0;
 let lastBeatAt = 0;
+let dashWasReady = true;
 let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
@@ -730,14 +731,17 @@ function updateHUD() {
   const remain = sim.infinite ? sim.time : Math.max(0, sim.area.nightLength - sim.time);
   const eventSuffix = sim.fogTimer > 0 ? ` · ${T('eventFog')}` : sim.meteorTimer > 0 ? ` · ${T('eventMeteor')}` : '';
   $('timerText').textContent = (sim.infinite ? fmtTime(sim.time) : fmtTime(remain)) + eventSuffix;
-  $('killText').textContent = `${T('kills')}: ${sim.kills}`;
-  $('coinText').textContent = `${T('runCoins')}: ${sim.runCoins}`;
+  $('killText').innerHTML = `<svg class="hudIconSvg" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 4-2 6H7c0-2-2-3-2-6a7 7 0 0 1 7-7z" fill="#e8ecff"/><rect x="8" y="15" width="8" height="4" fill="#e8ecff"/><circle cx="9.5" cy="10" r="1.6" fill="#14101f"/><circle cx="14.5" cy="10" r="1.6" fill="#14101f"/></svg>${T('kills')}: ${sim.kills}`;
+  $('coinText').innerHTML = `<svg class="hudIconSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f6c453"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8a5a24" stroke-width="2"/></svg>${T('runCoins')}: ${sim.runCoins}`;
   $('manaBar').style.width = `${sim.mana}%`;
   $('manaText').textContent = sim.mana >= 100 ? T('ultimateReady') : `Mana ${Math.floor(sim.mana)}%`;
   const dashBtn = $('dashBtn');
   if (dashBtn) {
     dashBtn.disabled = sim.player.dashCd > 0 || save.settings.dashEnabled === false;
     dashBtn.textContent = sim.player.dashCd > 0 ? `${T('dash')} ${sim.player.dashCd.toFixed(1)}` : T('dash');
+    const readyNow = sim.player.dashCd <= 0 && save.settings.dashEnabled !== false;
+    if (readyNow && !dashWasReady) sound.click();
+    dashWasReady = readyNow;
   }
   const ultBtn = $('ultBtn');
   if (ultBtn) {
