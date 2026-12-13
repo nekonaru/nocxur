@@ -702,6 +702,7 @@ MonoBehaviour:
     passiveAreaPer5Levels: 0
   areas:
   - id: hutanSenja
+    nameKey: area_hutanSenja
     nightLength: 600
     chestKillEvery: 200
     finalWaveCount: 30
@@ -757,6 +758,7 @@ MonoBehaviour:
       - wisp
       - splitter
   - id: reruntuhanKristal
+    nameKey: area_reruntuhan
     nightLength: 600
     chestKillEvery: 180
     finalWaveCount: 36
@@ -814,6 +816,7 @@ MonoBehaviour:
       - wisp
       - splitter
   - id: danauCermin
+    nameKey: area_danauCermin
     nightLength: 600
     chestKillEvery: 160
     finalWaveCount: 42
