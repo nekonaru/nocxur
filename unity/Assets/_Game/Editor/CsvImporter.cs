@@ -141,6 +141,7 @@ namespace Nocxur.EditorTools
                 entry.critChance = F(parts, h, "critChance", entry.critChance);
                 entry.lifesteal = F(parts, h, "lifesteal", entry.lifesteal);
                 entry.xpMul = F(parts, h, "xpMul", entry.xpMul);
+                entry.critDamage = F(parts, h, "critDamage", entry.critDamage);
                 if (!list.Exists(p => p.id == id)) list.Add(entry);
             }
             db.passives = list.ToArray();

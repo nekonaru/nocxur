@@ -241,7 +241,7 @@ namespace Nocxur.EditorTools
         {
             PlayerSettings.companyName = "NekoNaru";
             PlayerSettings.productName = "Nocxur";
-            PlayerSettings.bundleVersion = "0.8.0";
+            PlayerSettings.bundleVersion = "0.9.0";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;

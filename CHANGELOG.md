@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## v0.9.0
+
+Splitter enemy, boomerang weapon, crit passive, soul relic, third area, shake toggle, and heartbeat, shipped as version 0.9.0.
+
+## New features
+
+- **Splitter enemy.** A golem that splits into two shadows when killed, queued safely at the end of the frame on both builds.
+- **Gale Boomerang.** A wind weapon that flies out, turns back to the player, and hits on both legs of the trip.
+- **Crit Charm passive.** Each level adds 0.15 to the critical damage multiplier on top of the base 1.8.
+- **Soul Siphon relic.** Every kill restores health scaled by relic grade.
+- **Mirror Lake area.** A third night area with teal ground, earlier splitter spawns, and a 42 enemy final wave at 1.55 scaling.
+
+## Improvements
+
+- **Screen shake toggle.** Camera shake can now be turned off in settings on both builds.
+- **Low health heartbeat.** Below 25 percent health a soft double thump pulses about once per second.
+- **Deferred spawns.** Summoner summons and the boss final wave now spawn through the end of frame queue instead of mid iteration.
+
+## Bug fixes
+
+- **Mid iteration spawn crash risk (Unity).** Spawning enemies while iterating the enemy list could throw during summoner ticks and boss death; spawns are now queued and processed after the systems update.
+
 ## v0.8.0
 
 New enemy and weapon forms, screen shake, hit feedback, auto pause, and save backup, shipped as version 0.8.0.

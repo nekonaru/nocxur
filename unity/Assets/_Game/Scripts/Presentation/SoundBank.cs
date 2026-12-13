@@ -64,6 +64,7 @@ namespace Nocxur.Presentation
         public void DashSound() => Play(340f, 0.1f, 0.12f, 680f);
         public void UltimateSound() { Play(196f, 0.18f, 0.25f); Play(392f, 0.18f, 0.25f); Play(784f, 0.22f, 0.25f); }
         public void Hurt() => Play(140f, 0.12f, 0.2f, 90f);
+        public void Heartbeat() => Play(72f, 0.13f, 0.3f);
         public void BossAlarm() { Play(98f, 0.22f, 0.25f); Play(147f, 0.22f, 0.25f); }
         public void Click() => Play(440f, 0.04f, 0.1f);
     }

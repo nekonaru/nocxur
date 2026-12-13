@@ -247,7 +247,7 @@ namespace Nocxur.Presentation
             {
                 case "boss": return set.boss;
                 case "bat": case "wisp": case "eliteBatQueen": return set.bat;
-                case "golem": case "eliteTank": return set.golem;
+                case "golem": case "splitter": case "eliteTank": return set.golem;
                 case "archer": case "eliteSummoner": return set.archer;
                 case "charger": case "eliteCharger": return set.charger;
                 default: return set.shadow;

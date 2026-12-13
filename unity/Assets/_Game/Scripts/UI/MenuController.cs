@@ -472,6 +472,12 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsShake")}: {(save.settings.shake ? T("on") : T("off"))}", () =>
+                {
+                    save.settings.shake = !save.settings.shake;
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
                 UiFactory.MakeButton(list, $"{T("settingsDash")}: {(save.settings.dashEnabled ? T("on") : T("off"))}", () =>
                 {
                     save.settings.dashEnabled = !save.settings.dashEnabled;

@@ -89,6 +89,7 @@ namespace Nocxur.Presentation
         private float shakeMag;
         private int lastSeenTextId;
         private float lastHitSoundAt = -1f;
+        private float lastBeatAt = -1f;
         private float lastHpView = 100f;
         private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
@@ -319,7 +320,7 @@ namespace Nocxur.Presentation
             // colours, so compositing them reads as flat squares at play zoom.
             var tex = new Texture2D(256, 256, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
             var rng = new Nocxur.Core.Rng(12345);
-            Color baseColor = ruin ? new Color(0.23f, 0.2f, 0.29f) : new Color(0.27f, 0.19f, 0.13f);
+            Color baseColor = ruin ? new Color(0.23f, 0.2f, 0.29f) : SessionConfig.AreaId == "danauCermin" ? new Color(0.15f, 0.22f, 0.24f) : new Color(0.27f, 0.19f, 0.13f);
             // Tileable value noise: a wrapped 32x32 lattice sampled bilinearly,
             // so the repeated texture has no visible seams at the edges.
             var lattice = new float[32, 32];
@@ -972,7 +973,7 @@ namespace Nocxur.Presentation
                 Vector3 target = new Vector3(p.x, p.y, -10f);
                 cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
                 shakeMag = Mathf.Max(0f, shakeMag - Time.deltaTime * 1.4f);
-                if (shakeMag > 0.01f)
+                if (shakeMag > 0.01f && save.settings.shake)
                 {
                     Vector2 off = UnityEngine.Random.insideUnitCircle * shakeMag * 0.35f;
                     cam.transform.position += new Vector3(off.x, off.y, 0f);
@@ -1031,6 +1032,7 @@ namespace Nocxur.Presentation
                 Color tint = e.type == "boss" ? new Color(1f, 0.85f, 0.85f)
                     : e.type == "shadow" ? new Color(0.75f, 0.7f, 0.95f)
                     : e.type == "wisp" ? new Color(0.55f, 0.9f, 1f)
+                    : e.type == "splitter" ? new Color(0.6f, 1f, 0.6f)
                     : e.type == "bat" || e.type == "eliteBatQueen" ? new Color(0.9f, 0.8f, 0.8f)
                     : e.type == "archer" || e.type == "eliteSummoner" ? new Color(0.85f, 0.95f, 0.85f)
                     : new Color(0.92f, 0.88f, 0.85f);
@@ -1181,6 +1183,11 @@ namespace Nocxur.Presentation
             coinText.text = $"{sim.RunCoins}";
             manaBar.fillAmount = sim.Mana / 100f;
             manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"Mana {Mathf.Floor(sim.Mana)}%";
+            if (sim.PlayerHp > 0f && sim.PlayerHp < stats.maxHp * 0.25f && Time.time - lastBeatAt > 0.95f)
+            {
+                lastBeatAt = Time.time;
+                sound.Heartbeat();
+            }
             if (fadeImage != null && fadeImage.gameObject.activeSelf)
             {
                 fadeAlpha = Mathf.Max(0f, fadeAlpha - Time.deltaTime * 2.2f);

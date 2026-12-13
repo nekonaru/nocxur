@@ -94,7 +94,16 @@ namespace Nocxur.Sim
         public int bounce;
         public bool mortar;
         public float explodeRadius;
+        public bool boomerang;
+        public float maxLife;
         public ElementId element; public HashSet<int> hitIds = new HashSet<int>();
+    }
+
+    public sealed class PendingSpawn
+    {
+        public string type;
+        public float x, y, mul = 1f;
+        public bool atPos;
     }
 
     public sealed class Bullet
@@ -133,7 +142,7 @@ namespace Nocxur.Sim
 
     public sealed class PlayerStats
     {
-        public float maxHp, speed, magnet, damageMul, cooldownMul, armor, regen, areaMul, durationMul, critChance, luck, lifesteal, xpMul;
+        public float maxHp, speed, magnet, damageMul, cooldownMul, armor, regen, areaMul, durationMul, critChance, luck, lifesteal, xpMul, critDamage;
         public int projectileAdd;
     }
 
@@ -190,6 +199,7 @@ namespace Nocxur.Sim
         public Dictionary<string, float> MetaMods = new Dictionary<string, float>();
 
         public List<Enemy> Enemies = new List<Enemy>();
+        public readonly List<PendingSpawn> pendingSpawns = new List<PendingSpawn>();
         public List<Projectile> Projectiles = new List<Projectile>();
         public List<Bullet> EnemyBullets = new List<Bullet>();
         public List<Gem> Gems = new List<Gem>();
@@ -260,7 +270,7 @@ namespace Nocxur.Sim
             float maxHpAdd = MetaMods["maxHp"], speedMul = 1f + MetaMods["speedMul"], magnetMul = 1f + MetaMods["magnetMul"];
             float damageMul = 1f + MetaMods["damageMul"], cooldownAdd = 0f;
             float armor = Character.armor + MetaMods["armor"], regen = MetaMods["regen"];
-            float passiveCrit = 0f, passiveLifesteal = 0f, passiveXpMul = 0f;
+            float passiveCrit = 0f, passiveLifesteal = 0f, passiveXpMul = 0f, passiveCritDmg = 0f;
             float areaMul = 1f, durationMul = 1f + MetaMods["durationMul"];
             int projectileAdd = 0;
             foreach (var kv in Passives)
@@ -281,6 +291,7 @@ namespace Nocxur.Sim
                 passiveCrit += p.critChance * lv;
                 passiveLifesteal += p.lifesteal * lv;
                 passiveXpMul += p.xpMul * lv;
+                passiveCritDmg += p.critDamage * lv;
             }
             if (Character.passiveAreaPer5Levels != 0f)
                 areaMul += Character.passiveAreaPer5Levels * (Level / 5);
@@ -309,6 +320,7 @@ namespace Nocxur.Sim
                 luck = 1f + MetaMods["luck"],
                 lifesteal = StatRules.Resolve("lifesteal", passiveLifesteal, 0f, 1f),
                 xpMul = 1f + passiveXpMul,
+                critDamage = 1.8f + passiveCritDmg,
             };
         }
 
@@ -508,6 +520,7 @@ namespace Nocxur.Sim
             if (statusTick >= 0.1f) { ApplyStatusTicks(0.1f); statusTick = 0f; }
             foreach (var t in Texts) t.life -= dt;
             Texts.RemoveAll(t => t.life <= 0f);
+            ProcessPendingSpawns();
 
             if (PlayerHp <= 0f && !Lost)
             {
@@ -637,6 +650,7 @@ namespace Nocxur.Sim
                 case "dawnChain": damage *= 1.8f; cooldown *= 0.65f; break;
                 case "emberMine": damage *= 1.9f; break;
                 case "cometMortar": damage *= 1.9f; area *= 1.3f; radius *= 1.3f; break;
+                case "galeBoomer": damage *= 1.9f; count += 1; break;
             }
         }
 
@@ -770,6 +784,31 @@ namespace Nocxur.Sim
                         }
                     }
                 }
+                else if (wdata.form == WeaponForm.Boomerang)
+                {
+                    if (owned.timer <= 0f)
+                    {
+                        owned.timer = w.cooldown;
+                        var target = NearestEnemy(PlayerX, PlayerY, 900f);
+                        if (target != null && Projectiles.Count < CapProjectiles)
+                        {
+                            float baseAngle = (float)Math.Atan2(target.y - PlayerY, target.x - PlayerX);
+                            for (int i = 0; i < w.count; i++)
+                            {
+                                float a = baseAngle + (i - (w.count - 1) / 2f) * 0.16f;
+                                float life = wdata.life * stats.durationMul;
+                                Projectiles.Add(new Projectile
+                                {
+                                    id = NextId(), x = PlayerX, y = PlayerY,
+                                    vx = (float)Math.Cos(a) * wdata.speed,
+                                    vy = (float)Math.Sin(a) * wdata.speed,
+                                    damage = w.damage, pierce = 99, element = w.element,
+                                    life = life, maxLife = life, radius = 9f * w.area, boomerang = true,
+                                });
+                            }
+                        }
+                    }
+                }
             }
 
             // Mine triggers
@@ -850,7 +889,7 @@ namespace Nocxur.Sim
                             if (e.summonTimer <= 0f && Enemies.Count < CapEnemies)
                             {
                                 e.summonTimer = e.summonEvery;
-                                SpawnEnemy("shadow", e.x + Rng.Range(-70f, 70f), e.y + Rng.Range(-70f, 70f));
+                                QueueSpawn("shadow", e.x + Rng.Range(-70f, 70f), e.y + Rng.Range(-70f, 70f));
                             }
                         }
                     }
@@ -1049,7 +1088,7 @@ namespace Nocxur.Sim
             var st = stats ?? PlayerStats();
             float dmg = amount;
             bool crit = Rng.Chance(st.critChance);
-            if (crit) dmg *= 1.8f;
+            if (crit) dmg *= st.critDamage > 0f ? st.critDamage : 1.8f;
             // Fusion element override for fused weapons is presentation level; base element drives status.
             if (element == ElementId.Lightning && enemy.dazzled > 0f) dmg *= 1.5f;
             if (enemy.armor > 0f) dmg = Math.Max(1f, dmg - enemy.armor);
@@ -1149,6 +1188,29 @@ namespace Nocxur.Sim
             }
         }
 
+        private void QueueSpawn(string type, float x, float y, float mul = 1f)
+        {
+            pendingSpawns.Add(new PendingSpawn { type = type, x = x, y = y, mul = mul, atPos = true });
+        }
+
+        private void QueueSpawnAtRandom(string type, float mul = 1f)
+        {
+            pendingSpawns.Add(new PendingSpawn { type = type, mul = mul, atPos = false });
+        }
+
+        private void ProcessPendingSpawns()
+        {
+            if (pendingSpawns.Count == 0) return;
+            var pending = new List<PendingSpawn>(pendingSpawns);
+            pendingSpawns.Clear();
+            foreach (var p in pending)
+            {
+                if (Enemies.Count >= CapEnemies) break;
+                if (p.atPos) SpawnEnemy(p.type, p.x, p.y, p.mul);
+                else SpawnEnemy(p.type, null, null, p.mul);
+            }
+        }
+
         private void KillEnemy(Enemy enemy, PlayerStats stats)
         {
             if (enemy.dead) return;
@@ -1159,6 +1221,13 @@ namespace Nocxur.Sim
             if (Rng.Chance(0.08f * (1f + 0.5f * greedMul))) RunCoins += 1;
             if (HasRelic("manaHarvest") && Rng.Chance(0.1f * RelicMul("manaHarvest")))
                 Mana = Math.Min(100f, Mana + 2f);
+            if (HasRelic("soulSiphon") && PlayerHp > 0f)
+                PlayerHp = Math.Min(PlayerStats().maxHp, PlayerHp + 1f * RelicMul("soulSiphon"));
+            if (enemy.type == "splitter")
+            {
+                QueueSpawn("shadow", enemy.x - 24f, enemy.y, 0.6f);
+                QueueSpawn("shadow", enemy.x + 24f, enemy.y, 0.6f);
+            }
             if (Rng.Chance(0.02f)) Drops.Add(new Drop { id = NextId(), kind = "meat", x = enemy.x, y = enemy.y, radius = 18f, life = 30f });
             if (Rng.Chance(0.008f)) Drops.Add(new Drop { id = NextId(), kind = Rng.Chance(0.5f) ? "magnet" : "bomb", x = enemy.x, y = enemy.y, radius = 18f, life = 30f });
 
@@ -1192,7 +1261,7 @@ namespace Nocxur.Sim
                     FinalWaveSpawned = true;
                     var pool = new List<string> { "shadow", "bat", "golem", "charger" };
                     for (int i = 0; i < Area.finalWaveCount; i++)
-                        SpawnEnemy(Rng.Pick(pool), null, null, 1.2f);
+                        QueueSpawnAtRandom(Rng.Pick(pool), 1.2f);
                     Log.Add("finalWave:spawn");
                 }
             }
@@ -1273,6 +1342,18 @@ namespace Nocxur.Sim
             foreach (var pr in Projectiles)
             {
                 pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+                if (pr.boomerang && pr.life <= (pr.maxLife > 0f ? pr.maxLife : pr.life) * 0.5f)
+                {
+                    float dxB = PlayerX - pr.x;
+                    float dyB = PlayerY - pr.y;
+                    float dB = (float)Math.Sqrt(dxB * dxB + dyB * dyB);
+                    if (dB < 0.01f) dB = 0.01f;
+                    float spdB = (float)Math.Sqrt(pr.vx * pr.vx + pr.vy * pr.vy);
+                    if (spdB < 1f) spdB = 520f;
+                    pr.vx = dxB / dB * spdB;
+                    pr.vy = dyB / dB * spdB;
+                    if (dB < 26f) pr.life = 0f;
+                }
                 if (pr.mortar)
                 {
                     if (pr.life <= 0f)

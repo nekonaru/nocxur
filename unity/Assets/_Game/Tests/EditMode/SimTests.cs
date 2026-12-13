@@ -319,8 +319,9 @@ namespace Nocxur.Tests
         public void NewWeaponsExistAndCritPassiveWorks()
         {
             var db = NewDb();
-            Assert.AreEqual(14, db.weapons.Length);
+            Assert.AreEqual(15, db.weapons.Length);
             Assert.IsNotNull(db.Weapon("cometMortar"));
+            Assert.IsNotNull(db.Weapon("galeBoomer"));
             var sim = new GameSim(db, "lira", "hutanSenja", "none", 53);
             sim.Passives["critStone"] = 2;
             Assert.Greater(sim.PlayerStats().critChance, 0.14f);
@@ -497,6 +498,70 @@ namespace Nocxur.Tests
             var foe = sim.SpawnEnemy("shadow", sim.PlayerX + 10f, sim.PlayerY);
             sim.Update(0.05f, InputFrame.None);
             Assert.Greater(foe.hindered, 0f);
+        }
+
+        [Test]
+        public void SplitterSplitsOnDeath()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 109);
+            var sp = sim.SpawnEnemy("splitter", sim.PlayerX + 100f, sim.PlayerY);
+            sim.DamageEnemy(sp, 9999f, ElementId.Fire, sim.PlayerStats(), true);
+            sim.Update(0.05f, InputFrame.None);
+            int children = 0;
+            foreach (var e in sim.Enemies)
+                if (!e.dead && System.Math.Abs(e.x - sp.x) < 40f && System.Math.Abs(e.y - sp.y) < 40f) children++;
+            Assert.GreaterOrEqual(children, 2);
+        }
+
+        [Test]
+        public void BoomerangSteersBack()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 113);
+            sim.Projectiles.Add(new Projectile { id = 5555, x = sim.PlayerX + 200f, y = sim.PlayerY, vx = 560f, vy = 0f, damage = 15f, pierce = 99, element = ElementId.Wind, life = 1.5f, maxLife = 1.5f, radius = 9f, boomerang = true });
+            for (int i = 0; i < 20; i++) sim.Update(0.05f, InputFrame.None);
+            var pr = sim.Projectiles.Find(q => q.id == 5555);
+            Assert.IsNotNull(pr);
+            Assert.Less(pr.vx, 0f);
+        }
+
+        [Test]
+        public void CritCharmRaisesCritDamage()
+        {
+            float critDrop = 0f;
+            for (int seed = 1; seed <= 300 && critDrop == 0f; seed++)
+            {
+                var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", seed);
+                sim.Passives["critStone"] = 20;
+                sim.Passives["critCharm"] = 4;
+                Assert.AreEqual(2.4f, sim.PlayerStats().critDamage, 0.001f);
+                var foe = sim.SpawnEnemy("golem", sim.PlayerX + 80f, sim.PlayerY);
+                float hpBefore = foe.hp;
+                sim.DamageEnemy(foe, 10f, ElementId.Fire, sim.PlayerStats(), true);
+                float drop = hpBefore - foe.hp;
+                if (System.Math.Abs(drop - 24f) < 0.01f) critDrop = drop;
+            }
+            Assert.AreEqual(24f, critDrop, 0.01f);
+        }
+
+        [Test]
+        public void SoulSiphonHealsOnKill()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 131);
+            sim.Relics.Add(new RelicInstance { id = "soulSiphon", grade = 0 });
+            sim.PlayerHp = 50f;
+            var foe = sim.SpawnEnemy("shadow", sim.PlayerX + 60f, sim.PlayerY);
+            sim.DamageEnemy(foe, 9999f, ElementId.Fire, sim.PlayerStats(), true);
+            Assert.AreEqual(51f, sim.PlayerHp, 0.01f);
+        }
+
+        [Test]
+        public void MirrorLakeAreaExists()
+        {
+            var db = NewDb();
+            var area = db.Area("danauCermin");
+            Assert.IsNotNull(area);
+            Assert.AreEqual(1.55f, area.scalingMul, 0.001f);
+            Assert.GreaterOrEqual(System.Array.IndexOf(area.bands[0].pool, "splitter"), 0);
         }
 
     }

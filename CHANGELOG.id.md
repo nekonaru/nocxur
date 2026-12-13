@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## v0.9.0
+
+Musuh splitter, senjata boomerang, pasif crit, relik jiwa, area ketiga, toggle shake, dan detak jantung, dirilis sebagai versi 0.9.0.
+
+## Fitur baru
+
+- **Musuh Splitter.** Golem yang membelah menjadi dua shadow saat mati, diantrekan dengan aman di akhir frame pada kedua build.
+- **Bumerang Gale.** Senjata angin yang terbang keluar, berbalik ke pemain, dan mengenai musuh di kedua arah perjalanan.
+- **Pasif Jimat Crit.** Tiap level menambah 0.15 ke pengali damage crit di atas basis 1.8.
+- **Relik Sifon Jiwa.** Setiap kill memulihkan HP sebesar skala grade relik.
+- **Area Danau Cermin.** Area malam ketiga dengan tanah teal, spawn splitter lebih awal, dan final wave 42 musuh pada skala 1.55.
+
+## Peningkatan
+
+- **Toggle guncangan layar.** Guncangan kamera kini bisa dimatikan di pengaturan pada kedua build.
+- **Detak jantung HP rendah.** Di bawah 25 persen HP, ketukan ganda lembut berdenyut kira-kira sekali per detik.
+- **Spawn tertunda.** Summon milik summoner dan final wave bos kini spawn lewat antrean akhir frame, bukan di tengah iterasi.
+
+## Perbaikan bug
+
+- **Risiko crash spawn di tengah iterasi (Unity).** Spawn musuh saat mengiterasi daftar musuh bisa melempar error saat summoner tick dan kematian bos; spawn kini diantrekan dan diproses setelah update sistem.
+
 ## v0.8.0
 
 Bentuk musuh dan senjata baru, guncangan layar, umpan balik hit, jeda otomatis, dan backup save, dirilis sebagai versi 0.8.0.
