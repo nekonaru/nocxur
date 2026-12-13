@@ -973,7 +973,7 @@ namespace Nocxur.Presentation
                 shakeMag = Mathf.Max(0f, shakeMag - Time.deltaTime * 1.4f);
                 if (shakeMag > 0.01f)
                 {
-                    Vector2 off = Random.insideUnitCircle * shakeMag * 0.35f;
+                    Vector2 off = UnityEngine.Random.insideUnitCircle * shakeMag * 0.35f;
                     cam.transform.position += new Vector3(off.x, off.y, 0f);
                 }
                 if (groundQuad != null)
