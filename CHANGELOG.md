@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.5.0
+
+Boss and elite banners verified by test, charge telegraphs in Unity, FPS counter, kill milestones, and menu fire glow, shipped as version 1.5.0.
+
+## Improvements
+
+- **Boss and elite banners verified.** A PlayMode test now raises the banner in the arena scene and checks elite names localize instead of showing raw identifiers.
+- **Charge telegraphs in Unity.** Charger and boss windups draw a red aim line matching the web build.
+- **FPS counter.** A small frame-rate readout sits under the coin counter so performance on the phone is visible at a glance.
+- **Kill milestone banners.** Every hundred kills raises a center banner with the milestone count.
+- **Menu fire glow.** The campfire in the menu scene breathes with a pulsing warm glow.
+
 ## v1.4.0
 
 Boss and elite banners, chest glow, ultimate ready tick, and elite display names, shipped as version 1.4.0.

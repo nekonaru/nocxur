@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.5.0
+
+Banner bos dan elit terverifikasi tes, telegraph charge di Unity, penghitung FPS, tonggak kill, dan cahaya api menu, dirilis sebagai versi 1.5.0.
+
+## Peningkatan
+
+- **Banner bos dan elit terverifikasi.** Tes PlayMode kini menaikkan banner di scene arena dan memeriksa nama elit terlokalisasi, bukan pengenal mentah.
+- **Telegraph charge di Unity.** Windup charger dan bos menggambar garis bidik merah menyamai build web.
+- **Penghitung FPS.** Bacaan frame-rate kecil duduk di bawah penghitung koin agar performa di HP terlihat sekilas.
+- **Banner tonggak kill.** Setiap seratus kill menaikkan banner tengah berisi hitungan tonggak.
+- **Cahaya api menu.** Api unggun pada scene menu berdenyut dengan cahaya hangat yang hidup.
+
 ## v1.4.0
 
 Banner bos dan elit, denyut chest, dengung ultimate siap, dan nama tampilan elit, dirilis sebagai versi 1.4.0.

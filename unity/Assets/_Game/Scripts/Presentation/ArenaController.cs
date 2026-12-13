@@ -47,6 +47,7 @@ namespace Nocxur.Presentation
         private InputAdapter input = new InputAdapter();
         private SoundBank sound;
         private LineRenderer[] chainLines;
+        private LineRenderer telegraphLine;
         private GameObject[] boomRings;
         private Camera cam;
         private SpriteRenderer playerView;
@@ -125,6 +126,14 @@ namespace Nocxur.Presentation
             sprites = SpriteFactory.BuildAll();
             sound = new SoundBank(gameObject);
             chainLines = new LineRenderer[4];
+            var teleGo = new GameObject("Telegraph");
+            teleGo.transform.SetParent(transform, false);
+            telegraphLine = teleGo.AddComponent<LineRenderer>();
+            telegraphLine.positionCount = 0;
+            telegraphLine.widthMultiplier = 0.06f;
+            telegraphLine.material = new Material(Shader.Find("Sprites/Default"));
+            telegraphLine.material.color = new Color(1f, 0.35f, 0.24f, 0.8f);
+            telegraphLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             for (int ci = 0; ci < chainLines.Length; ci++)
             {
                 var chainGo = new GameObject("ChainFx");
@@ -574,6 +583,11 @@ namespace Nocxur.Presentation
             skullIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             skullIconImg.rectTransform.anchoredPosition = new Vector2(-150f, -59f);
             skullIconImg.rectTransform.sizeDelta = new Vector2(26f, 26f);
+            fpsText = UiFactory.MakeText(right.transform, "", 18, new Color(0.55f, 0.62f, 0.78f), TextAnchor.MiddleRight);
+            fpsText.rectTransform.anchorMin = new Vector2(1f, 1f);
+            fpsText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            fpsText.rectTransform.offsetMin = new Vector2(-200f, -136f);
+            fpsText.rectTransform.offsetMax = new Vector2(-134f, -112f);
             pauseButton = UiFactory.MakeButton(topRightButtonHost(right.transform), T("pause"), TogglePause, 52f);
             pauseButton.GetComponent<LayoutElement>().preferredWidth = 110f;
             // MakeButton sizes come from layout groups. Outside one, the rect
@@ -961,6 +975,10 @@ namespace Nocxur.Presentation
         private Sprite lanternSprite;
         private Sprite crystalSprite;
         private string weaponSig = "";
+        private Text fpsText;
+        private float fpsAccum;
+        private int fpsFrames;
+        private int lastKillHundred;
 
         private void SyncDecor()
         {
@@ -1267,8 +1285,22 @@ namespace Nocxur.Presentation
             });
         }
 
+        private void UpdateTelegraph()
+        {
+            if (telegraphLine == null) return;
+            Enemy teleEnemy = null;
+            foreach (var e in sim.Enemies)
+                if (!e.dead && e.chargeState == "windup") { teleEnemy = e; break; }
+            if (teleEnemy == null) { telegraphLine.positionCount = 0; return; }
+            var from = ToWorld(teleEnemy.x, teleEnemy.y);
+            telegraphLine.positionCount = 2;
+            telegraphLine.SetPosition(0, new Vector3(from.x, from.y, -0.4f));
+            telegraphLine.SetPosition(1, new Vector3(from.x + teleEnemy.chargeDirX * 4.5f, from.y + teleEnemy.chargeDirY * 4.5f, -0.4f));
+        }
+
         private void UpdateFxViews()
         {
+            UpdateTelegraph();
             if (chainLines != null)
             {
                 for (int i = 0; i < chainLines.Length; i++)
@@ -1358,7 +1390,17 @@ namespace Nocxur.Presentation
                 bossBanner.color = bc;
                 if (bossBannerTime <= 0f) bossBanner.gameObject.SetActive(false);
             }
+            fpsAccum += Time.deltaTime;
+            fpsFrames++;
+            if (fpsAccum >= 0.5f && fpsText != null)
+            {
+                fpsText.text = $"{Mathf.RoundToInt(fpsFrames / fpsAccum)} FPS";
+                fpsFrames = 0;
+                fpsAccum = 0f;
+            }
             killText.text = $"{T("kills")}: {sim.Kills}";
+            int hundreds = sim.Kills / 100;
+            if (hundreds > lastKillHundred) { lastKillHundred = hundreds; ShowBossBanner($"{hundreds * 100} {T("kills")}", new Color(0.49f, 0.90f, 0.53f)); }
             coinText.text = $"{sim.RunCoins}";
             manaBar.fillAmount = sim.Mana / 100f;
             manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"Mana {Mathf.Floor(sim.Mana)}%";

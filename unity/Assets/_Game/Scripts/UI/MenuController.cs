@@ -23,6 +23,7 @@ namespace Nocxur.UI
         private Button continueButton;
         private SpriteFactory.SpriteSet menuSprites;
         private Image fadeImage;
+        private Image menuGlow;
         private float fadeAlpha = 1f;
 
         private static string T(string key) => Localization.T(key);
@@ -58,6 +59,27 @@ namespace Nocxur.UI
                 bgImg.preserveAspect = false;
             }
             
+            var glowTex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            for (int gy = 0; gy < 64; gy++)
+            {
+                for (int gx = 0; gx < 64; gx++)
+                {
+                    float gd = Mathf.Sqrt((gx - 32f) * (gx - 32f) + (gy - 32f) * (gy - 32f)) / 32f;
+                    float ga = Mathf.Clamp01(1f - gd);
+                    glowTex.SetPixel(gx, gy, new Color(1f, 0.62f, 0.25f, ga * ga * 0.55f));
+                }
+            }
+            glowTex.Apply();
+            var glowGo = new GameObject("FireGlow");
+            glowGo.transform.SetParent(bg.transform, false);
+            menuGlow = glowGo.AddComponent<Image>();
+            menuGlow.sprite = Sprite.Create(glowTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f), 100f);
+            menuGlow.color = Color.white;
+            menuGlow.raycastTarget = false;
+            menuGlow.rectTransform.anchorMin = new Vector2(0.09f, 0.16f);
+            menuGlow.rectTransform.anchorMax = new Vector2(0.09f, 0.16f);
+            menuGlow.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            menuGlow.rectTransform.sizeDelta = new Vector2(260f, 190f);
             var card = UiFactory.CenterPanel(bg.transform, "MenuCard", 1150f, 1000f);
             var cardImg = card.GetComponent<Image>();
             if (cardImg != null) cardImg.color = new Color(0.05f, 0.06f, 0.12f, 0.82f);
@@ -120,6 +142,11 @@ namespace Nocxur.UI
                 fadeAlpha = Mathf.Max(0f, fadeAlpha - Time.deltaTime * 2.2f);
                 fadeImage.color = new Color(0f, 0f, 0f, fadeAlpha);
                 if (fadeAlpha <= 0f) fadeImage.gameObject.SetActive(false);
+            }
+            if (menuGlow != null)
+            {
+                float pulse = 0.82f + 0.18f * Mathf.Sin(Time.time * 7f);
+                menuGlow.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
             }
         }
 

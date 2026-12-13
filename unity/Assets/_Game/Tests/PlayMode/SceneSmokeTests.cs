@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -98,6 +99,35 @@ namespace Nocxur.PlayModeTests
             var scroll = Object.FindObjectOfType<ScrollRect>();
             Assert.IsNotNull(scroll, "panel scroll rect not found");
             Assert.Greater(scroll.content.rect.height, 1500f, "research content should grow past the viewport instead of compressing rows");
+        }
+
+        [UnityTest]
+        public IEnumerator BossBannerShowsAndEliteNamesLocalize()
+        {
+            yield return SceneManager.LoadSceneAsync("Arena");
+            ArenaController arena = null;
+            for (int frame = 0; frame < 600 && arena == null; frame++)
+            {
+                yield return null;
+                arena = Object.FindObjectOfType<ArenaController>();
+            }
+            Assert.IsNotNull(arena);
+            var arenaType = typeof(ArenaController);
+            var showMethod = arenaType.GetMethod("ShowBossBanner", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(showMethod);
+            showMethod.Invoke(arena, new object[] { "BOSS\nTest", Color.gold });
+            yield return null;
+            var bannerField = arenaType.GetField("bossBanner", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(bannerField);
+            var banner = bannerField.GetValue(arena) as Text;
+            Assert.IsNotNull(banner);
+            Assert.IsTrue(banner.gameObject.activeSelf);
+            Assert.AreEqual("BOSS\nTest", banner.text);
+            var eliteMethod = arenaType.GetMethod("EliteName", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(eliteMethod);
+            string eliteName = eliteMethod.Invoke(arena, new object[] { "eliteCharger" }) as string;
+            Assert.AreNotEqual("elite_ashKnight", eliteName);
+            Assert.Greater(eliteName.Length, 0);
         }
     }
 }
