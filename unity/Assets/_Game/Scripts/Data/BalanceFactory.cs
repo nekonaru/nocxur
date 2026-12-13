@@ -171,7 +171,7 @@ namespace Nocxur.Data
             {
                 new AreaData
                 {
-                    id = "hutanSenja", nightLength = 600f, chestKillEvery = 200, finalWaveCount = 30, scalingMul = 1f,
+                    id = "hutanSenja", nameKey = "area_hutanSenja", nightLength = 600f, chestKillEvery = 200, finalWaveCount = 30, scalingMul = 1f,
                     groundA = new Color(0.086f, 0.125f, 0.18f), groundB = new Color(0.063f, 0.094f, 0.141f),
                     bands = new[]
                     {
@@ -184,7 +184,7 @@ namespace Nocxur.Data
                 },
                 new AreaData
                 {
-                    id = "reruntuhanKristal", nightLength = 600f, chestKillEvery = 180, finalWaveCount = 36, scalingMul = 1.3f,
+                    id = "reruntuhanKristal", nameKey = "area_reruntuhan", nightLength = 600f, chestKillEvery = 180, finalWaveCount = 36, scalingMul = 1.3f,
                     groundA = new Color(0.141f, 0.102f, 0.2f), groundB = new Color(0.102f, 0.071f, 0.149f),
                     bands = new[]
                     {
@@ -196,7 +196,7 @@ namespace Nocxur.Data
                 },
                 new AreaData
                 {
-                    id = "danauCermin", nightLength = 600f, chestKillEvery = 160, finalWaveCount = 42, scalingMul = 1.55f,
+                    id = "danauCermin", nameKey = "area_danauCermin", nightLength = 600f, chestKillEvery = 160, finalWaveCount = 42, scalingMul = 1.55f,
                     groundA = new Color(0.07f, 0.14f, 0.17f), groundB = new Color(0.05f, 0.1f, 0.125f),
                     bands = new[]
                     {

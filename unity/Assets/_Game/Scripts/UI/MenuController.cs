@@ -126,7 +126,7 @@ namespace Nocxur.UI
             if (selectionText != null)
             {
                 var area = db.Area(save.selectedArea);
-                selectionText.text = $"{T("area")}: {T("area_" + save.selectedArea)} · {T("character")}: {save.selectedCharacter}";
+                selectionText.text = $"{T("area")}: {AreaDisplayName(save.selectedArea)} · {T("character")}: {save.selectedCharacter}";
                 if (area == null) selectionText.text = string.Empty;
             }
             if (continueButton != null)
@@ -208,7 +208,7 @@ namespace Nocxur.UI
                     int best = save.areaBest.TryGetValue(area.id, out int b) ? b : 0;
                     string status = !unlocked ? T("locked") : cleared ? T("cleared") + " · " + T("infinite") : "";
                     string bestText = best > 0 ? $"{T("best")}: {FormatTime(best)}" : "";
-                    string label = $"{T("area_" + area.id)}  {status} {bestText}";
+                    string label = $"{AreaDisplayName(area.id)}  {status} {bestText}";
                     var btn = UiFactory.MakeButton(list, label, () =>
                     {
                         SessionConfig.AreaId = area.id;
@@ -218,6 +218,13 @@ namespace Nocxur.UI
                     btn.interactable = unlocked;
                 }
             });
+        }
+
+        private string AreaDisplayName(string areaId)
+        {
+            foreach (var a in db.areas)
+                if (a.id == areaId && !string.IsNullOrEmpty(a.nameKey)) return T(a.nameKey);
+            return T("area_" + areaId);
         }
 
         private static string FormatTime(int sec)

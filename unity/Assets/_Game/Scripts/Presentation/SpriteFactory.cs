@@ -554,19 +554,19 @@ namespace Nocxur.Presentation
             return spr;
         }
 
-        private static void DrawPine(Texture2D tex, int x, int topY)
+        private static void DrawPine(Texture2D tex, int x, int baseY)
         {
             Color c = new Color(0.04f, 0.08f, 0.16f, 1f);
-            int baseY = 40;
-            FillRectPx(tex, x - 1, baseY, 3, topY - baseY + 30, c);
+            FillRectPx(tex, x - 1, baseY, 3, 12, c);
             for (int layer = 0; layer < 3; layer++)
             {
-                int ly = topY + layer * 22;
-                int half = 6 + layer * 5;
-                for (int row = 0; row < 16; row++)
+                int tierBase = baseY + 8 + layer * 16;
+                int tierH = 22;
+                int baseHalf = 16 - layer * 4;
+                for (int dy = 0; dy < tierH; dy++)
                 {
-                    int curHalf = Mathf.Max(1, half - row / 2);
-                    FillRectPx(tex, x - curHalf, ly + row, curHalf * 2 + 1, 1, c);
+                    int half = Mathf.Max(1, Mathf.RoundToInt(baseHalf * (tierH - dy) / (float)tierH));
+                    FillRectPx(tex, x - half, tierBase + dy, half * 2 + 1, 1, c);
                 }
             }
         }
@@ -614,29 +614,29 @@ namespace Nocxur.Presentation
                     Plot(tex, x, y, new Color(0.043f * n, 0.07f * n, 0.125f * n));
                 }
             }
-            DrawPine(tex, 36, 150);
-            DrawPine(tex, 72, 176);
-            DrawPine(tex, 452, 158);
-            DrawPine(tex, 480, 136);
+            DrawPine(tex, 36, 38);
+            DrawPine(tex, 74, 42);
+            DrawPine(tex, 448, 40);
+            DrawPine(tex, 482, 44);
             for (int i = 0; i < 260; i++)
             {
                 float a = rng.Range(0f, 6.283f);
                 float d = rng.Next() * 54f;
-                int gx = 256 + Mathf.RoundToInt(Mathf.Cos(a) * d);
+                int gx = 84 + Mathf.RoundToInt(Mathf.Cos(a) * d);
                 int gy = 46 + Mathf.RoundToInt(Mathf.Sin(a) * d * 0.55f);
                 if (gx < 0 || gy < 0 || gx >= w || gy >= h) continue;
                 Color pc = tex.GetPixel(gx, gy);
                 Plot(tex, gx, gy, Color.Lerp(pc, new Color(1f, 0.62f, 0.25f), 0.25f));
             }
-            LinePx(tex, 238, 42, 274, 48, new Color(0.43f, 0.29f, 0.12f), 3);
-            LinePx(tex, 238, 48, 274, 42, new Color(0.36f, 0.24f, 0.10f), 3);
-            FillRectPx(tex, 248, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
-            FillRectPx(tex, 251, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
-            FillRectPx(tex, 254, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
-            FillRectPx(tex, 255, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
-            DrawStickOn(tex, 196, 40, 74, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
-            DrawStickOn(tex, 256, 38, 70, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
-            DrawStickOn(tex, 316, 40, 74, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
+            LinePx(tex, 66, 42, 102, 48, new Color(0.43f, 0.29f, 0.12f), 3);
+            LinePx(tex, 66, 48, 102, 42, new Color(0.36f, 0.24f, 0.10f), 3);
+            FillRectPx(tex, 76, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
+            FillRectPx(tex, 79, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
+            FillRectPx(tex, 82, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
+            FillRectPx(tex, 83, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
+            DrawStickOn(tex, 32, 40, 74, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
+            DrawStickOn(tex, 84, 38, 70, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
+            DrawStickOn(tex, 136, 40, 74, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
         }

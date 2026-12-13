@@ -93,6 +93,7 @@ namespace Nocxur.Data
     public class AreaData
     {
         public string id;
+        public string nameKey;
         public float nightLength;
         public int chestKillEvery;
         public int finalWaveCount;
