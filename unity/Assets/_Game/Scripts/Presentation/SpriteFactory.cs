@@ -197,6 +197,12 @@ namespace Nocxur.Presentation
             "...KKKK...",
         };
 
+        private static void ClearTex(Texture2D tex)
+        {
+            var pixels = new Color[tex.width * tex.height];
+            tex.SetPixels(pixels);
+        }
+
         private static void Plot(Texture2D tex, int x, int y, Color c)
         {
             if (x < 0 || y < 0 || x >= tex.width || y >= tex.height) return;
@@ -350,6 +356,7 @@ namespace Nocxur.Presentation
         private static Sprite StickSprite(int w, int h, float ppu, Color main, Color accent, int pose, int bulk, string prop, float lean = 0f, bool crown = false)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            ClearTex(tex);
             DrawStickOn(tex, w * 0.5f, h * 0.06f, h * 0.88f, main, accent, pose, bulk, prop, lean, crown);
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu);
@@ -359,6 +366,7 @@ namespace Nocxur.Presentation
         {
             const int w = 24, h = 16;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            ClearTex(tex);
             var white = Color.white;
             int cy = h / 2;
             switch (element)
@@ -428,6 +436,7 @@ namespace Nocxur.Presentation
             if (ringSpriteCache != null) return ringSpriteCache;
             const int s = 64;
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            ClearTex(tex);
             CirclePx(tex, s / 2, s / 2, 26, Color.white, 4);
             CirclePx(tex, s / 2, s / 2, 18, new Color(1f, 1f, 1f, 0.5f), 2);
             tex.Apply();
@@ -439,6 +448,7 @@ namespace Nocxur.Presentation
         {
             const int s = 16;
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            ClearTex(tex);
             switch (kind)
             {
                 case "heart":
@@ -634,9 +644,9 @@ namespace Nocxur.Presentation
             FillRectPx(tex, 79, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
             FillRectPx(tex, 82, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
             FillRectPx(tex, 83, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
-            DrawStickOn(tex, 32, 40, 74, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
-            DrawStickOn(tex, 84, 38, 70, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
-            DrawStickOn(tex, 136, 40, 74, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
+            DrawStickOn(tex, 32, 40, 48, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
+            DrawStickOn(tex, 84, 38, 46, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
+            DrawStickOn(tex, 136, 40, 48, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
         }

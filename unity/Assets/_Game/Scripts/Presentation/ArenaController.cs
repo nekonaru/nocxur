@@ -1363,6 +1363,7 @@ namespace Nocxur.Presentation
                 iconGo.transform.SetParent(btn.transform, false);
                 var iconImg = iconGo.AddComponent<Image>();
                 iconImg.sprite = CardIcon(captured);
+                iconImg.color = CardIconColor(captured);
                 iconImg.raycastTarget = false;
                 iconImg.rectTransform.anchorMin = new Vector2(0f, 1f);
                 iconImg.rectTransform.anchorMax = new Vector2(0f, 1f);
@@ -1387,6 +1388,15 @@ namespace Nocxur.Presentation
             }, 60f);
             void _unused() { }
             _unused();
+        }
+
+        private Color CardIconColor(Card card)
+        {
+            if (card.kind == "passive" || card.kind == "heal" || card.kind == "blessing") return Color.white;
+            string weaponId = card.kind == "fusion" ? card.aId : card.weapon;
+            var wd = weaponId != null ? db.Weapon(weaponId) : null;
+            ElementId el = wd != null ? wd.element : card.fusionElement;
+            return ElementColor(el);
         }
 
         private Sprite CardIcon(Card card)
