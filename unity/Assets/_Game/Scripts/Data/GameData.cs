@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Nocxur.Data
 {
     public enum ElementId { None, Fire, Water, Earth, Wind, Lightning, Light, Steam, Lava, Solar, EmberStorm, Ice, Storm, Crystal, Tempest }
-    public enum WeaponForm { Projectile, Orbit, Chain, Aura, Mine }
-    public enum EnemyBehavior { Chase, Zigzag, Ranged, Charger, Boss }
+    public enum WeaponForm { Projectile, Orbit, Chain, Aura, Mine, Mortar }
+    public enum EnemyBehavior { Chase, Zigzag, Ranged, Charger, Boss, Weave }
 
     [Serializable]
     public class EnemyData
@@ -63,6 +63,7 @@ namespace Nocxur.Data
         public int projectileAdd;
         public float critChance;
         public float lifesteal;
+        public float xpMul;
     }
 
     [Serializable]

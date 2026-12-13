@@ -92,6 +92,8 @@ namespace Nocxur.Sim
     {
         public int id; public float x, y, vx, vy, damage, life, radius; public int pierce;
         public int bounce;
+        public bool mortar;
+        public float explodeRadius;
         public ElementId element; public HashSet<int> hitIds = new HashSet<int>();
     }
 
@@ -131,7 +133,7 @@ namespace Nocxur.Sim
 
     public sealed class PlayerStats
     {
-        public float maxHp, speed, magnet, damageMul, cooldownMul, armor, regen, areaMul, durationMul, critChance, luck, lifesteal;
+        public float maxHp, speed, magnet, damageMul, cooldownMul, armor, regen, areaMul, durationMul, critChance, luck, lifesteal, xpMul;
         public int projectileAdd;
     }
 
@@ -258,7 +260,7 @@ namespace Nocxur.Sim
             float maxHpAdd = MetaMods["maxHp"], speedMul = 1f + MetaMods["speedMul"], magnetMul = 1f + MetaMods["magnetMul"];
             float damageMul = 1f + MetaMods["damageMul"], cooldownAdd = 0f;
             float armor = Character.armor + MetaMods["armor"], regen = MetaMods["regen"];
-            float passiveCrit = 0f, passiveLifesteal = 0f;
+            float passiveCrit = 0f, passiveLifesteal = 0f, passiveXpMul = 0f;
             float areaMul = 1f, durationMul = 1f + MetaMods["durationMul"];
             int projectileAdd = 0;
             foreach (var kv in Passives)
@@ -278,6 +280,7 @@ namespace Nocxur.Sim
                 projectileAdd += p.projectileAdd * lv;
                 passiveCrit += p.critChance * lv;
                 passiveLifesteal += p.lifesteal * lv;
+                passiveXpMul += p.xpMul * lv;
             }
             if (Character.passiveAreaPer5Levels != 0f)
                 areaMul += Character.passiveAreaPer5Levels * (Level / 5);
@@ -305,6 +308,7 @@ namespace Nocxur.Sim
                 critChance = StatRules.Resolve("critChance", 0.05f + MetaMods["luck"] + passiveCrit, 0f, 1f),
                 luck = 1f + MetaMods["luck"],
                 lifesteal = StatRules.Resolve("lifesteal", passiveLifesteal, 0f, 1f),
+                xpMul = 1f + passiveXpMul,
             };
         }
 
@@ -632,6 +636,7 @@ namespace Nocxur.Sim
                 case "galeAura": damage *= 2.1f; area *= 1.5f; radius *= 1.5f; break;
                 case "dawnChain": damage *= 1.8f; cooldown *= 0.65f; break;
                 case "emberMine": damage *= 1.9f; break;
+                case "cometMortar": damage *= 1.9f; area *= 1.3f; radius *= 1.3f; break;
             }
         }
 
@@ -737,6 +742,34 @@ namespace Nocxur.Sim
                         if (Mines.Count > CapMines) Mines.RemoveAt(0);
                     }
                 }
+                else if (wdata.form == WeaponForm.Mortar)
+                {
+                    if (owned.timer <= 0f)
+                    {
+                        owned.timer = w.cooldown;
+                        var target = NearestEnemy(PlayerX, PlayerY, 900f);
+                        if (target != null && Projectiles.Count < CapProjectiles)
+                        {
+                            float dist = (float)Math.Sqrt((target.x - PlayerX) * (target.x - PlayerX) + (target.y - PlayerY) * (target.y - PlayerY));
+                            if (dist < 1f) dist = 1f;
+                            float baseAngle = (float)Math.Atan2(target.y - PlayerY, target.x - PlayerX);
+                            for (int i = 0; i < w.count; i++)
+                            {
+                                float a = baseAngle + (i - (w.count - 1) / 2f) * 0.12f;
+                                float travel = Math.Min(Math.Max(dist / wdata.speed, 0.3f), wdata.life * stats.durationMul);
+                                Projectiles.Add(new Projectile
+                                {
+                                    id = NextId(), x = PlayerX, y = PlayerY,
+                                    vx = (float)Math.Cos(a) * wdata.speed,
+                                    vy = (float)Math.Sin(a) * wdata.speed,
+                                    damage = w.damage, pierce = 0, element = w.element,
+                                    life = travel, radius = 10f, mortar = true,
+                                    explodeRadius = w.radius,
+                                });
+                            }
+                        }
+                    }
+                }
             }
 
             // Mine triggers
@@ -751,6 +784,7 @@ namespace Nocxur.Sim
                 if (!Mines.Contains(mine)) continue;
                 Mines.Remove(mine);
                 if (mine.life <= 0f) continue;
+                Log.Add("explode");
                 foreach (var e in EnemiesWithin(mine.x, mine.y, mine.radius))
                     DamageEnemy(e, mine.damage, mine.element, stats);
                 if (mine.evolved)
@@ -786,7 +820,14 @@ namespace Nocxur.Sim
 
                 if (!locked)
                 {
-                    if (e.behavior == EnemyBehavior.Zigzag)
+                    if (e.behavior == EnemyBehavior.Weave)
+                {
+                    float weavePerp = (float)Math.Sin(Time * 5f + e.seedPhase) * 1.5f;
+                    float weaveSurge = 1f + (float)Math.Sin(Time * 2.2f + e.seedPhase) * 0.25f;
+                    e.x += (ux - uy * weavePerp) * e.speed * weaveSurge * speedMul * dt;
+                    e.y += (uy + ux * weavePerp) * e.speed * weaveSurge * speedMul * dt;
+                }
+                else if (e.behavior == EnemyBehavior.Zigzag)
                     {
                         float perp = (float)Math.Sin(Time * 3f + e.seedPhase) * 0.8f;
                         e.x += (ux - uy * perp) * e.speed * speedMul * dt;
@@ -930,6 +971,12 @@ namespace Nocxur.Sim
                     AddText(PlayerX, PlayerY - 26f, dmg, "#ff7a7a");
                     hitInvulnTimer = Character.hitInvuln > 0f ? Character.hitInvuln : 0.35f;
                     if (HasRelic("thornWard")) DamageEnemy(e, 20f * RelicMul("thornWard"), ElementId.Light, stats, true);
+                    if (HasRelic("frostWard"))
+                    {
+                        float frostMul = RelicMul("frostWard");
+                        foreach (var near in EnemiesWithin(PlayerX, PlayerY, 220f))
+                            near.hindered = Math.Max(near.hindered, 1.5f * frostMul);
+                    }
                     if (HasRelic("secondWind") && PlayerHp <= stats.maxHp * 0.25f && !SecondWindUsed)
                     {
                         SecondWindUsed = true;
@@ -1199,7 +1246,7 @@ namespace Nocxur.Sim
                     {
                         var a = bucket[i];
                         var b = bucket[j];
-                        if (a.dead || b.dead) continue;
+                        if (a.dead || b.dead || a.behavior == EnemyBehavior.Weave || b.behavior == EnemyBehavior.Weave) continue;
                         float dx = b.x - a.x;
                         float dy = b.y - a.y;
                         float minDist = a.radius + b.radius;
@@ -1226,6 +1273,18 @@ namespace Nocxur.Sim
             foreach (var pr in Projectiles)
             {
                 pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+                if (pr.mortar)
+                {
+                    if (pr.life <= 0f)
+                    {
+                        float er = pr.explodeRadius > 0f ? pr.explodeRadius : 80f;
+                        foreach (var e in EnemiesWithin(pr.x, pr.y, er))
+                            DamageEnemy(e, pr.damage, pr.element, stats);
+                        AddText(pr.x, pr.y - 20f, pr.damage, "#ffb35e");
+                        Log.Add("explode");
+                    }
+                    continue;
+                }
                 foreach (var e in Enemies)
                 {
                     if (e.dead || pr.hitIds.Contains(e.id)) continue;
@@ -1383,6 +1442,8 @@ namespace Nocxur.Sim
         public void GainXp(int amount)
         {
             if (HasRelic("xpSurge")) amount = (int)Math.Round(amount * (1f + 0.1f * RelicMul("xpSurge")));
+            float xpMulNow = PlayerStats().xpMul;
+            amount = (int)Math.Round(amount * (xpMulNow > 0f ? xpMulNow : 1f));
             Xp += amount;
             if (Xp >= XpNext)
             {

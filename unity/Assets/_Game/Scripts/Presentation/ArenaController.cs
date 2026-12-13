@@ -86,6 +86,9 @@ namespace Nocxur.Presentation
         private float fadeAlpha = 1f;
         private Image hurtVignette;
         private float hurtFlash;
+        private float shakeMag;
+        private int lastSeenTextId;
+        private float lastHitSoundAt = -1f;
         private float lastHpView = 100f;
         private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
@@ -661,6 +664,7 @@ namespace Nocxur.Presentation
                 else if (entry == "levelup") sound.LevelUp();
                 else if (entry == "boss:spawn" || entry.StartsWith("elite:") || entry == "finalWave:spawn") sound.BossAlarm();
                 else if (entry == "merchant:spawn") sound.Pickup();
+                else if (entry == "explode" || entry == "bomber:explode") shakeMag = Mathf.Max(shakeMag, 0.22f);
             }
             lastLogIndex = sim.Log.Count;
             if (sim.PlayerHp < lastHp - 1f) sound.Hurt();
@@ -844,6 +848,19 @@ namespace Nocxur.Presentation
 
         private void UpdateDamageTexts()
         {
+            if (sim.Texts.Count > 0)
+            {
+                int newestId = sim.Texts[sim.Texts.Count - 1].id;
+                if (newestId > lastSeenTextId)
+                {
+                    lastSeenTextId = newestId;
+                    if (Time.time - lastHitSoundAt > 0.11f)
+                    {
+                        lastHitSoundAt = Time.time;
+                        sound.Hit();
+                    }
+                }
+            }
             for (int i = 0; i < damageTexts.Count; i++)
             {
                 var label = damageTexts[i];
@@ -953,6 +970,12 @@ namespace Nocxur.Presentation
             {
                 Vector3 target = new Vector3(p.x, p.y, -10f);
                 cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                shakeMag = Mathf.Max(0f, shakeMag - Time.deltaTime * 1.4f);
+                if (shakeMag > 0.01f)
+                {
+                    Vector2 off = Random.insideUnitCircle * shakeMag * 0.35f;
+                    cam.transform.position += new Vector3(off.x, off.y, 0f);
+                }
                 if (groundQuad != null)
                 {
                     float tile = 40f / 12f / 2f;
@@ -1006,6 +1029,7 @@ namespace Nocxur.Presentation
                 sr.sortingOrder = 5;
                 Color tint = e.type == "boss" ? new Color(1f, 0.85f, 0.85f)
                     : e.type == "shadow" ? new Color(0.75f, 0.7f, 0.95f)
+                    : e.type == "wisp" ? new Color(0.55f, 0.9f, 1f)
                     : e.type == "bat" || e.type == "eliteBatQueen" ? new Color(0.9f, 0.8f, 0.8f)
                     : e.type == "archer" || e.type == "eliteSummoner" ? new Color(0.85f, 0.95f, 0.85f)
                     : new Color(0.92f, 0.88f, 0.85f);
@@ -1166,6 +1190,7 @@ namespace Nocxur.Presentation
             {
                 hurtFlash = Mathf.Min(1f, hurtFlash + 0.55f);
                 if (save.settings.vibration) Handheld.Vibrate();
+                shakeMag = Mathf.Max(shakeMag, 0.3f);
             }
             lastHpView = sim.PlayerHp;
             hurtFlash = Mathf.Max(0f, hurtFlash - Time.deltaTime * 1.6f);
@@ -1571,7 +1596,11 @@ namespace Nocxur.Presentation
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && sim != null && sim.State == SimState.Running) WriteRestorePoint();
+            if (paused && sim != null && sim.State == SimState.Running)
+            {
+                WriteRestorePoint();
+                TogglePause();
+            }
         }
 
         private void OnApplicationQuit()

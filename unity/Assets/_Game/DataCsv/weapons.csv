@@ -12,3 +12,4 @@ stoneChain,Earth,Chain,16,1.8,3,0,1,0,0,330,3,0,0,0,0,moonArmor,evo_mountainChai
 galeAura,Wind,Aura,6,0.7,1,99,1.5,0,0,0,0,95,0,0,0,windBoots,evo_skyCyclone
 dawnChain,Light,Chain,11,1.5,4,0,1,0,0,360,4,0,0,0,0,dawnLeaf,evo_dawnVerdict
 emberMine,Fire,Mine,26,2.4,1,0,1.4,0,14,0,0,66,0,0,46,oldCrystal,evo_hellforgeField
+cometMortar,Fire,Mortar,30,2.6,1,0,1.2,430,1.6,0,0,80,0,0,0,fireGauntlet,evo_cometFall

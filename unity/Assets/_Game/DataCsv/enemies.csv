@@ -11,3 +11,4 @@ eliteBatQueen,360,200,14,0,26,Zigzag,0,0,True,elite_batQueen,0
 boss,4000,100,25,0,46,Boss,0,0,False,,0
 spitter,20,110,10,3,13,Ranged,340,3.4,False,,0
 brute,220,70,20,6,26,Chase,0,0,False,,3
+wisp,10,250,8,3,11,Weave,0,0,False,,0

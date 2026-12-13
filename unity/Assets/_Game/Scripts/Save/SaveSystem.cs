@@ -117,6 +117,12 @@ namespace Nocxur.Save
                     var save = Deserialize(File.ReadAllText(SavePath));
                     if (save != null) return save;
                 }
+                string backupPath = SavePath + ".bak";
+                if (File.Exists(backupPath))
+                {
+                    var backup = Deserialize(File.ReadAllText(backupPath));
+                    if (backup != null) return backup;
+                }
             }
             catch (Exception e)
             {
@@ -131,7 +137,12 @@ namespace Nocxur.Save
             {
                 string tmp = SavePath + ".tmp";
                 File.WriteAllText(tmp, Serialize(save));
-                if (File.Exists(SavePath)) File.Delete(SavePath);
+                if (File.Exists(SavePath))
+                {
+                    string current = File.ReadAllText(SavePath);
+                    if (Deserialize(current) != null) File.Copy(SavePath, SavePath + ".bak", true);
+                    File.Delete(SavePath);
+                }
                 File.Move(tmp, SavePath);
             }
             catch (Exception e)

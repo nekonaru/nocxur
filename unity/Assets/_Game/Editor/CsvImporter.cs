@@ -140,6 +140,7 @@ namespace Nocxur.EditorTools
                 entry.projectileAdd = I(parts, h, "projectileAdd", entry.projectileAdd);
                 entry.critChance = F(parts, h, "critChance", entry.critChance);
                 entry.lifesteal = F(parts, h, "lifesteal", entry.lifesteal);
+                entry.xpMul = F(parts, h, "xpMul", entry.xpMul);
                 if (!list.Exists(p => p.id == id)) list.Add(entry);
             }
             db.passives = list.ToArray();

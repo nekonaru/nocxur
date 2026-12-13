@@ -246,7 +246,7 @@ namespace Nocxur.Presentation
             switch (type)
             {
                 case "boss": return set.boss;
-                case "bat": case "eliteBatQueen": return set.bat;
+                case "bat": case "wisp": case "eliteBatQueen": return set.bat;
                 case "golem": case "eliteTank": return set.golem;
                 case "archer": case "eliteSummoner": return set.archer;
                 case "charger": case "eliteCharger": return set.charger;
