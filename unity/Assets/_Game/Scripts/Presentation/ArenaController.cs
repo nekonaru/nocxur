@@ -1462,8 +1462,6 @@ namespace Nocxur.Presentation
                 iconImg.color = CardIconColor(captured);
                 var btnImg = btn.GetComponent<Image>();
                 if (btnImg != null) btnImg.color = Color.Lerp(UiFactory.ButtonBg, CardIconColor(captured), 0.35f);
-                var btnImg = btn.GetComponent<Image>();
-                if (btnImg != null) btnImg.color = Color.Lerp(UiFactory.ButtonBg, CardIconColor(captured), 0.35f);
                 iconImg.raycastTarget = false;
                 iconImg.rectTransform.anchorMin = new Vector2(0f, 1f);
                 iconImg.rectTransform.anchorMax = new Vector2(0f, 1f);
