@@ -27,11 +27,11 @@ namespace Nocxur.Presentation
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) x += 1f;
                 if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
                 if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
-                if (kb.spaceKey.isPressed || kb.shiftKey.isPressed) DashHeld = true;
-                else if (!TouchDashHeld) DashHeld = false;
+                DashHeld = (kb.spaceKey.isPressed || kb.shiftKey.isPressed) || TouchDashHeld;
                 if (kb.fKey.wasPressedThisFrame || kb.qKey.wasPressedThisFrame) UltimatePressed = true;
                 if (kb.escapeKey.wasPressedThisFrame) PausePressed = true;
             }
+            if (kb == null) DashHeld = TouchDashHeld;
             if (stick != null && stick.active)
             {
                 if (Mathf.Abs(stick.dx) > 0.12f) x = stick.dx;

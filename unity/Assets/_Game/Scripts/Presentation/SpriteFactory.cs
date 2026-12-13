@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Nocxur.Data;
 
 namespace Nocxur.Presentation
 {
@@ -160,56 +161,525 @@ namespace Nocxur.Presentation
         public sealed class SpriteSet
         {
             public Sprite lira, brann, sefa, shadow, bat, golem, archer, charger, boss, lantern;
+            public Sprite brute, bomber, spitter, splitter;
+            public Sprite[] liraWalk, brannWalk, sefaWalk;
             public Sprite chest, potion;
             public readonly Dictionary<string, Sprite[]> animSide = new Dictionary<string, Sprite[]>();
             public readonly Dictionary<string, Sprite[]> animFront = new Dictionary<string, Sprite[]>();
+            public readonly Dictionary<ElementId, Sprite> elementSprites = new Dictionary<ElementId, Sprite>();
+            public readonly Dictionary<string, Sprite> passiveIcons = new Dictionary<string, Sprite>();
             public bool cc0Loaded;
+        }
+
+        private static Sprite ringSpriteCache;
+
+        private static readonly string[] ChestMap =
+        {
+            ".KKKKKKKKKK.",
+            "KGGGGGGGGGGK",
+            "KGGKDDDDKGGK",
+            ".KKKKKKKKKK.",
+            ".KDDDDDDDDK.",
+            ".KDKKKKKKDK.",
+            ".KDDDDDDDDK.",
+            "..KKKKKKKK..",
+        };
+
+        private static readonly string[] PotionMap =
+        {
+            "....GG....",
+            "...G..G...",
+            "...KGGK...",
+            "..KFFFFK..",
+            ".KFFFFFFK.",
+            ".KFGGGFFK.",
+            "..KFFFFK..",
+            "...KKKK...",
+        };
+
+        private static void Plot(Texture2D tex, int x, int y, Color c)
+        {
+            if (x < 0 || y < 0 || x >= tex.width || y >= tex.height) return;
+            tex.SetPixel(x, y, c);
+        }
+
+        private static void FillRectPx(Texture2D tex, int x, int y, int w, int h, Color c)
+        {
+            for (int yy = y; yy < y + h; yy++)
+                for (int xx = x; xx < x + w; xx++)
+                    Plot(tex, xx, yy, c);
+        }
+
+        private static void LinePx(Texture2D tex, int x0, int y0, int x1, int y1, Color c, int thick = 1)
+        {
+            int dx = Mathf.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+            int dy = -Mathf.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+            int err = dx + dy;
+            while (true)
+            {
+                for (int oy = 0; oy < thick; oy++)
+                    for (int ox = 0; ox < thick; ox++)
+                        Plot(tex, x0 + ox, y0 + oy, c);
+                if (x0 == x1 && y0 == y1) break;
+                int e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x0 += sx; }
+                if (e2 <= dx) { err += dx; y0 += sy; }
+            }
+        }
+
+        private static void CirclePx(Texture2D tex, int cx, int cy, int r, Color c, int thick = 1, bool filled = false)
+        {
+            for (int y = cy - r - thick; y <= cy + r + thick; y++)
+            {
+                for (int x = cx - r - thick; x <= cx + r + thick; x++)
+                {
+                    float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+                    if (filled ? d <= r : (d <= r && d >= r - thick)) Plot(tex, x, y, c);
+                }
+            }
+        }
+
+        private static void DrawStickOn(Texture2D tex, float cx, float baseY, float height, Color main, Color accent, int pose, int bulk, string prop, float lean = 0f, bool crown = false)
+        {
+            float h = height;
+            float hipY = baseY + h * 0.42f;
+            float shY = baseY + h * 0.62f;
+            float headR = h * 0.13f * (1f + bulk * 0.10f);
+            float headX = cx + lean * h + (prop == "lean" ? h * 0.05f : 0f);
+            float headY = baseY + h * 0.82f;
+            if (prop == "longneck") headY += h * 0.09f;
+            float neckY = headY + headR;
+            int thick = Mathf.Max(1, Mathf.RoundToInt(h * (0.05f + bulk * 0.02f)));
+            Color dark = new Color(0.08f, 0.06f, 0.12f, 1f);
+            float swing = pose == 0 ? h * 0.15f : -h * 0.13f;
+            float liftL = pose == 1 ? h * 0.07f : 0f;
+            float liftR = pose == 0 ? h * 0.07f : 0f;
+            LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx - h * 0.10f + swing * 0.4f), Mathf.RoundToInt(baseY + h * 0.03f + liftL), main, thick);
+            LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx + h * 0.10f - swing * 0.4f), Mathf.RoundToInt(baseY + h * 0.03f + liftR), main, thick);
+            LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx), Mathf.RoundToInt(neckY), main, thick);
+            if (bulk >= 2)
+            {
+                LinePx(tex, Mathf.RoundToInt(cx - h * 0.05f), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx - h * 0.05f), Mathf.RoundToInt(neckY), main, thick);
+                LinePx(tex, Mathf.RoundToInt(cx + h * 0.05f), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx + h * 0.05f), Mathf.RoundToInt(neckY), main, thick);
+            }
+            if (prop == "longneck")
+                LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(headX), Mathf.RoundToInt(headY + headR * 0.4f), main, thick);
+            float handLy = hipY + h * 0.05f - swing * 0.45f;
+            float handRy = hipY + h * 0.05f + swing * 0.45f;
+            float handLx = cx - h * 0.20f, handRx = cx + h * 0.20f;
+            LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(handLx), Mathf.RoundToInt(handLy), main, thick);
+            LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(handRx), Mathf.RoundToInt(handRy), main, thick);
+            LinePx(tex, Mathf.RoundToInt(headX - headR * 1.15f), Mathf.RoundToInt(neckY + h * 0.02f), Mathf.RoundToInt(headX + headR * 0.55f), Mathf.RoundToInt(neckY), accent, thick);
+            LinePx(tex, Mathf.RoundToInt(headX - headR * 1.15f), Mathf.RoundToInt(neckY + h * 0.02f), Mathf.RoundToInt(headX - headR * 1.5f), Mathf.RoundToInt(neckY + h * 0.10f), accent, thick);
+            CirclePx(tex, Mathf.RoundToInt(headX), Mathf.RoundToInt(headY), Mathf.RoundToInt(headR), main, thick);
+            Plot(tex, Mathf.RoundToInt(headX + headR * 0.45f), Mathf.RoundToInt(headY), dark);
+            Plot(tex, Mathf.RoundToInt(headX + headR * 0.45f), Mathf.RoundToInt(headY) - 1, dark);
+            Plot(tex, Mathf.RoundToInt(headX - headR * 0.1f), Mathf.RoundToInt(headY), dark);
+            Plot(tex, Mathf.RoundToInt(headX - headR * 0.1f), Mathf.RoundToInt(headY) - 1, dark);
+            if (crown)
+            {
+                int cyTop = Mathf.RoundToInt(headY + headR * 0.85f);
+                int cw = Mathf.RoundToInt(headR * 1.5f);
+                int chx = Mathf.RoundToInt(headX);
+                Color gold = new Color(1f, 0.85f, 0.3f, 1f);
+                int bandH = Mathf.Max(2, Mathf.RoundToInt(h * 0.05f));
+                FillRectPx(tex, chx - cw / 2, cyTop, cw, bandH, gold);
+                for (int i = -1; i <= 1; i++)
+                    FillRectPx(tex, chx + i * cw / 3 - 1, cyTop + bandH, 3, Mathf.Max(2, Mathf.RoundToInt(h * 0.06f)), gold);
+            }
+            if (prop == "staff")
+            {
+                int topX = Mathf.RoundToInt(handRx + h * 0.05f);
+                int topY = Mathf.RoundToInt(headY + headR * 1.4f);
+                LinePx(tex, Mathf.RoundToInt(handRx), Mathf.RoundToInt(handRy), topX, topY, accent, thick);
+                FillRectPx(tex, topX - 1, topY - Mathf.RoundToInt(h * 0.06f), 3, Mathf.Max(3, Mathf.RoundToInt(h * 0.13f)), accent);
+                FillRectPx(tex, topX - Mathf.RoundToInt(h * 0.06f), topY - 1, Mathf.Max(3, Mathf.RoundToInt(h * 0.13f)), 3, accent);
+            }
+            else if (prop == "shield")
+            {
+                int swd = Mathf.Max(4, Mathf.RoundToInt(h * 0.24f));
+                int shd = Mathf.Max(5, Mathf.RoundToInt(h * 0.32f));
+                FillRectPx(tex, Mathf.RoundToInt(handLx) - swd / 2, Mathf.RoundToInt(handLy) - shd / 2, swd, shd, accent);
+                FillRectPx(tex, Mathf.RoundToInt(handLx) - 1, Mathf.RoundToInt(handLy) - 1, 3, 3, main);
+            }
+            else if (prop == "daggers")
+            {
+                LinePx(tex, Mathf.RoundToInt(handLx), Mathf.RoundToInt(handLy), Mathf.RoundToInt(handLx - h * 0.10f), Mathf.RoundToInt(handLy + h * 0.04f), accent, thick);
+                LinePx(tex, Mathf.RoundToInt(handRx), Mathf.RoundToInt(handRy), Mathf.RoundToInt(handRx + h * 0.10f), Mathf.RoundToInt(handRy + h * 0.04f), accent, thick);
+            }
+            else if (prop == "bow")
+            {
+                int bx = Mathf.RoundToInt(handRx + h * 0.07f);
+                int by = Mathf.RoundToInt(handRy);
+                int br = Mathf.Max(3, Mathf.RoundToInt(h * 0.15f));
+                for (int a = -60; a <= 60; a += 10)
+                {
+                    float rad = a * Mathf.PI / 180f;
+                    Plot(tex, bx + Mathf.RoundToInt(Mathf.Cos(rad) * br * 0.5f), by + Mathf.RoundToInt(Mathf.Sin(rad) * br), accent);
+                }
+                LinePx(tex, bx, by - br, bx, by + br, main, 1);
+            }
+            else if (prop == "wings")
+            {
+                float flap = pose == 0 ? h * 0.05f : -h * 0.03f;
+                LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(cx - h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), main, thick);
+                LinePx(tex, Mathf.RoundToInt(cx - h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), Mathf.RoundToInt(cx - h * 0.27f), Mathf.RoundToInt(shY - h * 0.08f + flap), main, thick);
+                LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(cx + h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), main, thick);
+                LinePx(tex, Mathf.RoundToInt(cx + h * 0.34f), Mathf.RoundToInt(shY + h * 0.14f + flap), Mathf.RoundToInt(cx + h * 0.27f), Mathf.RoundToInt(shY - h * 0.08f + flap), main, thick);
+            }
+            else if (prop == "horns")
+            {
+                LinePx(tex, Mathf.RoundToInt(headX - headR * 0.7f), Mathf.RoundToInt(headY + headR * 0.6f), Mathf.RoundToInt(headX - headR * 1.5f), Mathf.RoundToInt(headY + headR * 1.6f), main, thick);
+                LinePx(tex, Mathf.RoundToInt(headX + headR * 0.7f), Mathf.RoundToInt(headY + headR * 0.6f), Mathf.RoundToInt(headX + headR * 1.5f), Mathf.RoundToInt(headY + headR * 1.6f), main, thick);
+            }
+            else if (prop == "belly")
+            {
+                CirclePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY + h * 0.12f), Mathf.RoundToInt(h * 0.10f), accent, thick);
+                LinePx(tex, Mathf.RoundToInt(headX), Mathf.RoundToInt(headY + headR), Mathf.RoundToInt(headX + h * 0.05f), Mathf.RoundToInt(headY + headR + h * 0.10f), accent, thick);
+                Plot(tex, Mathf.RoundToInt(headX + h * 0.06f), Mathf.RoundToInt(headY + headR + h * 0.11f), new Color(1f, 0.7f, 0.2f, 1f));
+            }
+            else if (prop == "orb")
+            {
+                int topX = Mathf.RoundToInt(handRx + h * 0.04f);
+                int topY = Mathf.RoundToInt(headY + headR * 1.3f);
+                LinePx(tex, Mathf.RoundToInt(handRx), Mathf.RoundToInt(handRy), topX, topY, main, thick);
+                CirclePx(tex, topX, topY, Mathf.Max(2, Mathf.RoundToInt(h * 0.06f)), accent, thick);
+            }
+        }
+
+        private static Sprite StickSprite(int w, int h, float ppu, Color main, Color accent, int pose, int bulk, string prop, float lean = 0f, bool crown = false)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            DrawStickOn(tex, w * 0.5f, h * 0.06f, h * 0.88f, main, accent, pose, bulk, prop, lean, crown);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu);
+        }
+
+        private static Sprite MakeElementSprite(ElementId element)
+        {
+            const int w = 24, h = 16;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var white = Color.white;
+            int cy = h / 2;
+            switch (element)
+            {
+                case ElementId.Fire:
+                case ElementId.Lava:
+                case ElementId.EmberStorm:
+                    for (int x = 3; x < 21; x++)
+                    {
+                        int half = x < 10 ? 2 : (x < 15 ? 4 : 6 - (x - 14));
+                        if (half < 1) half = 1;
+                        FillRectPx(tex, x, cy - half, 1, half * 2 + 1, white);
+                    }
+                    FillRectPx(tex, 19, cy - 1, 3, 3, white);
+                    break;
+                case ElementId.Water:
+                case ElementId.Ice:
+                case ElementId.Steam:
+                    CirclePx(tex, 10, cy, 5, white, 5, true);
+                    LinePx(tex, 14, cy, 21, cy, white, 3);
+                    break;
+                case ElementId.Earth:
+                case ElementId.Crystal:
+                    FillRectPx(tex, 7, cy - 5, 10, 10, white);
+                    FillRectPx(tex, 10, cy - 7, 4, 14, white);
+                    break;
+                case ElementId.Wind:
+                    for (int a = 0; a < 360; a += 12)
+                    {
+                        float r = a * Mathf.PI / 180f;
+                        Plot(tex, 12 + Mathf.RoundToInt(Mathf.Cos(r) * 6), cy + Mathf.RoundToInt(Mathf.Sin(r) * 5), white);
+                    }
+                    Plot(tex, 19, cy, white);
+                    Plot(tex, 20, cy, white);
+                    break;
+                case ElementId.Lightning:
+                case ElementId.Storm:
+                case ElementId.Tempest:
+                    LinePx(tex, 20, cy + 5, 12, cy, white, 2);
+                    LinePx(tex, 12, cy, 14, cy - 1, white, 2);
+                    LinePx(tex, 14, cy - 1, 4, cy - 5, white, 2);
+                    break;
+                default:
+                    FillRectPx(tex, 3, cy - 1, 12, 3, white);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        int hh = 11 - i * 2;
+                        if (hh < 1) hh = 1;
+                        FillRectPx(tex, 15 + i, cy - 5 + i, 1, hh, white);
+                    }
+                    break;
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 24f);
+        }
+
+        public static Sprite ElementSprite(SpriteSet set, ElementId element)
+        {
+            if (set.elementSprites.TryGetValue(element, out var spr)) return spr;
+            spr = MakeElementSprite(element);
+            set.elementSprites[element] = spr;
+            return spr;
+        }
+
+        public static Sprite RingSprite()
+        {
+            if (ringSpriteCache != null) return ringSpriteCache;
+            const int s = 64;
+            var tex = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            CirclePx(tex, s / 2, s / 2, 26, Color.white, 4);
+            CirclePx(tex, s / 2, s / 2, 18, new Color(1f, 1f, 1f, 0.5f), 2);
+            tex.Apply();
+            ringSpriteCache = Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 32f);
+            return ringSpriteCache;
+        }
+
+        private static Sprite MakeIconSprite(string kind, Color color)
+        {
+            const int s = 16;
+            var tex = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            switch (kind)
+            {
+                case "heart":
+                    CirclePx(tex, 5, 10, 3, color, 3, true);
+                    CirclePx(tex, 11, 10, 3, color, 3, true);
+                    for (int y = 2; y <= 8; y++) { int half = 1 + (8 - y) / 2; FillRectPx(tex, 8 - half, y, half * 2 + 1, 1, color); }
+                    break;
+                case "boot":
+                    FillRectPx(tex, 4, 7, 4, 8, color);
+                    FillRectPx(tex, 4, 2, 11, 5, color);
+                    break;
+                case "magnet":
+                    FillRectPx(tex, 3, 6, 4, 8, color);
+                    FillRectPx(tex, 9, 6, 4, 8, color);
+                    FillRectPx(tex, 3, 3, 10, 4, color);
+                    FillRectPx(tex, 3, 12, 4, 3, Color.white);
+                    FillRectPx(tex, 9, 12, 4, 3, Color.white);
+                    break;
+                case "gauntlet":
+                    FillRectPx(tex, 5, 3, 7, 7, color);
+                    FillRectPx(tex, 4, 10, 3, 4, color);
+                    FillRectPx(tex, 7, 10, 3, 5, color);
+                    FillRectPx(tex, 10, 10, 3, 4, color);
+                    break;
+                case "hourglass":
+                    FillRectPx(tex, 3, 13, 10, 2, color);
+                    FillRectPx(tex, 3, 1, 10, 2, color);
+                    LinePx(tex, 4, 13, 8, 8, color, 2);
+                    LinePx(tex, 12, 13, 8, 8, color, 2);
+                    LinePx(tex, 4, 3, 8, 8, color, 2);
+                    LinePx(tex, 12, 3, 8, 8, color, 2);
+                    break;
+                case "shield":
+                    FillRectPx(tex, 3, 6, 10, 8, color);
+                    for (int y = 2; y <= 5; y++) { int half = 1 + (5 - y); FillRectPx(tex, 8 - half, y, half * 2 + 1, 1, color); }
+                    break;
+                case "leaf":
+                    for (int i = 0; i < 12; i++) FillRectPx(tex, 3 + i, 2 + i, 3, 2, color);
+                    LinePx(tex, 3, 2, 13, 13, new Color(0.1f, 0.35f, 0.18f, 1f), 1);
+                    break;
+                case "mirror":
+                    CirclePx(tex, 8, 10, 5, color, 2);
+                    FillRectPx(tex, 7, 2, 2, 4, color);
+                    FillRectPx(tex, 4, 1, 8, 2, color);
+                    break;
+                case "crystal":
+                    for (int y = 2; y <= 13; y++) { int half = y < 8 ? 1 + y / 2 : 1 + (13 - y) / 2; FillRectPx(tex, 8 - half, y, half * 2 + 1, 1, color); }
+                    LinePx(tex, 8, 3, 8, 13, new Color(0.06f, 0.4f, 0.45f, 1f), 1);
+                    break;
+                case "echo":
+                    CirclePx(tex, 6, 8, 4, color, 2);
+                    CirclePx(tex, 10, 8, 4, color, 2);
+                    break;
+                case "crit":
+                    FillRectPx(tex, 7, 3, 2, 10, color);
+                    FillRectPx(tex, 3, 7, 10, 2, color);
+                    FillRectPx(tex, 5, 5, 2, 2, color);
+                    FillRectPx(tex, 9, 5, 2, 2, color);
+                    FillRectPx(tex, 5, 9, 2, 2, color);
+                    FillRectPx(tex, 9, 9, 2, 2, color);
+                    break;
+                case "chalice":
+                    FillRectPx(tex, 3, 9, 10, 4, color);
+                    FillRectPx(tex, 4, 7, 8, 2, color);
+                    FillRectPx(tex, 7, 4, 2, 3, color);
+                    FillRectPx(tex, 4, 2, 8, 2, color);
+                    break;
+                case "orb":
+                    CirclePx(tex, 8, 8, 6, color, 2);
+                    CirclePx(tex, 8, 8, 2, color, 2, true);
+                    break;
+                case "sun":
+                    CirclePx(tex, 8, 8, 4, color, 4, true);
+                    for (int a = 0; a < 360; a += 45)
+                    {
+                        float r = a * Mathf.PI / 180f;
+                        LinePx(tex, 8 + Mathf.RoundToInt(Mathf.Cos(r) * 5), 8 + Mathf.RoundToInt(Mathf.Sin(r) * 5), 8 + Mathf.RoundToInt(Mathf.Cos(r) * 7), 8 + Mathf.RoundToInt(Mathf.Sin(r) * 7), color, 1);
+                    }
+                    break;
+                default:
+                    FillRectPx(tex, 2, 7, 9, 2, color);
+                    for (int i = 0; i < 5; i++) FillRectPx(tex, 11 + i, 8 - i, 1, 1 + i * 2, color);
+                    break;
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 16f);
+        }
+
+        public static Sprite PassiveIcon(SpriteSet set, string passiveId)
+        {
+            if (set.passiveIcons.TryGetValue(passiveId, out var spr)) return spr;
+            string kind;
+            Color col;
+            switch (passiveId)
+            {
+                case "ironHeart": kind = "heart"; col = new Color(1f, 0.48f, 0.48f); break;
+                case "windBoots": kind = "boot"; col = new Color(0.48f, 0.90f, 0.90f); break;
+                case "magnetStone": kind = "magnet"; col = new Color(1f, 0.35f, 0.82f); break;
+                case "fireGauntlet": kind = "gauntlet"; col = new Color(1f, 0.54f, 0.24f); break;
+                case "hourglass": kind = "hourglass"; col = new Color(1f, 0.85f, 0.30f); break;
+                case "moonArmor": kind = "shield"; col = new Color(0.56f, 0.72f, 1f); break;
+                case "dawnLeaf": kind = "leaf"; col = new Color(0.49f, 0.90f, 0.53f); break;
+                case "runeMirror": kind = "mirror"; col = new Color(0.75f, 0.91f, 1f); break;
+                case "oldCrystal": kind = "crystal"; col = new Color(0.37f, 0.90f, 0.90f); break;
+                case "twinEcho": kind = "echo"; col = new Color(0.79f, 0.55f, 1f); break;
+                case "bloodChalice": kind = "chalice"; col = new Color(0.79f, 0.55f, 1f); break;
+                case "wisdomOrb": kind = "orb"; col = new Color(0.72f, 0.55f, 1f); break;
+                case "critCharm": kind = "crit"; col = new Color(1f, 0.70f, 0.36f); break;
+                default: kind = "crit"; col = new Color(1f, 0.85f, 0.30f); break;
+            }
+            spr = MakeIconSprite(kind, col);
+            set.passiveIcons[passiveId] = spr;
+            return spr;
+        }
+
+        private static void DrawPine(Texture2D tex, int x, int topY)
+        {
+            Color c = new Color(0.04f, 0.08f, 0.16f, 1f);
+            int baseY = 40;
+            FillRectPx(tex, x - 1, baseY, 3, topY - baseY + 30, c);
+            for (int layer = 0; layer < 3; layer++)
+            {
+                int ly = topY + layer * 22;
+                int half = 6 + layer * 5;
+                for (int row = 0; row < 16; row++)
+                {
+                    int curHalf = Mathf.Max(1, half - row / 2);
+                    FillRectPx(tex, x - curHalf, ly + row, curHalf * 2 + 1, 1, c);
+                }
+            }
+        }
+
+        public static Sprite MenuBackground()
+        {
+            const int w = 512, h = 288;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var rng = new Nocxur.Core.Rng(4242);
+            Color top = new Color(0.027f, 0.043f, 0.118f);
+            Color mid = new Color(0.07f, 0.11f, 0.24f);
+            Color low = new Color(0.11f, 0.16f, 0.30f);
+            for (int y = 0; y < h; y++)
+            {
+                float t = y / (float)h;
+                Color c = t < 0.62f ? Color.Lerp(top, mid, t / 0.62f) : Color.Lerp(mid, low, (t - 0.62f) / 0.38f);
+                for (int x = 0; x < w; x++) tex.SetPixel(x, y, c);
+            }
+            for (int i = 0; i < 160; i++)
+            {
+                int sx = rng.Range(0, w);
+                int sy = rng.Range(h * 55 / 100, h - 4);
+                float tw = rng.Next();
+                Color sc = new Color(1f, 1f, 1f, 0.3f + tw * 0.7f);
+                Plot(tex, sx, sy, sc);
+                if (tw > 0.85f) { Plot(tex, sx + 1, sy, sc); Plot(tex, sx, sy + 1, sc); }
+            }
+            CirclePx(tex, 440, 238, 18, new Color(0.965f, 0.769f, 0.325f), 18, true);
+            CirclePx(tex, 452, 244, 15, new Color(0.06f, 0.10f, 0.22f), 15, true);
+            for (int x = 0; x < w; x++)
+            {
+                int hy = Mathf.RoundToInt(176 + Mathf.Sin(x * 0.02f) * 10 + Mathf.Sin(x * 0.007f) * 14);
+                for (int y = 0; y < hy; y++) Plot(tex, x, y, new Color(0.086f, 0.137f, 0.247f));
+            }
+            for (int x = 0; x < w; x++)
+            {
+                int hy = Mathf.RoundToInt(120 + Mathf.Sin(x * 0.013f + 2f) * 12 + Mathf.Sin(x * 0.03f) * 5);
+                for (int y = 0; y < hy; y++) Plot(tex, x, y, new Color(0.063f, 0.102f, 0.188f));
+            }
+            for (int y = 0; y < 40; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float n = 0.9f + ((x * 31 + y * 17) % 10) * 0.02f;
+                    Plot(tex, x, y, new Color(0.043f * n, 0.07f * n, 0.125f * n));
+                }
+            }
+            DrawPine(tex, 36, 150);
+            DrawPine(tex, 72, 176);
+            DrawPine(tex, 452, 158);
+            DrawPine(tex, 480, 136);
+            for (int i = 0; i < 260; i++)
+            {
+                float a = rng.Range(0f, 6.283f);
+                float d = rng.Next() * 54f;
+                int gx = 256 + Mathf.RoundToInt(Mathf.Cos(a) * d);
+                int gy = 46 + Mathf.RoundToInt(Mathf.Sin(a) * d * 0.55f);
+                if (gx < 0 || gy < 0 || gx >= w || gy >= h) continue;
+                Color pc = tex.GetPixel(gx, gy);
+                Plot(tex, gx, gy, Color.Lerp(pc, new Color(1f, 0.62f, 0.25f), 0.25f));
+            }
+            LinePx(tex, 238, 42, 274, 48, new Color(0.43f, 0.29f, 0.12f), 3);
+            LinePx(tex, 238, 48, 274, 42, new Color(0.36f, 0.24f, 0.10f), 3);
+            FillRectPx(tex, 248, 46, 16, 5, new Color(1f, 0.54f, 0.24f));
+            FillRectPx(tex, 251, 51, 10, 5, new Color(1f, 0.62f, 0.24f));
+            FillRectPx(tex, 254, 56, 5, 5, new Color(1f, 0.85f, 0.30f));
+            FillRectPx(tex, 255, 61, 3, 6, new Color(1f, 0.92f, 0.55f));
+            DrawStickOn(tex, 196, 40, 74, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff");
+            DrawStickOn(tex, 256, 38, 70, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield");
+            DrawStickOn(tex, 316, 40, 74, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers");
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
         }
 
         public static SpriteSet BuildAll()
         {
-            var dark = new Dictionary<char, string> { ['K'] = "#14101f", ['F'] = "#f2c9a0", ['e'] = "#14101f", ['D'] = "#241a33" };
-            var liraPal = new Dictionary<char, string>(dark) { ['C'] = "#5ee6e6", ['B'] = "#2b4a73" };
-            var brannPal = new Dictionary<char, string>(dark) { ['C'] = "#f6c453", ['B'] = "#6e4a1f" };
-            var sefaPal = new Dictionary<char, string>(dark) { ['C'] = "#b78cff", ['B'] = "#4a2b73" };
-            var enemyPal = Pal(('K', "#0d0a18"), ('D', "#3b2d57"), ('e', "#ff5a6e"), ('w', "#8f7bb8"));
-            var batPal = new Dictionary<char, string>(enemyPal) { ['B'] = "#5a4390" };
-            var golemPal = new Dictionary<char, string>(enemyPal) { ['D'] = "#6e5a44", ['w'] = "#a8895e" };
-            var archerPal = new Dictionary<char, string>(enemyPal) { ['D'] = "#3b2d57", ['H'] = "#2e5a3d", ['B'] = "#3d2b1f", ['F'] = "#f2c9a0", ['Y'] = "#d8c690" };
+            var white = new Color(0.94f, 0.93f, 1f);
             var set = new SpriteSet
             {
-                lira = Make(PlayerMap, liraPal),
-                brann = Make(PlayerMap, brannPal),
-                sefa = Make(PlayerMap, sefaPal),
-                shadow = Make(ShadowMap, enemyPal),
-                bat = Make(BatMap, batPal),
-                golem = Make(GolemMap, golemPal),
-                archer = Make(ArcherMap, archerPal),
-                charger = Make(ChargerMap, enemyPal),
-                boss = Make(BossMap, enemyPal),
-                lantern = Make(LanternMap, Pal(('K', "#14101f"), ('G', "#5ee6e6"), ('F', "#ffd678"), ('C', "#5ee6e6"))),
+                liraWalk = new[]
+                {
+                    StickSprite(32, 36, 32f, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 0, 1, "staff"),
+                    StickSprite(32, 36, 32f, new Color(0.48f, 0.90f, 0.90f), new Color(1f, 0.85f, 0.30f), 1, 1, "staff"),
+                },
+                brannWalk = new[]
+                {
+                    StickSprite(34, 36, 32f, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 0, 2, "shield"),
+                    StickSprite(34, 36, 32f, new Color(1f, 0.85f, 0.30f), new Color(0.56f, 0.72f, 1f), 1, 2, "shield"),
+                },
+                sefaWalk = new[]
+                {
+                    StickSprite(32, 36, 32f, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 0, 1, "daggers"),
+                    StickSprite(32, 36, 32f, new Color(0.79f, 0.60f, 1f), new Color(0.90f, 0.85f, 1f), 1, 1, "daggers"),
+                },
+                shadow = StickSprite(32, 36, 32f, white, white, 0, 1, ""),
+                bat = StickSprite(40, 36, 32f, white, white, 0, 1, "wings"),
+                golem = StickSprite(36, 38, 32f, white, white, 0, 2, "horns"),
+                brute = StickSprite(36, 38, 32f, white, white, 0, 3, "horns"),
+                splitter = StickSprite(36, 38, 32f, white, new Color(0.55f, 1f, 0.55f), 0, 2, "belly"),
+                archer = StickSprite(32, 36, 32f, white, new Color(0.85f, 0.78f, 0.55f), 0, 1, "bow"),
+                charger = StickSprite(34, 36, 32f, white, white, 0, 1, "horns", 0.12f),
+                bomber = StickSprite(32, 36, 32f, white, new Color(1f, 0.70f, 0.30f), 0, 1, "belly"),
+                spitter = StickSprite(32, 40, 32f, white, white, 0, 1, "longneck"),
+                boss = StickSprite(48, 54, 24f, white, new Color(1f, 0.85f, 0.30f), 0, 2, "horns", 0f, true),
+                lantern = StickSprite(32, 38, 32f, white, new Color(1f, 0.85f, 0.30f), 0, 1, "orb"),
             };
-            // CC0 sprites (Kenney Tiny Dungeon) replace generated art when the
-            // Resources/CC0 files are present, keeping the code generated maps
-            // as fallback so the game still runs from an unsetup project.
+            set.lira = set.liraWalk[0];
+            set.brann = set.brannWalk[0];
+            set.sefa = set.sefaWalk[0];
             Sprite Cc0(string n) => Resources.Load<Sprite>("CC0/" + n);
-            if (Cc0("player_lira") != null)
-            {
-                set.lira = Cc0("player_lira");
-                set.brann = Cc0("player_brann") ?? set.brann;
-                set.sefa = Cc0("player_sefa") ?? set.sefa;
-                set.shadow = Cc0("enemy_shadow") ?? set.shadow;
-                set.bat = Cc0("enemy_bat") ?? set.bat;
-                set.golem = Cc0("enemy_golem") ?? set.golem;
-                set.archer = Cc0("enemy_archer") ?? set.archer;
-                set.charger = Cc0("enemy_charger") ?? set.charger;
-                set.boss = Cc0("enemy_boss") ?? set.boss;
-                set.lantern = Cc0("merchant") ?? set.lantern;
-                set.chest = Cc0("chest");
-                set.potion = Cc0("potion");
-                set.cc0Loaded = true;
-            }
-            BuildSheetFrames(set);
+            var itemPal = Pal(('K', "#14101f"), ('G', "#f6c453"), ('D', "#6e4a1f"), ('F', "#b78cff"));
+            set.chest = Cc0("chest") ?? Make(ChestMap, itemPal);
+            set.potion = Cc0("potion") ?? Make(PotionMap, itemPal);
             return set;
         }
 
@@ -247,7 +717,11 @@ namespace Nocxur.Presentation
             {
                 case "boss": return set.boss;
                 case "bat": case "wisp": case "eliteBatQueen": return set.bat;
-                case "golem": case "splitter": case "eliteTank": return set.golem;
+                case "golem": case "eliteTank": return set.golem;
+                case "splitter": return set.splitter;
+                case "brute": return set.brute;
+                case "bomber": return set.bomber;
+                case "spitter": return set.spitter;
                 case "archer": case "eliteSummoner": return set.archer;
                 case "charger": case "eliteCharger": return set.charger;
                 default: return set.shadow;

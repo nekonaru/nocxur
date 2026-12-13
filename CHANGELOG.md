@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-## v0.9.0
+## v1.0.0
 
-Splitter enemy, boomerang weapon, crit passive, soul relic, third area, shake toggle, and heartbeat, shipped as version 0.9.0.
+Splitter enemy, boomerang weapon, crit passive, soul relic, third area, stickman presentation, menu scene, and bug fixes, shipped as version 1.0.0.
 
 ## New features
 
@@ -13,6 +13,9 @@ Splitter enemy, boomerang weapon, crit passive, soul relic, third area, shake to
 - **Crit Charm passive.** Each level adds 0.15 to the critical damage multiplier on top of the base 1.8.
 - **Soul Siphon relic.** Every kill restores health scaled by relic grade.
 - **Mirror Lake area.** A third night area with teal ground, earlier splitter spawns, and a 42 enemy final wave at 1.55 scaling.
+- **Stickman presentation.** Characters, enemies, and the boss are now code drawn genderless stick figures with walk animation, class props, and distinct enemy silhouettes on both builds.
+- **Menu scene.** The main menu is now a night campfire scene with layered hills, moon, stars, and the three heroes around the fire.
+- **Readable skill effects.** Projectiles take element shapes, chain lightning draws its bolts, explosions show expanding rings, and upgrade cards carry icons.
 
 ## Improvements
 
@@ -23,6 +26,10 @@ Splitter enemy, boomerang weapon, crit passive, soul relic, third area, shake to
 ## Bug fixes
 
 - **Mid iteration spawn crash risk (Unity).** Spawning enemies while iterating the enemy list could throw during summoner ticks and boss death; spawns are now queued and processed after the systems update.
+- **Chest reopen loop.** Opened chest drops were never removed, so the relic sheet reopened forever and the run could not continue; drops are now consumed on open.
+- **Touch dash ignored.** The touch dash flag was cleared every frame before use, and stationary dashes now dash toward facing.
+- **Ground scroll stutter.** The ground quad snapped in large steps behind the camera; it now follows continuously with a world locked texture offset.
+- **Ultimate button meter.** The ultimate button now shows its percentage and only enables at a full meter on both builds.
 
 ## v0.8.0
 

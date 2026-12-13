@@ -121,6 +121,18 @@ MonoBehaviour:
     shootCd: 0
     elite: 0
     nameKey: 
+  - id: splitter
+    hp: 34
+    speed: 105
+    damage: 10
+    xp: 2
+    radius: 18
+    armor: 0
+    behavior: 0
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
   - id: eliteCharger
     hp: 400
     speed: 140
@@ -434,6 +446,24 @@ MonoBehaviour:
     triggerRadius: 0
     pairedPassive: fireGauntlet
     evolutionKey: evo_cometFall
+  - id: galeBoomer
+    element: 4
+    form: 6
+    damage: 15
+    cooldown: 1.15
+    count: 1
+    pierce: 99
+    area: 1.1
+    speed: 560
+    life: 1.5
+    range: 0
+    jumps: 0
+    radius: 0
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: windBoots
+    evolutionKey: evo_returningGale
   passives:
   - id: ironHeart
     maxHp: 20
@@ -449,6 +479,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: windBoots
     maxHp: 0
     speedMul: 0.08
@@ -463,6 +494,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: magnetStone
     maxHp: 0
     speedMul: 0
@@ -477,6 +509,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: fireGauntlet
     maxHp: 0
     speedMul: 0
@@ -491,6 +524,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: hourglass
     maxHp: 0
     speedMul: 0
@@ -505,6 +539,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: moonArmor
     maxHp: 0
     speedMul: 0
@@ -519,6 +554,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: dawnLeaf
     maxHp: 0
     speedMul: 0
@@ -533,6 +569,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: runeMirror
     maxHp: 0
     speedMul: 0
@@ -547,6 +584,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: oldCrystal
     maxHp: 0
     speedMul: 0
@@ -561,6 +599,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: twinEcho
     maxHp: 0
     speedMul: 0
@@ -575,6 +614,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: critStone
     maxHp: 0
     speedMul: 0
@@ -589,6 +629,7 @@ MonoBehaviour:
     critChance: 0.05
     lifesteal: 0
     xpMul: 0
+    critDamage: 0
   - id: bloodChalice
     maxHp: 0
     speedMul: 0
@@ -603,6 +644,7 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0.01
     xpMul: 0
+    critDamage: 0
   - id: wisdomOrb
     maxHp: 0
     speedMul: 0
@@ -617,6 +659,22 @@ MonoBehaviour:
     critChance: 0
     lifesteal: 0
     xpMul: 0.08
+    critDamage: 0
+  - id: critCharm
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
+    xpMul: 0
+    critDamage: 0.15
   characters:
   - id: lira
     weaponId: lightArrow
@@ -683,6 +741,7 @@ MonoBehaviour:
       - brute
       - spitter
       - wisp
+      - splitter
     - from: 480
       to: 600
       rate: 16
@@ -696,6 +755,7 @@ MonoBehaviour:
       - brute
       - spitter
       - wisp
+      - splitter
   - id: reruntuhanKristal
     nightLength: 600
     chestKillEvery: 180
@@ -724,6 +784,7 @@ MonoBehaviour:
       - brute
       - spitter
       - wisp
+      - splitter
     - from: 300
       to: 480
       rate: 12
@@ -737,12 +798,67 @@ MonoBehaviour:
       - brute
       - spitter
       - wisp
+      - splitter
     - from: 480
       to: 600
       rate: 18
       pool:
       - shadow
       - bat
+      - golem
+      - archer
+      - charger
+      - bomber
+      - brute
+      - spitter
+      - wisp
+      - splitter
+  - id: danauCermin
+    nightLength: 600
+    chestKillEvery: 160
+    finalWaveCount: 42
+    scalingMul: 1.55
+    groundA: {r: 0.07, g: 0.14, b: 0.17, a: 1}
+    groundB: {r: 0.05, g: 0.1, b: 0.125, a: 1}
+    bands:
+    - from: 0
+      to: 120
+      rate: 5
+      pool:
+      - shadow
+      - bat
+      - splitter
+    - from: 120
+      to: 300
+      rate: 9
+      pool:
+      - shadow
+      - bat
+      - splitter
+      - golem
+      - archer
+      - charger
+    - from: 300
+      to: 480
+      rate: 13
+      pool:
+      - shadow
+      - bat
+      - splitter
+      - golem
+      - archer
+      - charger
+      - bomber
+      - brute
+      - spitter
+      - wisp
+    - from: 480
+      to: 600
+      rate: 19
+      pool:
+      - shadow
+      - bat
+      - splitter
       - golem
       - archer
       - charger
@@ -833,6 +949,9 @@ MonoBehaviour:
   - id: frostWard
     rune: 0
     gradeWeights: 3c000000190000000b00000004000000
+  - id: soulSiphon
+    rune: 0
+    gradeWeights: 370000001e0000000b00000004000000
   researchNodes:
   - id: vitality_1
     branch: vitality

@@ -564,5 +564,45 @@ namespace Nocxur.Tests
             Assert.GreaterOrEqual(System.Array.IndexOf(area.bands[0].pool, "splitter"), 0);
         }
 
+        [Test]
+        public void ChestDropIsConsumedAndDoesNotReopen()
+        {
+            bool passed = false;
+            for (int seed = 1; seed <= 60 && !passed; seed++)
+            {
+                var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", seed);
+                sim.Drops.Add(new Drop { id = 777001, kind = "chest", x = sim.PlayerX, y = sim.PlayerY, radius = 26f, life = 9999f });
+                sim.Update(0.05f, InputFrame.None);
+                Assert.IsFalse(sim.Drops.Exists(d => d.id == 777001));
+                if (sim.State == SimState.Chest)
+                {
+                    Assert.Greater(sim.PendingRelics.Count, 0);
+                    sim.ChooseRelic(0);
+                    Assert.AreEqual(SimState.Running, sim.State);
+                    for (int i = 0; i < 5; i++) sim.Update(0.05f, InputFrame.None);
+                    Assert.AreEqual(SimState.Running, sim.State);
+                    passed = true;
+                }
+                else if (sim.State == SimState.Kurnia)
+                {
+                    sim.ApplyChoice(sim.PendingKurnia[0]);
+                    for (int i = 0; i < 3; i++) sim.Update(0.05f, InputFrame.None);
+                    Assert.AreNotEqual(SimState.Chest, sim.State);
+                    passed = true;
+                }
+            }
+            Assert.IsTrue(passed);
+        }
+
+        [Test]
+        public void DashWorksStandingStill()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 139);
+            float xBefore = sim.PlayerX;
+            sim.Update(0.05f, new InputFrame { moveX = 0f, moveY = 0f, dash = true });
+            for (int i = 0; i < 4; i++) sim.Update(0.05f, InputFrame.None);
+            Assert.Greater(sim.PlayerX, xBefore + 15f);
+        }
+
     }
 }

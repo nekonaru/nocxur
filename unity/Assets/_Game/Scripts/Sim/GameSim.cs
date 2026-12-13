@@ -106,6 +106,19 @@ namespace Nocxur.Sim
         public bool atPos;
     }
 
+    public sealed class ChainFx
+    {
+        public List<Vector2Like> points = new List<Vector2Like>();
+        public float life;
+        public ElementId element;
+    }
+
+    public sealed class ExplosionFx
+    {
+        public float x, y, radius, life, maxLife;
+        public ElementId element;
+    }
+
     public sealed class Bullet
     {
         public bool poison;
@@ -190,6 +203,7 @@ namespace Nocxur.Sim
 
         public float PlayerX, PlayerY, PlayerHp;
         public float FaceAngle;
+        public float DashDirX, DashDirY;
         public float dashTimer, dashCd, invuln, hitInvulnTimer;
         public float MoveXNow, MoveYNow;
 
@@ -200,6 +214,8 @@ namespace Nocxur.Sim
 
         public List<Enemy> Enemies = new List<Enemy>();
         public readonly List<PendingSpawn> pendingSpawns = new List<PendingSpawn>();
+        public readonly List<ChainFx> ChainFxList = new List<ChainFx>();
+        public readonly List<ExplosionFx> ExplosionFxList = new List<ExplosionFx>();
         public List<Projectile> Projectiles = new List<Projectile>();
         public List<Bullet> EnemyBullets = new List<Bullet>();
         public List<Gem> Gems = new List<Gem>();
@@ -491,6 +507,8 @@ namespace Nocxur.Sim
             if (input.dash && dashCd <= 0f && DashAllowed)
             {
                 dashTimer = 0.18f;
+                if (len > 0.1f) { DashDirX = mx / len; DashDirY = my / len; }
+                else { DashDirX = (float)Math.Cos(FaceAngle); DashDirY = (float)Math.Sin(FaceAngle); }
                 if (HasRelic("runeOfTides")) Mana = Math.Min(100f, Mana + 4f * RelicMul("runeOfTides"));
                 dashCd = 6f * dashCdMulEffective * (HasRelic("dashEcho") ? 1f / (1f + 0.08f * RelicMul("dashEcho")) : 1f);
                 invuln = Math.Max(invuln, 0.2f);
@@ -500,8 +518,16 @@ namespace Nocxur.Sim
             }
             dashTimer = Math.Max(0f, dashTimer - dt);
             float speed = stats.speed * (dashTimer > 0f ? 3f : 1f);
-            PlayerX += mx * speed * dt;
-            PlayerY += my * speed * dt;
+            if (dashTimer > 0f && (DashDirX != 0f || DashDirY != 0f))
+            {
+                PlayerX += DashDirX * speed * dt;
+                PlayerY += DashDirY * speed * dt;
+            }
+            else
+            {
+                PlayerX += mx * speed * dt;
+                PlayerY += my * speed * dt;
+            }
             if (len > 0.1f) FaceAngle = (float)Math.Atan2(my, mx);
             if (stats.regen > 0f) PlayerHp = Math.Min(stats.maxHp, PlayerHp + stats.regen * dt);
             BuffSpeed = Math.Max(0f, BuffSpeed - dt);
@@ -711,11 +737,13 @@ namespace Nocxur.Sim
                         owned.timer = w.cooldown;
                         var current = NearestEnemy(PlayerX, PlayerY, wdata.range * stats.areaMul);
                         var hit = new HashSet<int>();
+                        var chainPoints = new List<Vector2Like> { new Vector2Like(PlayerX, PlayerY) };
                         float dmg = w.damage;
                         while (current != null && hit.Count <= w.jumps)
                         {
                             hit.Add(current.id);
                             DamageEnemy(current, dmg, w.element, stats);
+                            chainPoints.Add(new Vector2Like(current.x, current.y));
                             dmg *= 0.75f;
                             var from = current;
                             Enemy next = null; float best = 240f * 240f;
@@ -727,6 +755,7 @@ namespace Nocxur.Sim
                             }
                             current = next;
                         }
+                        if (chainPoints.Count > 1) ChainFxList.Add(new ChainFx { points = chainPoints, life = 0.18f, element = w.element });
                     }
                 }
                 else if (wdata.form == WeaponForm.Aura)
@@ -823,6 +852,7 @@ namespace Nocxur.Sim
                 if (!Mines.Contains(mine)) continue;
                 Mines.Remove(mine);
                 if (mine.life <= 0f) continue;
+                ExplosionFxList.Add(new ExplosionFx { x = mine.x, y = mine.y, radius = mine.radius, life = 0.3f, maxLife = 0.3f, element = mine.element });
                 Log.Add("explode");
                 foreach (var e in EnemiesWithin(mine.x, mine.y, mine.radius))
                     DamageEnemy(e, mine.damage, mine.element, stats);
@@ -985,6 +1015,7 @@ namespace Nocxur.Sim
                                 }
                                 foreach (var other in EnemiesWithin(e.x, e.y, boomRadius))
                                     if (other.id != e.id) DamageEnemy(other, 45f, ElementId.Fire, stats, true);
+                                ExplosionFxList.Add(new ExplosionFx { x = e.x, y = e.y, radius = boomRadius, life = 0.3f, maxLife = 0.3f, element = ElementId.Fire });
                                 Log.Add("bomber:explode");
                                 KillEnemy(e, stats);
                             }
@@ -1338,6 +1369,8 @@ namespace Nocxur.Sim
 
         private void UpdateProjectiles(float dt)
         {
+            for (int i = ChainFxList.Count - 1; i >= 0; i--) { ChainFxList[i].life -= dt; if (ChainFxList[i].life <= 0f) ChainFxList.RemoveAt(i); }
+            for (int i = ExplosionFxList.Count - 1; i >= 0; i--) { ExplosionFxList[i].life -= dt; if (ExplosionFxList[i].life <= 0f) ExplosionFxList.RemoveAt(i); }
             var stats = PlayerStats();
             foreach (var pr in Projectiles)
             {
@@ -1362,6 +1395,7 @@ namespace Nocxur.Sim
                         foreach (var e in EnemiesWithin(pr.x, pr.y, er))
                             DamageEnemy(e, pr.damage, pr.element, stats);
                         AddText(pr.x, pr.y - 20f, pr.damage, "#ffb35e");
+                        ExplosionFxList.Add(new ExplosionFx { x = pr.x, y = pr.y, radius = er, life = 0.3f, maxLife = 0.3f, element = pr.element });
                         Log.Add("explode");
                     }
                     continue;
@@ -1477,7 +1511,7 @@ namespace Nocxur.Sim
             }
             ManaBalls.RemoveAll(m => m.life <= 0f);
 
-            foreach (var d in Drops)
+            foreach (var d in new List<Drop>(Drops))
             {
                 if (d.kind == "merchant") continue;
                 float dist = (float)Math.Sqrt((d.x - PlayerX) * (d.x - PlayerX) + (d.y - PlayerY) * (d.y - PlayerY));
@@ -1492,6 +1526,7 @@ namespace Nocxur.Sim
                 else if (d.kind == "chest" || d.kind == "treasure")
                 {
                     d.life = 0f;
+                    Drops.RemoveAll(x => x.life <= 0f);
                     OpenRelicSheet(d);
                     return;
                 }

@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-## v0.9.0
+## v1.0.0
 
-Musuh splitter, senjata boomerang, pasif crit, relik jiwa, area ketiga, toggle shake, dan detak jantung, dirilis sebagai versi 0.9.0.
+Musuh splitter, senjata boomerang, pasif crit, relik jiwa, area ketiga, presentasi stickman, menu scene, dan perbaikan bug, dirilis sebagai versi 1.0.0.
 
 ## Fitur baru
 
@@ -13,6 +13,9 @@ Musuh splitter, senjata boomerang, pasif crit, relik jiwa, area ketiga, toggle s
 - **Pasif Jimat Crit.** Tiap level menambah 0.15 ke pengali damage crit di atas basis 1.8.
 - **Relik Sifon Jiwa.** Setiap kill memulihkan HP sebesar skala grade relik.
 - **Area Danau Cermin.** Area malam ketiga dengan tanah teal, spawn splitter lebih awal, dan final wave 42 musuh pada skala 1.55.
+- **Presentasi stickman.** Karakter, musuh, dan bos kini stickman genderless hasil gambar kode dengan animasi jalan, aksesori kelas, dan siluet musuh yang khas di kedua build.
+- **Menu scene.** Menu utama kini adegan api unggun malam dengan bukit berlapis, bulan, bintang, dan tiga pahlawan mengelilingi api.
+- **Efek skill terbaca.** Proyektil berbentuk per elemen, chain lightning menggambar sambarannya, ledakan menampilkan ring mengembang, dan kartu upgrade membawa ikon.
 
 ## Peningkatan
 
@@ -23,6 +26,10 @@ Musuh splitter, senjata boomerang, pasif crit, relik jiwa, area ketiga, toggle s
 ## Perbaikan bug
 
 - **Risiko crash spawn di tengah iterasi (Unity).** Spawn musuh saat mengiterasi daftar musuh bisa melempar error saat summoner tick dan kematian bos; spawn kini diantrekan dan diproses setelah update sistem.
+- **Loop buka chest tanpa akhir.** Drop chest yang dibuka tidak pernah terhapus, jadi sheet relik membuka terus dan run tidak bisa lanjut; drop kini terkonsumsi saat dibuka.
+- **Dash sentuh terabaikan.** Flag dash sentuh terhapus setiap frame sebelum dipakai, dan dash saat diam kini melesat ke arah hadap.
+- **Tanah tersendat mengikuti kamera.** Quad tanah melompat dalam langkah besar di belakang kamera; kini mengikuti terus dengan offset tekstur terkunci dunia.
+- **Meter tombol ultimate.** Tombol ultimate kini menampilkan persentase dan hanya aktif saat meter penuh di kedua build.
 
 ## v0.8.0
 

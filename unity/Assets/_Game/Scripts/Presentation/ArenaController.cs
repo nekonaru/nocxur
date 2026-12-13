@@ -46,9 +46,12 @@ namespace Nocxur.Presentation
         private SpriteFactory.SpriteSet sprites;
         private InputAdapter input = new InputAdapter();
         private SoundBank sound;
+        private LineRenderer[] chainLines;
+        private GameObject[] boomRings;
         private Camera cam;
         private SpriteRenderer playerView;
         private GameObject groundQuad;
+        private Material groundMat;
         private Transform viewRoot;
         private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
@@ -117,6 +120,30 @@ namespace Nocxur.Presentation
             QualitySettings.vSyncCount = 0;
             sprites = SpriteFactory.BuildAll();
             sound = new SoundBank(gameObject);
+            chainLines = new LineRenderer[4];
+            for (int ci = 0; ci < chainLines.Length; ci++)
+            {
+                var chainGo = new GameObject("ChainFx");
+                chainGo.transform.SetParent(transform, false);
+                var lr = chainGo.AddComponent<LineRenderer>();
+                lr.positionCount = 0;
+                lr.widthMultiplier = 0.05f;
+                lr.material = new Material(Shader.Find("Sprites/Default"));
+                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr.receiveShadow = false;
+                chainLines[ci] = lr;
+            }
+            boomRings = new GameObject[8];
+            for (int bi = 0; bi < boomRings.Length; bi++)
+            {
+                var boomGo = new GameObject("BoomFx");
+                boomGo.transform.SetParent(transform, false);
+                var bsr = boomGo.AddComponent<SpriteRenderer>();
+                bsr.sprite = SpriteFactory.RingSprite();
+                bsr.sortingOrder = 12;
+                boomGo.SetActive(false);
+                boomRings[bi] = boomGo;
+            }
             sound.Enabled = save.settings.sound;
             input.StickSize = save.settings.joystickSize;
             input.DashAllowed = save.settings.dashEnabled;
@@ -401,6 +428,7 @@ namespace Nocxur.Presentation
             mat.color = new Color(0.88f, 0.86f, 1f);
             mat.SetTextureScale("_MainTex", new Vector2(repeat, repeat));
             sr.material = mat;
+            groundMat = mat;
             sr.sortingOrder = -10;
             // Sprite is 256px at 16 PPU (16 world units). Scale 2.5 makes the
             // quad 40 units wide. Repeat 4 puts one texture repeat over 10
@@ -525,7 +553,7 @@ namespace Nocxur.Presentation
             dashButton = UiFactory.MakeButton(touchRoot.transform, T("dash"), () => { }, 92f);
             MakeRound(dashButton);
             dashButton.onClick.RemoveAllListeners();
-            AddHoldButton(dashButton, down: () => input.DashHeld = true, up: () => input.DashHeld = false);
+            AddHoldButton(dashButton, down: () => input.TouchDashHeld = true, up: () => input.TouchDashHeld = false);
             if (save.settings.dashEnabled == false) touchRoot.SetActive(false);
 
             cardsRoot = MakeOverlay(root, "Cards");
@@ -958,6 +986,12 @@ namespace Nocxur.Presentation
             SyncDecor();
             var p = ToWorld(sim.PlayerX, sim.PlayerY);
             playerView.transform.position = p;
+            var walkFrames = SessionConfig.CharacterId == "brann" ? sprites.brannWalk : SessionConfig.CharacterId == "sefa" ? sprites.sefaWalk : sprites.liraWalk;
+            if (walkFrames != null && walkFrames.Length > 0)
+            {
+                bool movingNow = Mathf.Abs(sim.MoveXNow) + Mathf.Abs(sim.MoveYNow) > 0.1f || sim.dashTimer > 0f;
+                playerView.sprite = movingNow ? walkFrames[(int)(Time.time * 10f) % walkFrames.Length] : walkFrames[0];
+            }
             if (vignetteQuad != null) vignetteQuad.transform.position = new Vector3(p.x, p.y, 0f);
             float tiltDeg = Mathf.Clamp(sim.MoveXNow * 8f, -8f, 8f);
             float squash = sim.dashTimer > 0f ? 1.12f : 1f;
@@ -980,8 +1014,12 @@ namespace Nocxur.Presentation
                 }
                 if (groundQuad != null)
                 {
-                    float tile = 40f / 4f / 2f;
-                    groundQuad.transform.position = new Vector3(Mathf.Round(p.x / tile) * tile, Mathf.Round(p.y / tile) * tile, -1f);
+                    groundQuad.transform.position = new Vector3(p.x, p.y, -1f);
+                    if (groundMat != null)
+                    {
+                        float repeatWorld = 10f;
+                        groundMat.SetTextureOffset("_MainTex", new Vector2((p.x / repeatWorld) % 1f, (p.y / repeatWorld) % 1f));
+                    }
                 }
             }
 
@@ -1041,15 +1079,18 @@ namespace Nocxur.Presentation
                     : tint;
             });
 
+            UpdateFxViews();
             SyncDictionary(projectileViews, sim.Projectiles, pr => pr.id, (pr, go) =>
             {
                 var sr = go.GetComponent<SpriteRenderer>();
-                sr.sprite = quadSprite;
+                var elementSprite = SpriteFactory.ElementSprite(sprites, pr.element);
+                sr.sprite = elementSprite != null ? elementSprite : quadSprite;
                 sr.color = ElementColor(pr.element);
                 float s = (pr.radius * 2f) / Scale * 2f;
                 go.transform.localScale = new Vector3(s, s * 0.4f, 1f);
                 go.transform.position = ToWorld(pr.x, pr.y);
-                go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(pr.vy, pr.vx) * Mathf.Rad2Deg);
+                float projAngle = pr.boomerang ? Time.time * 720f : Mathf.Atan2(pr.vy, pr.vx) * Mathf.Rad2Deg;
+                go.transform.rotation = Quaternion.Euler(0f, 0f, projAngle);
                 sr.sortingOrder = 7;
             });
 
@@ -1162,6 +1203,51 @@ namespace Nocxur.Presentation
             });
         }
 
+        private void UpdateFxViews()
+        {
+            if (chainLines != null)
+            {
+                for (int i = 0; i < chainLines.Length; i++)
+                {
+                    var lr = chainLines[i];
+                    if (i < sim.ChainFxList.Count)
+                    {
+                        var fx = sim.ChainFxList[i];
+                        lr.positionCount = fx.points.Count;
+                        for (int pi = 0; pi < fx.points.Count; pi++)
+                        {
+                            var wp = ToWorld(fx.points[pi].x, fx.points[pi].y);
+                            lr.SetPosition(pi, new Vector3(wp.x, wp.y, -0.5f));
+                        }
+                        lr.material.color = ElementColor(fx.element);
+                        lr.enabled = true;
+                    }
+                    else lr.enabled = false;
+                }
+            }
+            if (boomRings != null)
+            {
+                for (int i = 0; i < boomRings.Length; i++)
+                {
+                    var go = boomRings[i];
+                    if (i < sim.ExplosionFxList.Count)
+                    {
+                        var fx = sim.ExplosionFxList[i];
+                        float t = 1f - Mathf.Clamp01(fx.life / Mathf.Max(0.01f, fx.maxLife));
+                        float r = (fx.radius / Scale) * (0.45f + 0.75f * t);
+                        go.SetActive(true);
+                        go.transform.position = ToWorld(fx.x, fx.y) + new Vector3(0f, 0f, -0.5f);
+                        go.transform.localScale = new Vector3(r * 2f, r * 2f, 1f);
+                        var sr = go.GetComponent<SpriteRenderer>();
+                        var col = ElementColor(fx.element);
+                        col.a = (1f - t) * 0.9f;
+                        sr.color = col;
+                    }
+                    else go.SetActive(false);
+                }
+            }
+        }
+
         private void UpdateHud()
         {
             var stats = sim.PlayerStats();
@@ -1221,6 +1307,8 @@ namespace Nocxur.Presentation
                 ultButton.interactable = sim.Mana >= 100f;
                 var img = ultButton.GetComponent<Image>();
                 if (img != null) img.color = sim.Mana >= 100f ? UiFactory.Cyan : UiFactory.ButtonBg;
+                var ultLabel = ultButton.GetComponentInChildren<Text>();
+                if (ultLabel != null) ultLabel.text = sim.Mana >= 100f ? T("ultimate") : $"{T("ultimate")} {Mathf.Floor(sim.Mana)}%";
             }
             if (weaponText != null)
             {
@@ -1272,6 +1360,16 @@ namespace Nocxur.Presentation
                     shownChoicesRef = null;
                 }, 300f);
                 btn.GetComponent<LayoutElement>().preferredWidth = 330f;
+                var iconGo = new GameObject("CardIcon");
+                iconGo.transform.SetParent(btn.transform, false);
+                var iconImg = iconGo.AddComponent<Image>();
+                iconImg.sprite = CardIcon(captured);
+                iconImg.raycastTarget = false;
+                iconImg.rectTransform.anchorMin = new Vector2(0f, 1f);
+                iconImg.rectTransform.anchorMax = new Vector2(0f, 1f);
+                iconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                iconImg.rectTransform.anchoredPosition = new Vector2(44f, -44f);
+                iconImg.rectTransform.sizeDelta = new Vector2(56f, 56f);
             }
             if (!string.IsNullOrEmpty(footerLabel) && footerAction != null)
                 UiFactory.MakeButton(list.transform, footerLabel, footerAction, 60f);
@@ -1290,6 +1388,19 @@ namespace Nocxur.Presentation
             }, 60f);
             void _unused() { }
             _unused();
+        }
+
+        private Sprite CardIcon(Card card)
+        {
+            if (sprites == null) return null;
+            if (card.kind == "passive") return SpriteFactory.PassiveIcon(sprites, card.passive);
+            if (card.kind == "heal") return SpriteFactory.PassiveIcon(sprites, "ironHeart");
+            if (card.kind == "modifier") return SpriteFactory.ElementSprite(sprites, ElementId.Light);
+            if (card.kind == "blessing") return SpriteFactory.PassiveIcon(sprites, "wisdomOrb");
+            string weaponId = card.kind == "fusion" ? card.aId : card.weapon;
+            var wd = weaponId != null ? db.Weapon(weaponId) : null;
+            ElementId el = wd != null ? wd.element : card.fusionElement;
+            return SpriteFactory.ElementSprite(sprites, el);
         }
 
         private string CardTitle(Card card)
@@ -1369,8 +1480,8 @@ namespace Nocxur.Presentation
         {
             bool en = Localization.CurrentLang == "en";
             var table = en
-                ? new Dictionary<string, string> { { "ironHeart", "+20 max HP per level" }, { "windBoots", "+8 percent speed" }, { "magnetStone", "+30 percent magnet" }, { "fireGauntlet", "+10 percent damage" }, { "hourglass", "-8 percent cooldown" }, { "moonArmor", "+1 armor" }, { "dawnLeaf", "+0.4 regen" }, { "runeMirror", "+12 percent area" }, { "oldCrystal", "+15 percent duration" }, { "twinEcho", "+1 projectile" } }
-                : new Dictionary<string, string> { { "ironHeart", "+20 HP maksimum per level" }, { "windBoots", "+8 persen kecepatan" }, { "magnetStone", "+30 persen magnet" }, { "fireGauntlet", "+10 persen damage" }, { "hourglass", "-8 persen cooldown" }, { "moonArmor", "+1 armor" }, { "dawnLeaf", "+0,4 regen" }, { "runeMirror", "+12 persen area" }, { "oldCrystal", "+15 persen durasi" }, { "twinEcho", "+1 proyektil" } };
+                ? new Dictionary<string, string> { { "ironHeart", "+20 max HP per level" }, { "windBoots", "+8 percent speed" }, { "magnetStone", "+30 percent magnet" }, { "fireGauntlet", "+10 percent damage" }, { "hourglass", "-8 percent cooldown" }, { "moonArmor", "+1 armor" }, { "dawnLeaf", "+0.4 regen" }, { "runeMirror", "+12 percent area" }, { "oldCrystal", "+15 percent duration" }, { "twinEcho", "+1 projectile" }, { "critStone", "+5 percent crit chance" }, { "bloodChalice", "+1 percent lifesteal" }, { "wisdomOrb", "+8 percent XP" }, { "critCharm", "+0.15 crit damage" } }
+                : new Dictionary<string, string> { { "ironHeart", "+20 HP maksimum per level" }, { "windBoots", "+8 persen kecepatan" }, { "magnetStone", "+30 persen magnet" }, { "fireGauntlet", "+10 persen damage" }, { "hourglass", "-8 persen cooldown" }, { "moonArmor", "+1 armor" }, { "dawnLeaf", "+0,4 regen" }, { "runeMirror", "+12 persen area" }, { "oldCrystal", "+15 persen durasi" }, { "twinEcho", "+1 proyektil" }, { "critStone", "+5 persen peluang kritis" }, { "bloodChalice", "+1 persen lifesteal" }, { "wisdomOrb", "+8 persen XP" }, { "critCharm", "+0.15 damage kritis" } };
             return table.TryGetValue(id, out var v) ? v : "";
         }
 
@@ -1399,8 +1510,10 @@ namespace Nocxur.Presentation
 
         private void ShowRelicSheet()
         {
-            if (shownRelicsRef == sim.PendingRelics) return;
-            shownRelicsRef = sim.PendingRelics;
+            string relicSig = "";
+            foreach (var r in sim.PendingRelics) relicSig += r.id + ":" + r.grade + ";";
+            if (shownRelicsRef as string == relicSig) return;
+            shownRelicsRef = relicSig;
             ClearChildren(cardsRoot);
             cardsRoot.SetActive(true);
             var box = UiFactory.CenterPanel(cardsRoot.transform, "Box", 1100f, 500f);

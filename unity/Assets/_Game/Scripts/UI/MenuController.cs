@@ -47,56 +47,24 @@ namespace Nocxur.UI
         private void BuildMenu()
         {
             var bg = UiFactory.Panel(root, "Background", UiFactory.Midnight, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var bgImg = bg.GetComponent<Image>();
+            if (bgImg != null)
             {
-                var starTex = new Texture2D(4, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-                for (int sx = 0; sx < 4; sx++) for (int sy = 0; sy < 4; sy++) starTex.SetPixel(sx, sy, Color.white);
-                starTex.Apply();
-                var starSprite = Sprite.Create(starTex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 16f);
-                var starRng = new Nocxur.Core.Rng(777);
-                for (int i = 0; i < 46; i++)
-                {
-                    var star = new GameObject("Star");
-                    star.transform.SetParent(bg.transform, false);
-                    var img = star.AddComponent<Image>();
-                    img.sprite = starSprite;
-                    img.color = new Color(1f, 1f, 1f, starRng.Range(0.25f, 0.9f));
-                    img.raycastTarget = false;
-                    var srt = img.rectTransform;
-                    srt.anchorMin = Vector2.zero;
-                    srt.anchorMax = Vector2.zero;
-                    srt.sizeDelta = new Vector2(starRng.Range(4f, 9f), starRng.Range(4f, 9f));
-                    srt.anchoredPosition = new Vector2(starRng.Range(40f, 1880f), starRng.Range(40f, 1040f));
-                }
-                var moonGo = new GameObject("Moon");
-                moonGo.transform.SetParent(bg.transform, false);
-                var moonImg = moonGo.AddComponent<Image>();
-                var moonTex = new Texture2D(32, 32, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-                for (int my = 0; my < 32; my++)
-                {
-                    for (int mx = 0; mx < 32; mx++)
-                    {
-                        float dx = (mx - 16f) / 16f;
-                        float dy = (my - 16f) / 16f;
-                        float d = Mathf.Sqrt(dx * dx + dy * dy);
-                        float a = d <= 1f ? 1f : 0f;
-                        float bite = ((mx - 22f) * (mx - 22f) + (my - 20f) * (my - 20f)) < 130f ? 0f : a;
-                        moonTex.SetPixel(mx, my, new Color(0.965f, 0.769f, 0.325f, bite));
-                    }
-                }
-                moonTex.Apply();
-                moonImg.sprite = Sprite.Create(moonTex, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 16f);
-                moonImg.raycastTarget = false;
-                var mrt = moonImg.rectTransform;
-                mrt.anchorMin = new Vector2(1f, 1f);
-                mrt.anchorMax = new Vector2(1f, 1f);
-                mrt.sizeDelta = new Vector2(220f, 220f);
-                mrt.anchoredPosition = new Vector2(-170f, -140f);
+                bgImg.sprite = SpriteFactory.MenuBackground();
+                bgImg.color = Color.white;
+                bgImg.preserveAspect = false;
             }
+            
             var card = UiFactory.CenterPanel(bg.transform, "MenuCard", 1150f, 1000f);
+            var cardImg = card.GetComponent<Image>();
+            if (cardImg != null) cardImg.color = new Color(0.05f, 0.06f, 0.12f, 0.82f);
             var list = UiFactory.VerticalList(card.transform);
 
             var title = UiFactory.MakeText(list.transform, T("title"), 72, UiFactory.Gold);
             title.GetComponent<LayoutElement>().preferredHeight = 96f;
+            var titleOutline = title.gameObject.AddComponent<Outline>();
+            titleOutline.effectColor = new Color(0.02f, 0.01f, 0.08f, 0.9f);
+            titleOutline.effectDistance = new Vector2(4f, -4f);
             var tagline = UiFactory.MakeText(list.transform, T("tagline"), 28, UiFactory.Cyan);
             tagline.GetComponent<LayoutElement>().preferredHeight = 48f;
 
@@ -105,19 +73,19 @@ namespace Nocxur.UI
             selectionText = UiFactory.MakeText(list.transform, "", 24, new Color(0.66f, 0.72f, 0.87f));
             selectionText.GetComponent<LayoutElement>().preferredHeight = 40f;
 
-            UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 88f);
+            UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 104f);
             continueButton = UiFactory.MakeButton(list.transform, T("continueRun"), ContinueRun, 64f);
             UiFactory.MakeButton(list.transform, T("dailyNight"), () =>
             {
                 SessionConfig.DailyNight = true;
                 StartNight();
-            }, 76f);
-            UiFactory.MakeButton(list.transform, T("area"), OpenAreaPanel, 64f);
-            UiFactory.MakeButton(list.transform, T("character"), OpenCharacterPanel, 64f);
-            UiFactory.MakeButton(list.transform, T("research"), OpenResearchPanel, 64f);
-            UiFactory.MakeButton(list.transform, T("trial"), OpenTrialPanel, 64f);
-            UiFactory.MakeButton(list.transform, T("book"), OpenBookPanel, 64f);
-            UiFactory.MakeButton(list.transform, T("journal"), OpenJournalPanel, 64f);
+            }, 88f);
+            UiFactory.MakeButton(list.transform, T("area"), OpenAreaPanel, 72f);
+            UiFactory.MakeButton(list.transform, T("character"), OpenCharacterPanel, 72f);
+            UiFactory.MakeButton(list.transform, T("research"), OpenResearchPanel, 72f);
+            UiFactory.MakeButton(list.transform, T("trial"), OpenTrialPanel, 72f);
+            UiFactory.MakeButton(list.transform, T("book"), OpenBookPanel, 72f);
+            UiFactory.MakeButton(list.transform, T("journal"), OpenJournalPanel, 72f);
             UiFactory.MakeButton(list.transform, T("settings"), OpenSettingsPanel, 64f);
 
             string hintText = T("menuHintTouch") + (UnityEngine.InputSystem.Keyboard.current != null ? " · " + T("menuHintKeys") : "");
