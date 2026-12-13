@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.1.0
+
+Visual and interface polish: richer stickmen, menu and panel icons, HUD weapon icons, and varied ground decor, shipped as version 1.1.0.
+
+## Improvements
+
+- **Richer stickmen.** Clothing fills, shoulder pads on bulky figures, and a cape for crowned figures on both builds.
+- **Icon menu buttons.** Main menu actions carry pixel icons, area rows carry landscape thumbnails, and character rows carry stickman portraits.
+- **HUD weapon icons.** Owned weapons show element icons beside the summary text, rebuilt only when the loadout changes.
+- **Varied ground decor.** Grass tufts are joined by rocks and glow flowers scattered by the same deterministic hash.
+- **Relic icons.** Relic choices now carry per relic icons on both builds.
+- **Damage text outlines.** Damage numbers gain a dark outline for readability over bright effects.
+- **Elite and boss death bursts.** Elite and boss kills now emit a large explosion ring in addition to loot.
+
 ## v1.0.0
 
 Splitter enemy, boomerang weapon, crit passive, soul relic, third area, stickman presentation, menu scene, and bug fixes, shipped as version 1.0.0.

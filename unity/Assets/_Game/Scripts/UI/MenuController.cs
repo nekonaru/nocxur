@@ -21,6 +21,7 @@ namespace Nocxur.UI
         private Text walletText;
         private Text selectionText;
         private Button continueButton;
+        private SpriteFactory.SpriteSet menuSprites;
         private Image fadeImage;
         private float fadeAlpha = 1f;
 
@@ -30,6 +31,7 @@ namespace Nocxur.UI
         {
             db = Resources.Load<GameDatabase>("GameDatabase");
             if (db == null) db = BalanceFactory.CreateDatabase();
+            menuSprites = SpriteFactory.BuildAll();
             save = SaveSystem.Load();
             Localization.CurrentLang = save.settings.lang;
             Application.targetFrameRate = save.settings.fpsCap > 0 ? save.settings.fpsCap : 60;
@@ -74,20 +76,20 @@ namespace Nocxur.UI
             selectionText = UiFactory.MakeText(list.transform, "", 24, new Color(0.66f, 0.72f, 0.87f));
             selectionText.GetComponent<LayoutElement>().preferredHeight = 40f;
 
-            UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 104f);
-            continueButton = UiFactory.MakeButton(list.transform, T("continueRun"), ContinueRun, 64f);
+            UiFactory.MakeButton(list.transform, T("startNight"), StartNight, 104f, SpriteFactory.MenuIcon(menuSprites, "play"));
+            continueButton = UiFactory.MakeButton(list.transform, T("continueRun"), ContinueRun, 64f, SpriteFactory.MenuIcon(menuSprites, "arrow"));
             UiFactory.MakeButton(list.transform, T("dailyNight"), () =>
             {
                 SessionConfig.DailyNight = true;
                 StartNight();
-            }, 88f);
-            UiFactory.MakeButton(list.transform, T("area"), OpenAreaPanel, 72f);
-            UiFactory.MakeButton(list.transform, T("character"), OpenCharacterPanel, 72f);
-            UiFactory.MakeButton(list.transform, T("research"), OpenResearchPanel, 72f);
-            UiFactory.MakeButton(list.transform, T("trial"), OpenTrialPanel, 72f);
-            UiFactory.MakeButton(list.transform, T("book"), OpenBookPanel, 72f);
-            UiFactory.MakeButton(list.transform, T("journal"), OpenJournalPanel, 72f);
-            UiFactory.MakeButton(list.transform, T("settings"), OpenSettingsPanel, 64f);
+            }, 88f, SpriteFactory.MenuIcon(menuSprites, "calendar"));
+            UiFactory.MakeButton(list.transform, T("area"), OpenAreaPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "map"));
+            UiFactory.MakeButton(list.transform, T("character"), OpenCharacterPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "person"));
+            UiFactory.MakeButton(list.transform, T("research"), OpenResearchPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "flask"));
+            UiFactory.MakeButton(list.transform, T("trial"), OpenTrialPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "skull"));
+            UiFactory.MakeButton(list.transform, T("book"), OpenBookPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "book"));
+            UiFactory.MakeButton(list.transform, T("journal"), OpenJournalPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "scroll"));
+            UiFactory.MakeButton(list.transform, T("settings"), OpenSettingsPanel, 64f, SpriteFactory.MenuIcon(menuSprites, "gear"));
 
             string hintText = T("menuHintTouch") + (UnityEngine.InputSystem.Keyboard.current != null ? " · " + T("menuHintKeys") : "");
             var hint = UiFactory.MakeText(list.transform, hintText, 24, new Color(0.56f, 0.63f, 0.79f));
@@ -216,6 +218,18 @@ namespace Nocxur.UI
                         ClosePanel();
                     }, 64f);
                     btn.interactable = unlocked;
+                    var thumbGo = new GameObject("AreaThumb");
+                    thumbGo.transform.SetParent(btn.transform, false);
+                    var thumbImg = thumbGo.AddComponent<Image>();
+                    thumbImg.sprite = SpriteFactory.AreaThumb(area.id);
+                    thumbImg.raycastTarget = false;
+                    thumbImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                    thumbImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                    thumbImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                    thumbImg.rectTransform.anchoredPosition = new Vector2(58f, 0f);
+                    thumbImg.rectTransform.sizeDelta = new Vector2(84f, 48f);
+                    var btnText = btn.GetComponentInChildren<Text>();
+                    if (btnText != null) btnText.rectTransform.offsetMin = new Vector2(110f, btnText.rectTransform.offsetMin.y);
                 }
             });
         }
@@ -266,6 +280,18 @@ namespace Nocxur.UI
                     }
                     var btn = UiFactory.MakeButton(list, label, action, 64f);
                     btn.interactable = interactable;
+                    var portraitGo = new GameObject("Portrait");
+                    portraitGo.transform.SetParent(btn.transform, false);
+                    var portraitImg = portraitGo.AddComponent<Image>();
+                    portraitImg.sprite = SpriteFactory.ForCharacter(menuSprites, c.id);
+                    portraitImg.raycastTarget = false;
+                    portraitImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                    portraitImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                    portraitImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                    portraitImg.rectTransform.anchoredPosition = new Vector2(42f, 0f);
+                    portraitImg.rectTransform.sizeDelta = new Vector2(44f, 52f);
+                    var charBtnText = btn.GetComponentInChildren<Text>();
+                    if (charBtnText != null) charBtnText.rectTransform.offsetMin = new Vector2(76f, charBtnText.rectTransform.offsetMin.y);
                     if (owned)
                     {
                         string charId = c.id;

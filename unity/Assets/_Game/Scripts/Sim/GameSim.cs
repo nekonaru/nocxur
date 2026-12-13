@@ -1277,12 +1277,14 @@ namespace Nocxur.Sim
             }
             if (enemy.elite)
             {
+                ExplosionFxList.Add(new ExplosionFx { x = enemy.x, y = enemy.y, radius = 90f, life = 0.35f, maxLife = 0.35f, element = ElementId.Fire });
                 ManaBalls.Add(new ManaBall { id = NextId(), x = enemy.x, y = enemy.y, value = 25f, radius = 16f, life = 60f });
                 Drops.Add(new Drop { id = NextId(), kind = "chest", x = enemy.x, y = enemy.y, radius = 26f, life = 9999f });
                 Journal.Add("elite_" + enemy.type + "_kill");
             }
             if (enemy.type == "boss")
             {
+                ExplosionFxList.Add(new ExplosionFx { x = enemy.x, y = enemy.y, radius = 170f, life = 0.5f, maxLife = 0.5f, element = ElementId.Fire });
                 BossDefeated = true;
                 ManaBalls.Add(new ManaBall { id = NextId(), x = enemy.x, y = enemy.y, value = 50f, radius = 18f, life = 9999f });
                 Drops.Add(new Drop { id = NextId(), kind = "chest", bossChest = true, x = enemy.x + 40f, y = enemy.y, radius = 28f, life = 9999f });

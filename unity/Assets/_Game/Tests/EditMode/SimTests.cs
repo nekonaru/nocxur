@@ -619,5 +619,15 @@ namespace Nocxur.Tests
             Assert.Greater(sim.PlayerX, xBefore + 15f);
         }
 
+        [Test]
+        public void EliteDeathSpawnsExplosionFx()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 149);
+            var elite = sim.SpawnEnemy("eliteTank", sim.PlayerX + 80f, sim.PlayerY);
+            sim.DamageEnemy(elite, 99999f, ElementId.Fire, sim.PlayerStats(), true);
+            Assert.Greater(sim.ExplosionFxList.Count, 0);
+            Assert.GreaterOrEqual(sim.ExplosionFxList[0].radius, 90f);
+        }
+
     }
 }

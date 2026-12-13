@@ -260,6 +260,18 @@ namespace Nocxur.Presentation
             float swing = pose == 0 ? h * 0.15f : -h * 0.13f;
             float liftL = pose == 1 ? h * 0.07f : 0f;
             float liftR = pose == 0 ? h * 0.07f : 0f;
+            if (crown)
+            {
+                Color cape = new Color(0.48f, 0.12f, 0.24f, 1f);
+                int capeTop = Mathf.RoundToInt(shY);
+                int capeBase = Mathf.RoundToInt(baseY);
+                for (int yy = capeBase; yy <= capeTop; yy++)
+                {
+                    float tt = capeTop > capeBase ? (yy - capeBase) / (float)(capeTop - capeBase) : 0f;
+                    int half = Mathf.Max(1, Mathf.RoundToInt(h * (0.28f - tt * 0.12f)));
+                    FillRectPx(tex, Mathf.RoundToInt(cx) - half, yy, half * 2 + 1, 1, cape);
+                }
+            }
             LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx - h * 0.10f + swing * 0.4f), Mathf.RoundToInt(baseY + h * 0.03f + liftL), main, thick);
             LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx + h * 0.10f - swing * 0.4f), Mathf.RoundToInt(baseY + h * 0.03f + liftR), main, thick);
             LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx), Mathf.RoundToInt(neckY), main, thick);
@@ -267,6 +279,18 @@ namespace Nocxur.Presentation
             {
                 LinePx(tex, Mathf.RoundToInt(cx - h * 0.05f), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx - h * 0.05f), Mathf.RoundToInt(neckY), main, thick);
                 LinePx(tex, Mathf.RoundToInt(cx + h * 0.05f), Mathf.RoundToInt(hipY), Mathf.RoundToInt(cx + h * 0.05f), Mathf.RoundToInt(neckY), main, thick);
+            }
+            {
+                int torsoW = Mathf.Max(2, Mathf.RoundToInt(h * (0.10f + bulk * 0.03f)));
+                Color clothing = Color.Lerp(main, accent, 0.35f);
+                FillRectPx(tex, Mathf.RoundToInt(cx) - torsoW / 2, Mathf.RoundToInt(hipY), torsoW, Mathf.Max(1, Mathf.RoundToInt(shY - hipY)), clothing);
+                if (bulk >= 2)
+                {
+                    int padW = Mathf.Max(2, Mathf.RoundToInt(h * 0.11f));
+                    int padH = Mathf.Max(2, Mathf.RoundToInt(h * 0.06f));
+                    FillRectPx(tex, Mathf.RoundToInt(cx - h * 0.17f), Mathf.RoundToInt(shY - padH / 2), padW, padH, main);
+                    FillRectPx(tex, Mathf.RoundToInt(cx + h * 0.06f), Mathf.RoundToInt(shY - padH / 2), padW, padH, main);
+                }
             }
             if (prop == "longneck")
                 LinePx(tex, Mathf.RoundToInt(cx), Mathf.RoundToInt(shY), Mathf.RoundToInt(headX), Mathf.RoundToInt(headY + headR * 0.4f), main, thick);
@@ -528,6 +552,122 @@ namespace Nocxur.Presentation
                         LinePx(tex, 8 + Mathf.RoundToInt(Mathf.Cos(r) * 5), 8 + Mathf.RoundToInt(Mathf.Sin(r) * 5), 8 + Mathf.RoundToInt(Mathf.Cos(r) * 7), 8 + Mathf.RoundToInt(Mathf.Sin(r) * 7), color, 1);
                     }
                     break;
+                case "play":
+                    for (int i = 0; i <= 8; i++) { int half = i / 2; FillRectPx(tex, 4 + i, 8 - half, 1, half * 2 + 1, color); }
+                    break;
+                case "moon":
+                    CirclePx(tex, 8, 8, 6, color, 6, true);
+                    CirclePx(tex, 11, 10, 5, new Color(0f, 0f, 0f, 0f), 5, true);
+                    break;
+                case "map":
+                    LinePx(tex, 2, 4, 13, 4, color, 1);
+                    LinePx(tex, 2, 12, 13, 12, color, 1);
+                    LinePx(tex, 2, 4, 2, 12, color, 1);
+                    LinePx(tex, 13, 4, 13, 12, color, 1);
+                    LinePx(tex, 6, 4, 6, 12, color, 1);
+                    LinePx(tex, 10, 4, 10, 12, color, 1);
+                    FillRectPx(tex, 9, 8, 3, 3, color);
+                    break;
+                case "person":
+                    CirclePx(tex, 8, 11, 3, color, 3, true);
+                    FillRectPx(tex, 4, 2, 8, 5, color);
+                    break;
+                case "flask":
+                    FillRectPx(tex, 7, 11, 2, 4, color);
+                    for (int y = 3; y <= 10; y++) { int half = 1 + (y - 3) / 2; FillRectPx(tex, 8 - half, y, half * 2 + 1, 1, color); }
+                    break;
+                case "skull":
+                    CirclePx(tex, 8, 9, 5, color, 5, true);
+                    FillRectPx(tex, 6, 2, 4, 3, color);
+                    CirclePx(tex, 6, 9, 1, new Color(0f, 0f, 0f, 0f), 1, true);
+                    CirclePx(tex, 10, 9, 1, new Color(0f, 0f, 0f, 0f), 1, true);
+                    Plot(tex, 8, 7, new Color(0f, 0f, 0f, 0f));
+                    break;
+                case "book":
+                    LinePx(tex, 3, 3, 3, 13, color, 1);
+                    LinePx(tex, 13, 3, 13, 13, color, 1);
+                    LinePx(tex, 3, 3, 13, 3, color, 1);
+                    LinePx(tex, 3, 13, 13, 13, color, 1);
+                    LinePx(tex, 8, 3, 8, 13, color, 1);
+                    break;
+                case "gear":
+                    CirclePx(tex, 8, 8, 4, color, 2);
+                    CirclePx(tex, 8, 8, 1, color, 1, true);
+                    for (int a = 0; a < 360; a += 45)
+                    {
+                        float r = a * Mathf.PI / 180f;
+                        FillRectPx(tex, 8 + Mathf.RoundToInt(Mathf.Cos(r) * 6) - 1, 8 + Mathf.RoundToInt(Mathf.Sin(r) * 6) - 1, 2, 2, color);
+                    }
+                    break;
+                case "calendar":
+                    LinePx(tex, 3, 3, 3, 13, color, 1);
+                    LinePx(tex, 13, 3, 13, 13, color, 1);
+                    LinePx(tex, 3, 3, 13, 3, color, 1);
+                    LinePx(tex, 3, 13, 13, 13, color, 1);
+                    FillRectPx(tex, 3, 11, 11, 2, color);
+                    FillRectPx(tex, 5, 13, 2, 2, color);
+                    FillRectPx(tex, 9, 13, 2, 2, color);
+                    break;
+                case "sword":
+                    LinePx(tex, 4, 3, 12, 12, color, 2);
+                    LinePx(tex, 3, 7, 7, 3, color, 2);
+                    LinePx(tex, 2, 1, 4, 3, color, 2);
+                    break;
+                case "scroll":
+                    FillRectPx(tex, 3, 6, 10, 5, color);
+                    CirclePx(tex, 3, 8, 2, color, 2);
+                    CirclePx(tex, 13, 8, 2, color, 2);
+                    break;
+                case "coin":
+                    CirclePx(tex, 8, 8, 6, color, 6, true);
+                    CirclePx(tex, 8, 8, 3, new Color(0.55f, 0.38f, 0.08f, 1f), 1);
+                    break;
+                case "eye":
+                    FillRectPx(tex, 4, 9, 8, 1, color);
+                    FillRectPx(tex, 3, 8, 2, 1, color);
+                    FillRectPx(tex, 11, 8, 2, 1, color);
+                    FillRectPx(tex, 4, 6, 8, 1, color);
+                    CirclePx(tex, 8, 8, 2, color, 2, true);
+                    break;
+                case "bomb":
+                    CirclePx(tex, 8, 7, 5, color, 5, true);
+                    LinePx(tex, 11, 11, 14, 14, color, 1);
+                    Plot(tex, 15, 15, new Color(1f, 0.7f, 0.2f, 1f));
+                    Plot(tex, 14, 15, new Color(1f, 0.7f, 0.2f, 1f));
+                    break;
+                case "flame":
+                    for (int y = 2; y <= 13; y++)
+                    {
+                        int half = y < 6 ? 1 + y / 2 : (y < 11 ? 4 : 4 - (y - 10));
+                        if (half < 1) half = 1;
+                        FillRectPx(tex, 8 - half, y, half * 2 + 1, 1, color);
+                    }
+                    break;
+                case "snow":
+                    LinePx(tex, 8, 2, 8, 14, color, 1);
+                    LinePx(tex, 3, 5, 13, 11, color, 1);
+                    LinePx(tex, 13, 5, 3, 11, color, 1);
+                    break;
+                case "wave":
+                    for (int x = 2; x <= 13; x++)
+                    {
+                        int wy = 8 + Mathf.RoundToInt(Mathf.Sin(x * 0.9f) * 3f);
+                        FillRectPx(tex, x, wy, 1, 2, color);
+                    }
+                    break;
+                case "lantern":
+                    LinePx(tex, 5, 4, 11, 4, color, 1);
+                    LinePx(tex, 11, 4, 11, 13, color, 1);
+                    LinePx(tex, 11, 13, 5, 13, color, 1);
+                    LinePx(tex, 5, 13, 5, 4, color, 1);
+                    FillRectPx(tex, 4, 13, 8, 2, color);
+                    FillRectPx(tex, 4, 2, 8, 2, color);
+                    CirclePx(tex, 8, 8, 2, color, 2, true);
+                    break;
+                case "soul":
+                    CirclePx(tex, 8, 7, 4, color, 2);
+                    for (int y = 11; y <= 14; y++) { int half = 14 - y; FillRectPx(tex, 8 - half, y, half * 2 + 1, 1, color); }
+                    break;
                 default:
                     FillRectPx(tex, 2, 7, 9, 2, color);
                     for (int i = 0; i < 5; i++) FillRectPx(tex, 11 + i, 8 - i, 1, 1 + i * 2, color);
@@ -535,6 +675,138 @@ namespace Nocxur.Presentation
             }
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 16f);
+        }
+
+        private static readonly Dictionary<string, Sprite> areaThumbCache = new Dictionary<string, Sprite>();
+
+        public static Sprite MenuIcon(SpriteSet set, string kind)
+        {
+            string key = "menu_" + kind;
+            if (set.passiveIcons.TryGetValue(key, out var spr)) return spr;
+            Color col;
+            switch (kind)
+            {
+                case "play": col = new Color(0.49f, 0.90f, 0.53f); break;
+                case "moon": col = new Color(1f, 0.85f, 0.30f); break;
+                case "map": col = new Color(0.56f, 0.72f, 1f); break;
+                case "person": col = new Color(1f, 0.85f, 0.30f); break;
+                case "flask": col = new Color(0.72f, 0.55f, 1f); break;
+                case "skull": col = new Color(0.91f, 0.93f, 1f); break;
+                case "book": col = new Color(0.48f, 0.90f, 0.79f); break;
+                case "scroll": col = new Color(0.85f, 0.78f, 0.55f); break;
+                case "gear": col = new Color(0.85f, 0.86f, 0.90f); break;
+                case "calendar": col = new Color(1f, 0.60f, 0.48f); break;
+                case "arrow": col = new Color(0.63f, 0.96f, 0.96f); break;
+                default: col = new Color(0.91f, 0.85f, 1f); break;
+            }
+            spr = MakeIconSprite(kind, col);
+            set.passiveIcons[key] = spr;
+            return spr;
+        }
+
+        public static Sprite RelicIcon(SpriteSet set, string relicId)
+        {
+            string key = "relic_" + relicId;
+            if (set.passiveIcons.TryGetValue(key, out var spr)) return spr;
+            string kind;
+            Color col;
+            switch (relicId)
+            {
+                case "dashTrail": kind = "flame"; col = new Color(1f, 0.54f, 0.24f); break;
+                case "killExplode": kind = "bomb"; col = new Color(0.72f, 0.62f, 0.95f); break;
+                case "manaHarvest": kind = "orb"; col = new Color(0.72f, 0.55f, 1f); break;
+                case "thornWard": kind = "shield"; col = new Color(1f, 0.60f, 0.48f); break;
+                case "eliteSense": kind = "eye"; col = new Color(0.48f, 0.90f, 0.90f); break;
+                case "greedSigil": kind = "coin"; col = new Color(0.96f, 0.77f, 0.33f); break;
+                case "secondWind": kind = "heart"; col = new Color(1f, 0.48f, 0.48f); break;
+                case "runeOfEmbers": kind = "flame"; col = new Color(1f, 0.62f, 0.24f); break;
+                case "runeOfTides": kind = "wave"; col = new Color(0.30f, 0.70f, 1f); break;
+                case "runeOfDawn": kind = "sun"; col = new Color(1f, 0.85f, 0.30f); break;
+                case "xpSurge": kind = "crystal"; col = new Color(0.37f, 0.90f, 0.90f); break;
+                case "armorPlating": kind = "shield"; col = new Color(0.56f, 0.72f, 1f); break;
+                case "dashEcho": kind = "boot"; col = new Color(0.48f, 0.90f, 0.90f); break;
+                case "soulLantern": kind = "lantern"; col = new Color(1f, 0.85f, 0.30f); break;
+                case "frostWard": kind = "snow"; col = new Color(0.65f, 0.93f, 1f); break;
+                case "soulSiphon": kind = "soul"; col = new Color(0.79f, 0.60f, 1f); break;
+                default: kind = "crit"; col = new Color(1f, 0.85f, 0.30f); break;
+            }
+            spr = MakeIconSprite(kind, col);
+            set.passiveIcons[key] = spr;
+            return spr;
+        }
+
+        public static Sprite RockSprite()
+        {
+            string[] rows = { "....KKKK...", "..KGGGGGGK.", ".KGGgGGGGgK", "KGGGGGGGGGK", ".KKKKKKKKKK" };
+            var pal = Pal(('K', "#14101f"), ('G', "#8a8fa3"), ('g', "#c9cedb"));
+            return Make(rows, pal);
+        }
+
+        public static Sprite FlowerSprite()
+        {
+            string[] rows = { "....Y....", "..YPYPY..", "....Y....", "....G....", ".G..G..G.", "....G....", "....G...." };
+            var pal = Pal(('Y', "#ffd84d"), ('P', "#ff9ad5"), ('G', "#3d7a44"));
+            return Make(rows, pal);
+        }
+
+        public static Sprite AreaThumb(string areaId)
+        {
+            if (areaThumbCache.TryGetValue(areaId, out var cached)) return cached;
+            const int w = 96, h = 54;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            Color top, mid, low, far, near, gnd;
+            if (areaId == "danauCermin")
+            {
+                top = new Color(0.02f, 0.07f, 0.10f); mid = new Color(0.05f, 0.16f, 0.20f); low = new Color(0.08f, 0.22f, 0.26f);
+                far = new Color(0.05f, 0.16f, 0.20f); near = new Color(0.04f, 0.12f, 0.15f); gnd = new Color(0.03f, 0.09f, 0.11f);
+            }
+            else if (areaId == "reruntuhanKristal")
+            {
+                top = new Color(0.06f, 0.03f, 0.12f); mid = new Color(0.14f, 0.09f, 0.26f); low = new Color(0.20f, 0.13f, 0.34f);
+                far = new Color(0.16f, 0.11f, 0.28f); near = new Color(0.11f, 0.07f, 0.20f); gnd = new Color(0.08f, 0.05f, 0.15f);
+            }
+            else
+            {
+                top = new Color(0.027f, 0.043f, 0.118f); mid = new Color(0.07f, 0.11f, 0.24f); low = new Color(0.11f, 0.16f, 0.30f);
+                far = new Color(0.086f, 0.137f, 0.247f); near = new Color(0.063f, 0.102f, 0.188f); gnd = new Color(0.043f, 0.07f, 0.125f);
+            }
+            var rng = new Nocxur.Core.Rng(areaId == "danauCermin" ? 99 : areaId == "reruntuhanKristal" ? 55 : 21);
+            for (int y = 0; y < h; y++)
+            {
+                float t = y / (float)h;
+                Color c = t < 0.62f ? Color.Lerp(top, mid, t / 0.62f) : Color.Lerp(mid, low, (t - 0.62f) / 0.38f);
+                for (int x = 0; x < w; x++) tex.SetPixel(x, y, c);
+            }
+            for (int i = 0; i < 26; i++)
+            {
+                int sx = rng.Range(0, w);
+                int sy = rng.Range(h * 55 / 100, h - 3);
+                Plot(tex, sx, sy, new Color(1f, 1f, 1f, 0.7f));
+            }
+            CirclePx(tex, 80, 42, 6, new Color(0.965f, 0.769f, 0.325f), 6, true);
+            CirclePx(tex, 84, 44, 5, mid, 5, true);
+            for (int x = 0; x < w; x++)
+            {
+                int hy = Mathf.RoundToInt(30 + Mathf.Sin(x * 0.11f) * 4 + Mathf.Sin(x * 0.04f) * 5);
+                for (int y = 0; y < hy; y++) Plot(tex, x, y, far);
+            }
+            for (int x = 0; x < w; x++)
+            {
+                int hy = Mathf.RoundToInt(18 + Mathf.Sin(x * 0.07f + 2f) * 4);
+                for (int y = 0; y < hy; y++) Plot(tex, x, y, near);
+            }
+            for (int y = 0; y < 9; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float n = 0.9f + ((x * 13 + y * 7) % 10) * 0.02f;
+                    Plot(tex, x, y, new Color(gnd.r * n, gnd.g * n, gnd.b * n));
+                }
+            }
+            tex.Apply();
+            var spr = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            areaThumbCache[areaId] = spr;
+            return spr;
         }
 
         public static Sprite PassiveIcon(SpriteSet set, string passiveId)

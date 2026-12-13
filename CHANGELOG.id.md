@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.1.0
+
+Poles visual dan antarmuka: stickman lebih kaya, ikon menu dan panel, ikon senjata HUD, dan dekorasi tanah bervariasi, dirilis sebagai versi 1.1.0.
+
+## Peningkatan
+
+- **Stickman lebih kaya.** Isian pakaian, bantalan bahu pada figur besar, dan jubah untuk figur bermahkota di kedua build.
+- **Tombol menu berikon.** Aksi menu utama membawa ikon piksel, baris area membawa thumbnail lanskap, dan baris karakter membawa potret stickman.
+- **Ikon senjata HUD.** Senjata yang dimiliki menampilkan ikon elemen di samping teks ringkasan, dibangun ulang hanya saat loadout berubah.
+- **Dekorasi tanah bervariasi.** Rumpun rumput ditemani batu dan bunga bercahaya yang tersebar dengan hash deterministik yang sama.
+- **Ikon relik.** Pilihan relik kini membawa ikon per relik di kedua build.
+- **Outline teks damage.** Angka damage mendapat outline gelap agar terbaca di atas efek terang.
+- **Ledakan kematian elit dan bos.** Kill elit dan bos kini memancarkan ring ledakan besar selain loot.
+
 ## v1.0.0
 
 Musuh splitter, senjata boomerang, pasif crit, relik jiwa, area ketiga, presentasi stickman, menu scene, dan perbaikan bug, dirilis sebagai versi 1.0.0.

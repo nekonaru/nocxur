@@ -165,6 +165,27 @@ namespace Nocxur.UI
             return btn;
         }
 
+        public static Button MakeButton(Transform parent, string label, System.Action onClick, float height, Sprite icon)
+        {
+            var btn = MakeButton(parent, label, onClick, height);
+            if (icon != null)
+            {
+                var iconGo = new GameObject("BtnIcon");
+                iconGo.transform.SetParent(btn.transform, false);
+                var iconImg = iconGo.AddComponent<Image>();
+                iconImg.sprite = icon;
+                iconImg.raycastTarget = false;
+                iconImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                iconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                iconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                iconImg.rectTransform.anchoredPosition = new Vector2(46f, 0f);
+                iconImg.rectTransform.sizeDelta = new Vector2(44f, 44f);
+                var text = btn.GetComponentInChildren<Text>();
+                if (text != null) text.rectTransform.offsetMin = new Vector2(72f, text.rectTransform.offsetMin.y);
+            }
+            return btn;
+        }
+
         public static void SetRect(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
         {
             rt.anchorMin = anchorMin;

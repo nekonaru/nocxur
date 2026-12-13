@@ -509,9 +509,13 @@ namespace Nocxur.Presentation
             manaText.rectTransform.anchorMax = new Vector2(1f, 1f);
             manaText.rectTransform.offsetMin = new Vector2(0f, -82f);
             manaText.rectTransform.offsetMax = new Vector2(0f, -56f);
-            var weaponsPanel = UiFactory.Panel(left.transform, "Weapons", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(0f, -88f));
+            var weaponsPanel = UiFactory.Panel(left.transform, "Weapons", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -160f), new Vector2(0f, -88f));
             weaponIconsRoot = weaponsPanel.transform;
             weaponText = UiFactory.MakeText(weaponsPanel.transform, "", 22, UiFactory.Cyan, TextAnchor.MiddleLeft);
+            weaponText.rectTransform.anchorMin = new Vector2(0f, 0f);
+            weaponText.rectTransform.anchorMax = new Vector2(1f, 0.42f);
+            weaponText.rectTransform.offsetMin = Vector2.zero;
+            weaponText.rectTransform.offsetMax = Vector2.zero;
             var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -64f), new Vector2(320f, -40f));
             bossBar = MakeBar(bossPanel.transform, new Color(0.85f, 0.25f, 0.35f));
             bossPanel.SetActive(false);
@@ -570,6 +574,9 @@ namespace Nocxur.Presentation
             {
                 var dt = UiFactory.MakeText(root, "", 30, Color.white);
                 dt.raycastTarget = false;
+                var dtOutline = dt.gameObject.AddComponent<Outline>();
+                dtOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+                dtOutline.effectDistance = new Vector2(2f, -2f);
                 var drt = dt.GetComponent<RectTransform>();
                 drt.anchorMin = new Vector2(0.5f, 0.5f);
                 drt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -908,6 +915,9 @@ namespace Nocxur.Presentation
 
         private readonly Dictionary<long, GameObject> decorViews = new Dictionary<long, GameObject>();
         private Sprite grassSprite;
+        private Sprite rockSprite;
+        private Sprite flowerSprite;
+        private string weaponSig = "";
 
         private void SyncDecor()
         {
@@ -916,6 +926,8 @@ namespace Nocxur.Presentation
                 string[] rows = { "G...G...G", ".G...G...G", "..G...G...", ".GG...GG.." };
                 var pal = new Dictionary<char, string> { ['G'] = "#3d7a44" };
                 grassSprite = SpriteFactory.Make(rows, pal);
+                rockSprite = SpriteFactory.RockSprite();
+                flowerSprite = SpriteFactory.FlowerSprite();
             }
             float cell = 2.56f;
             long cx0 = (long)Math.Floor((sim.PlayerX / Scale - 6f) / cell);
@@ -937,8 +949,10 @@ namespace Nocxur.Presentation
                         go = new GameObject("Decor");
                         go.transform.SetParent(viewRoot, false);
                         var sr = go.AddComponent<SpriteRenderer>();
-                        sr.sprite = grassSprite;
-                        sr.color = new Color(0.55f, 0.75f, 0.55f, 0.85f);
+                        uint variant = h % 5;
+                        if (variant == 0) { sr.sprite = rockSprite; sr.color = new Color(0.8f, 0.8f, 0.85f, 0.9f); }
+                        else if (variant == 1) { sr.sprite = flowerSprite; sr.color = Color.white; }
+                        else { sr.sprite = grassSprite; sr.color = new Color(0.55f, 0.75f, 0.55f, 0.85f); }
                         sr.sortingOrder = 0;
                         float ox = ((h >> 8) % 100) / 100f - 0.5f;
                         float oy = ((h >> 16) % 100) / 100f - 0.5f;
@@ -1300,20 +1314,62 @@ namespace Nocxur.Presentation
                 dashButton.interactable = sim.dashCd <= 0f && save.settings.dashEnabled;
                 var label = dashButton.GetComponentInChildren<Text>();
                 if (label != null) label.text = sim.dashCd > 0f ? $"{T("dash")} {sim.dashCd:0.0}" : T("dash");
+                var dashImg = dashButton.GetComponent<Image>();
+                if (dashImg != null) dashImg.color = !save.settings.dashEnabled ? new Color(0.25f, 0.25f, 0.3f) : sim.dashCd <= 0f ? UiFactory.Cyan : UiFactory.ButtonBg;
             }
             if (ultButton != null)
             {
                 ultButton.interactable = sim.Mana >= 100f;
                 var img = ultButton.GetComponent<Image>();
-                if (img != null) img.color = sim.Mana >= 100f ? UiFactory.Cyan : UiFactory.ButtonBg;
+                if (img != null)
+                {
+                    if (sim.Mana >= 100f)
+                    {
+                        float pulse = 0.82f + 0.18f * Mathf.Sin(Time.time * 6f);
+                        var readyCol = UiFactory.Cyan;
+                        img.color = new Color(Mathf.Min(1f, readyCol.r * pulse + 0.12f), Mathf.Min(1f, readyCol.g * pulse + 0.12f), Mathf.Min(1f, readyCol.b * pulse + 0.12f));
+                    }
+                    else img.color = UiFactory.ButtonBg;
+                }
                 var ultLabel = ultButton.GetComponentInChildren<Text>();
                 if (ultLabel != null) ultLabel.text = sim.Mana >= 100f ? T("ultimate") : $"{T("ultimate")} {Mathf.Floor(sim.Mana)}%";
             }
             if (weaponText != null)
             {
-                var parts = new List<string>();
-                foreach (var w in sim.Weapons) parts.Add($"{T("w_" + w.id)} Lv{w.level}");
-                weaponText.text = string.Join(" · ", parts);
+                string sig = "";
+                foreach (var w in sim.Weapons) sig += w.id + ":" + w.level + ":" + (w.evolved ? 1 : 0) + ";";
+                if (sig != weaponSig)
+                {
+                    weaponSig = sig;
+                    var parts = new List<string>();
+                    foreach (var w in sim.Weapons) parts.Add($"{T("w_" + w.id)} Lv{w.level}{(w.evolved ? " +" : "")}");
+                    weaponText.text = string.Join(" · ", parts);
+                    if (weaponIconsRoot != null)
+                    {
+                        var staleIcons = new List<GameObject>();
+                        foreach (Transform child in weaponIconsRoot)
+                            if (child.name == "WeaponIcon") staleIcons.Add(child.gameObject);
+                        foreach (var stale in staleIcons) Destroy(stale);
+                        int iconIndex = 0;
+                        foreach (var w in sim.Weapons)
+                        {
+                            var wd = db.Weapon(w.id);
+                            if (wd == null) continue;
+                            var iconGo = new GameObject("WeaponIcon");
+                            iconGo.transform.SetParent(weaponIconsRoot, false);
+                            var iconImg = iconGo.AddComponent<Image>();
+                            iconImg.sprite = SpriteFactory.ElementSprite(sprites, wd.element);
+                            iconImg.color = ElementColor(wd.element);
+                            iconImg.raycastTarget = false;
+                            iconImg.rectTransform.anchorMin = new Vector2(0f, 1f);
+                            iconImg.rectTransform.anchorMax = new Vector2(0f, 1f);
+                            iconImg.rectTransform.pivot = new Vector2(0f, 1f);
+                            iconImg.rectTransform.anchoredPosition = new Vector2(iconIndex * 34f, -4f);
+                            iconImg.rectTransform.sizeDelta = new Vector2(30f, 30f);
+                            iconIndex++;
+                        }
+                    }
+                }
             }
         }
 
@@ -1545,6 +1601,16 @@ namespace Nocxur.Presentation
                     shownRelicsRef = null;
                 }, 300f);
                 btn.GetComponent<LayoutElement>().preferredWidth = 330f;
+                var relicIconGo = new GameObject("RelicIcon");
+                relicIconGo.transform.SetParent(btn.transform, false);
+                var relicIconImg = relicIconGo.AddComponent<Image>();
+                relicIconImg.sprite = SpriteFactory.RelicIcon(sprites, relic.id);
+                relicIconImg.raycastTarget = false;
+                relicIconImg.rectTransform.anchorMin = new Vector2(0f, 1f);
+                relicIconImg.rectTransform.anchorMax = new Vector2(0f, 1f);
+                relicIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                relicIconImg.rectTransform.anchoredPosition = new Vector2(44f, -44f);
+                relicIconImg.rectTransform.sizeDelta = new Vector2(56f, 56f);
             }
             var footRow = new GameObject("FootRow");
             footRow.transform.SetParent(list.transform, false);
