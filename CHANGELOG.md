@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v1.6.0
+
+Ember Crater area, Phoenix Feather revive, damage numbers toggle, boss area label, and continue time label, shipped as version 1.6.0.
+
+## New features
+
+- **Ember Crater area.** A fourth night area with dark basalt ground, 1.9 scaling, and a 48 enemy final wave.
+- **Unlock chain.** Areas now unlock in sequence: clear Hutan Senja for Reruntuhan Kristal, Reruntuhan for Mirror Lake, and Mirror Lake for Ember Crater.
+- **Phoenix Feather relic.** Revive once at half health with brief immunity when a run would otherwise end.
+
+## Improvements
+
+- **Damage numbers toggle.** Floating damage numbers can be turned off in settings on both builds.
+- **Boss bar area label.** The boss bar now names the area boss beside its BOSS label.
+- **Continue time label.** The continue button shows how far the saved run had survived.
+
 ## v1.5.0
 
 Boss and elite banners verified by test, charge telegraphs in Unity, FPS counter, kill milestones, and menu fire glow, shipped as version 1.5.0.

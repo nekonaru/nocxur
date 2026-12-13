@@ -161,7 +161,16 @@ namespace Nocxur.UI
                 if (area == null) selectionText.text = string.Empty;
             }
             if (continueButton != null)
-                continueButton.gameObject.SetActive(SaveSystem.ReadRestore() != null);
+            {
+                string restoreJson = SaveSystem.ReadRestore();
+                continueButton.gameObject.SetActive(restoreJson != null);
+                if (restoreJson != null)
+                {
+                    var snap = JsonUtility.FromJson<RestoreSnapshot>(restoreJson);
+                    var contLabel = continueButton.GetComponentInChildren<Text>();
+                    if (contLabel != null) contLabel.text = $"{T("continueRun")} · {FormatTime(snap != null ? (int)snap.time : 0)}";
+                }
+            }
         }
 
         private void Persist()
@@ -227,6 +236,9 @@ namespace Nocxur.UI
         private bool AreaUnlocked(string areaId)
         {
             if (areaId == "hutanSenja") return true;
+            if (areaId == "reruntuhanKristal") return save.areasCleared.Contains("hutanSenja");
+            if (areaId == "danauCermin") return save.areasCleared.Contains("reruntuhanKristal");
+            if (areaId == "kawahBara") return save.areasCleared.Contains("danauCermin");
             return save.areasCleared.Contains("hutanSenja");
         }
 
@@ -508,6 +520,12 @@ namespace Nocxur.UI
                 UiFactory.MakeButton(list, $"{T("settingsShake")}: {(save.settings.shake ? T("on") : T("off"))}", () =>
                 {
                     save.settings.shake = !save.settings.shake;
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsDamage")}: {(save.settings.showDamage ? T("on") : T("off"))}", () =>
+                {
+                    save.settings.showDamage = !save.settings.showDamage;
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);

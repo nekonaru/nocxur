@@ -193,6 +193,7 @@ namespace Nocxur.Sim
         public int XpNext;
         public bool Won, Lost, Infinite;
         public bool BossSpawned, BossDefeated, FinalWaveSpawned;
+        public bool phoenixUsed;
         public int ChestKillsMark;
         public float BuffSpeed, BuffDamage, BuffRegen;
         public int RerollLeft = 1;
@@ -550,9 +551,19 @@ namespace Nocxur.Sim
 
             if (PlayerHp <= 0f && !Lost)
             {
-                Lost = true;
-                State = SimState.Lost;
-                Log.Add("lost");
+                if (HasRelic("phoenixFeather") && !phoenixUsed)
+                {
+                    phoenixUsed = true;
+                    PlayerHp = stats.maxHp * 0.5f;
+                    invuln = 2f;
+                    Log.Add("phoenix");
+                }
+                else
+                {
+                    Lost = true;
+                    State = SimState.Lost;
+                    Log.Add("lost");
+                }
             }
         }
 

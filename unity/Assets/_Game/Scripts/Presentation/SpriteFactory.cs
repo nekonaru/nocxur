@@ -817,6 +817,11 @@ namespace Nocxur.Presentation
                 top = new Color(0.02f, 0.07f, 0.10f); mid = new Color(0.05f, 0.16f, 0.20f); low = new Color(0.08f, 0.22f, 0.26f);
                 far = new Color(0.05f, 0.16f, 0.20f); near = new Color(0.04f, 0.12f, 0.15f); gnd = new Color(0.03f, 0.09f, 0.11f);
             }
+            else if (areaId == "kawahBara")
+            {
+                top = new Color(0.10f, 0.04f, 0.03f); mid = new Color(0.22f, 0.09f, 0.06f); low = new Color(0.30f, 0.14f, 0.09f);
+                far = new Color(0.24f, 0.11f, 0.08f); near = new Color(0.17f, 0.09f, 0.07f); gnd = new Color(0.13f, 0.07f, 0.05f);
+            }
             else if (areaId == "reruntuhanKristal")
             {
                 top = new Color(0.06f, 0.03f, 0.12f); mid = new Color(0.14f, 0.09f, 0.26f); low = new Color(0.20f, 0.13f, 0.34f);

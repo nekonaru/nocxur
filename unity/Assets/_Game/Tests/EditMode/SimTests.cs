@@ -639,5 +639,32 @@ namespace Nocxur.Tests
             Assert.GreaterOrEqual(sim.ExplosionFxList[0].radius, 90f);
         }
 
+        [Test]
+        public void PhoenixFeatherRevivesOnce()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 157);
+            sim.Relics.Add(new RelicInstance { id = "phoenixFeather", grade = 0 });
+            sim.PlayerHp = 1f;
+            sim.SpawnEnemy("shadow", sim.PlayerX, sim.PlayerY);
+            sim.Update(0.05f, InputFrame.None);
+            Assert.AreEqual(SimState.Running, sim.State);
+            Assert.Greater(sim.PlayerHp, 40f);
+            for (int i = 0; i < 50; i++) sim.Update(0.05f, InputFrame.None);
+            sim.PlayerHp = 1f;
+            sim.SpawnEnemy("shadow", sim.PlayerX, sim.PlayerY);
+            sim.Update(0.05f, InputFrame.None);
+            Assert.AreEqual(SimState.Lost, sim.State);
+        }
+
+        [Test]
+        public void EmberCraterAreaExists()
+        {
+            var db = NewDb();
+            var area = db.Area("kawahBara");
+            Assert.IsNotNull(area);
+            Assert.AreEqual(1.9f, area.scalingMul, 0.001f);
+            Assert.GreaterOrEqual(System.Array.IndexOf(area.bands[0].pool, "bomber"), 0);
+        }
+
     }
 }

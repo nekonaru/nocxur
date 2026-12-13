@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v1.6.0
+
+Area Kawah Bara, relik Phoenix Feather, toggle angka damage, label area bos, dan waktu Continue, dirilis sebagai versi 1.6.0.
+
+## Fitur baru
+
+- **Area Kawah Bara.** Area malam keempat dengan tanah basal gelap, skala 1.9, dan final wave 48 musuh.
+- **Rantai unlock.** Area kini terbuka berurutan: selesaikan Hutan Senja untuk Reruntuhan Kristal, Reruntuhan untuk Danau Cermin, dan Danau Cermin untuk Kawah Bara.
+- **Relik Phoenix Feather.** Hidup kembali sekali dengan separuh HP dan kebal singkat saat run seharusnya berakhir.
+
+## Peningkatan
+
+- **Toggle angka damage.** Angka damage melayang bisa dimatikan di pengaturan pada kedua build.
+- **Label area bos.** Bar bos kini menyebut bos areanya di samping label BOSS.
+- **Label waktu Continue.** Tombol continue menampilkan sejauh mana run tersimpan bertahan.
+
 ## v1.5.0
 
 Banner bos dan elit terverifikasi tes, telegraph charge di Unity, penghitung FPS, tonggak kill, dan cahaya api menu, dirilis sebagai versi 1.5.0.

@@ -13,6 +13,7 @@ namespace Nocxur.Save
         public bool dashEnabled = true;
         public bool vibration = true;
         public bool shake = true;
+        public bool showDamage = true;
         public float joystickSize = 1f;
         public float textScale = 1f;
         public int fpsCap = 60;

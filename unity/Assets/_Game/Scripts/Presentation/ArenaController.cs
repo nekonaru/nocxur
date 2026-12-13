@@ -71,6 +71,7 @@ namespace Nocxur.Presentation
         private Text hpText, levelText, timerText, killText, coinText, manaText;
         private Image hpBar, xpBar, manaBar, bossBar;
         private GameObject bossBarRoot;
+        private Text bossLabel;
         private Text bossBanner;
         private float bossBannerTime;
         private bool ultWasReady;
@@ -359,7 +360,7 @@ namespace Nocxur.Presentation
             // colours, so compositing them reads as flat squares at play zoom.
             var tex = new Texture2D(256, 256, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
             var rng = new Nocxur.Core.Rng(12345);
-            Color baseColor = ruin ? new Color(0.23f, 0.2f, 0.29f) : SessionConfig.AreaId == "danauCermin" ? new Color(0.15f, 0.22f, 0.24f) : new Color(0.27f, 0.19f, 0.13f);
+            Color baseColor = ruin ? new Color(0.23f, 0.2f, 0.29f) : SessionConfig.AreaId == "danauCermin" ? new Color(0.15f, 0.22f, 0.24f) : SessionConfig.AreaId == "kawahBara" ? new Color(0.16f, 0.10f, 0.10f) : new Color(0.27f, 0.19f, 0.13f);
             // Tileable value noise: a wrapped 32x32 lattice sampled bilinearly,
             // so the repeated texture has no visible seams at the edges.
             var lattice = new float[32, 32];
@@ -410,7 +411,7 @@ namespace Nocxur.Presentation
                 Plot(x, y, Color.Lerp(c, target, 0.6f));
                 if (rng.Chance(0.3f)) Plot(x + 1, y, Color.Lerp(c, target, 0.4f));
             }
-            if (!ruin)
+            if (!ruin && SessionConfig.AreaId != "kawahBara")
             {
                 for (int i = 0; i < 110; i++)
                 {
@@ -531,7 +532,7 @@ namespace Nocxur.Presentation
             weaponText.rectTransform.offsetMax = Vector2.zero;
             var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -92f), new Vector2(320f, -40f));
             bossBar = MakeBar(bossPanel.transform, new Color(0.85f, 0.25f, 0.35f));
-            var bossLabel = UiFactory.MakeText(bossPanel.transform, "BOSS", 20, UiFactory.Gold);
+            bossLabel = UiFactory.MakeText(bossPanel.transform, "BOSS", 20, UiFactory.Gold);
             bossLabel.rectTransform.anchorMin = new Vector2(0.5f, 1f);
             bossLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
             bossLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -937,6 +938,11 @@ namespace Nocxur.Presentation
 
         private void UpdateDamageTexts()
         {
+            if (!save.settings.showDamage)
+            {
+                foreach (var label in damageTexts) label.gameObject.SetActive(false);
+                return;
+            }
             if (sim.Texts.Count > 0)
             {
                 int newestId = sim.Texts[sim.Texts.Count - 1].id;
@@ -1381,6 +1387,11 @@ namespace Nocxur.Presentation
             {
                 bossBarRoot.SetActive(boss != null);
                 if (boss != null && bossBar != null) bossBar.fillAmount = Mathf.Clamp01(boss.hp / boss.maxHp);
+                if (boss != null && bossLabel != null)
+                {
+                    string bossText = "BOSS · " + T(string.IsNullOrEmpty(sim.Area.nameKey) ? sim.Area.id : sim.Area.nameKey);
+                    if (bossLabel.text != bossText) bossLabel.text = bossText;
+                }
             }
             if (bossBanner != null && bossBannerTime > 0f)
             {

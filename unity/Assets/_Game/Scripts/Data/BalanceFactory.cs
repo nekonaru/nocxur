@@ -206,6 +206,18 @@ namespace Nocxur.Data
                         Band(480f, 600f, 19f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
                     },
                 },
+                new AreaData
+                {
+                    id = "kawahBara", nameKey = "area_kawahBara", nightLength = 600f, chestKillEvery = 140, finalWaveCount = 48, scalingMul = 1.9f,
+                    groundA = new Color(0.17f, 0.09f, 0.06f), groundB = new Color(0.11f, 0.06f, 0.04f),
+                    bands = new[]
+                    {
+                        Band(0f, 120f, 6f, "shadow", "bat", "charger", "bomber"),
+                        Band(120f, 300f, 10f, "shadow", "golem", "charger", "bomber", "splitter"),
+                        Band(300f, 480f, 14f, "shadow", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
+                        Band(480f, 600f, 21f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
+                    },
+                },
             };
         }
 
@@ -242,6 +254,7 @@ namespace Nocxur.Data
                 new RelicData { id = "soulLantern", rune = true, gradeWeights = new[] { 55, 30, 11, 4 } },
                 new RelicData { id = "frostWard", gradeWeights = new[] { 60, 25, 11, 4 } },
                 new RelicData { id = "soulSiphon", gradeWeights = new[] { 55, 30, 11, 4 } },
+                new RelicData { id = "phoenixFeather", gradeWeights = new[] { 70, 20, 8, 2 } },
             };
         }
 
