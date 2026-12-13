@@ -109,6 +109,18 @@ MonoBehaviour:
     shootCd: 3.4
     elite: 0
     nameKey: 
+  - id: wisp
+    hp: 10
+    speed: 250
+    damage: 8
+    xp: 3
+    radius: 11
+    armor: 0
+    behavior: 5
+    range: 0
+    shootCd: 0
+    elite: 0
+    nameKey: 
   - id: eliteCharger
     hp: 400
     speed: 140
@@ -404,6 +416,24 @@ MonoBehaviour:
     triggerRadius: 46
     pairedPassive: oldCrystal
     evolutionKey: evo_hellforgeField
+  - id: cometMortar
+    element: 1
+    form: 5
+    damage: 30
+    cooldown: 2.6
+    count: 1
+    pierce: 0
+    area: 1.2
+    speed: 430
+    life: 1.6
+    range: 0
+    jumps: 0
+    radius: 80
+    orbitRadius: 0
+    orbitSpeed: 0
+    triggerRadius: 0
+    pairedPassive: fireGauntlet
+    evolutionKey: evo_cometFall
   passives:
   - id: ironHeart
     maxHp: 20
@@ -418,6 +448,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: windBoots
     maxHp: 0
     speedMul: 0.08
@@ -431,6 +462,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: magnetStone
     maxHp: 0
     speedMul: 0
@@ -444,6 +476,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: fireGauntlet
     maxHp: 0
     speedMul: 0
@@ -457,6 +490,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: hourglass
     maxHp: 0
     speedMul: 0
@@ -470,6 +504,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: moonArmor
     maxHp: 0
     speedMul: 0
@@ -483,6 +518,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: dawnLeaf
     maxHp: 0
     speedMul: 0
@@ -496,6 +532,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: runeMirror
     maxHp: 0
     speedMul: 0
@@ -509,6 +546,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: oldCrystal
     maxHp: 0
     speedMul: 0
@@ -522,6 +560,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: twinEcho
     maxHp: 0
     speedMul: 0
@@ -535,6 +574,7 @@ MonoBehaviour:
     projectileAdd: 1
     critChance: 0
     lifesteal: 0
+    xpMul: 0
   - id: critStone
     maxHp: 0
     speedMul: 0
@@ -548,6 +588,7 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0.05
     lifesteal: 0
+    xpMul: 0
   - id: bloodChalice
     maxHp: 0
     speedMul: 0
@@ -561,6 +602,21 @@ MonoBehaviour:
     projectileAdd: 0
     critChance: 0
     lifesteal: 0.01
+    xpMul: 0
+  - id: wisdomOrb
+    maxHp: 0
+    speedMul: 0
+    magnetMul: 0
+    damageMul: 0
+    cooldownAdd: 0
+    armor: 0
+    regen: 0
+    areaMul: 0
+    durationMul: 0
+    projectileAdd: 0
+    critChance: 0
+    lifesteal: 0
+    xpMul: 0.08
   characters:
   - id: lira
     weaponId: lightArrow
@@ -626,6 +682,7 @@ MonoBehaviour:
       - bomber
       - brute
       - spitter
+      - wisp
     - from: 480
       to: 600
       rate: 16
@@ -638,6 +695,7 @@ MonoBehaviour:
       - bomber
       - brute
       - spitter
+      - wisp
   - id: reruntuhanKristal
     nightLength: 600
     chestKillEvery: 180
@@ -665,6 +723,7 @@ MonoBehaviour:
       - bomber
       - brute
       - spitter
+      - wisp
     - from: 300
       to: 480
       rate: 12
@@ -677,6 +736,7 @@ MonoBehaviour:
       - bomber
       - brute
       - spitter
+      - wisp
     - from: 480
       to: 600
       rate: 18
@@ -689,6 +749,7 @@ MonoBehaviour:
       - bomber
       - brute
       - spitter
+      - wisp
   trials:
   - id: none
     rewardMul: 1
@@ -769,6 +830,9 @@ MonoBehaviour:
   - id: soulLantern
     rune: 1
     gradeWeights: 370000001e0000000b00000004000000
+  - id: frostWard
+    rune: 0
+    gradeWeights: 3c000000190000000b00000004000000
   researchNodes:
   - id: vitality_1
     branch: vitality
