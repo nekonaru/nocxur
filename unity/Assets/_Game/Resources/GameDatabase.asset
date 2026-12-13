@@ -869,6 +869,59 @@ MonoBehaviour:
       - brute
       - spitter
       - wisp
+  - id: kawahBara
+    nameKey: area_kawahBara
+    nightLength: 600
+    chestKillEvery: 140
+    finalWaveCount: 48
+    scalingMul: 1.9
+    groundA: {r: 0.17, g: 0.09, b: 0.06, a: 1}
+    groundB: {r: 0.11, g: 0.06, b: 0.04, a: 1}
+    bands:
+    - from: 0
+      to: 120
+      rate: 6
+      pool:
+      - shadow
+      - bat
+      - charger
+      - bomber
+    - from: 120
+      to: 300
+      rate: 10
+      pool:
+      - shadow
+      - golem
+      - charger
+      - bomber
+      - splitter
+    - from: 300
+      to: 480
+      rate: 14
+      pool:
+      - shadow
+      - golem
+      - archer
+      - charger
+      - bomber
+      - brute
+      - spitter
+      - wisp
+      - splitter
+    - from: 480
+      to: 600
+      rate: 21
+      pool:
+      - shadow
+      - bat
+      - golem
+      - archer
+      - charger
+      - bomber
+      - brute
+      - spitter
+      - wisp
+      - splitter
   trials:
   - id: none
     rewardMul: 1
@@ -955,6 +1008,9 @@ MonoBehaviour:
   - id: soulSiphon
     rune: 0
     gradeWeights: 370000001e0000000b00000004000000
+  - id: phoenixFeather
+    rune: 0
+    gradeWeights: 46000000140000000800000002000000
   researchNodes:
   - id: vitality_1
     branch: vitality
