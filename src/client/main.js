@@ -46,6 +46,9 @@ let lastHitSoundAt = 0;
 let lastBeatAt = 0;
 let dashWasReady = true;
 let ultWasReady = false;
+let fpsFrames = 0;
+let fpsAccum = 0;
+let lastKillHundred = 0;
 let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
@@ -734,6 +737,8 @@ function updateHUD() {
   $('timerText').textContent = (sim.infinite ? fmtTime(sim.time) : fmtTime(remain)) + eventSuffix;
   $('killText').innerHTML = `<svg class="hudIconSvg" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 4-2 6H7c0-2-2-3-2-6a7 7 0 0 1 7-7z" fill="#e8ecff"/><rect x="8" y="15" width="8" height="4" fill="#e8ecff"/><circle cx="9.5" cy="10" r="1.6" fill="#14101f"/><circle cx="14.5" cy="10" r="1.6" fill="#14101f"/></svg>${T('kills')}: ${sim.kills}`;
   $('coinText').innerHTML = `<svg class="hudIconSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f6c453"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8a5a24" stroke-width="2"/></svg>${T('runCoins')}: ${sim.runCoins}`;
+  const hundreds = Math.floor(sim.kills / 100);
+  if (hundreds > lastKillHundred) { lastKillHundred = hundreds; showBossBanner(`${hundreds * 100} ${T('kills')}`, false); }
   $('manaBar').style.width = `${sim.mana}%`;
   $('manaText').textContent = sim.mana >= 100 ? T('ultimateReady') : `Mana ${Math.floor(sim.mana)}%`;
   const dashBtn = $('dashBtn');
@@ -828,6 +833,12 @@ function loop(ts) {
   requestAnimationFrame(loop);
   const dtReal = Math.min(0.1, (ts - lastTs) / 1000 || 0);
   lastTs = ts;
+  fpsFrames++; fpsAccum += dtReal;
+  if (fpsAccum >= 0.5) {
+    const fpsEl = $('fpsText');
+    if (fpsEl) fpsEl.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
+    fpsFrames = 0; fpsAccum = 0;
+  }
   if (!sim) {
     renderer.drawMenuScene(ctx, canvas.width, canvas.height, ts / 1000);
     return;
