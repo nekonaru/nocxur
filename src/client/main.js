@@ -40,6 +40,10 @@ let merchantOpen = false;
 let appliedResults = null;
 let lastLogIndex = 0;
 let lastHp = 100;
+let shakeImpulse = 0;
+let lastTextIdSeen = 0;
+let lastHitSoundAt = 0;
+let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
 
@@ -686,6 +690,12 @@ function updateHUD() {
 
 function handleLogSounds() {
   if (!sim) return;
+  if (lastTextSim !== sim) {
+    lastTextSim = sim;
+    lastTextIdSeen = 0;
+    lastHitSoundAt = 0;
+    shakeImpulse = 0;
+  }
   const fresh = sim.log.slice(lastLogIndex);
   lastLogIndex = sim.log.length;
   for (const entry of fresh) {
@@ -697,13 +707,28 @@ function handleLogSounds() {
     else if (entry === 'finalWave:spawn') sound.boss();
     else if (entry === 'meteorRain:start') sound.boss();
     else if (entry === 'kurnia') sound.levelup();
+    else if (entry === 'explode' || entry === 'bomber:explode') shakeImpulse = Math.max(shakeImpulse, 0.35);
   }
   if (sim.player.hp < lastHp - 1) {
     sound.hurt();
+    shakeImpulse = Math.max(shakeImpulse, 0.5);
     if (save.settings.vibration !== false && navigator.vibrate) navigator.vibrate(35);
   }
   lastHp = sim.player.hp;
+  const newestText = sim.texts[sim.texts.length - 1];
+  if (newestText && newestText.id > lastTextIdSeen) {
+    lastTextIdSeen = newestText.id;
+    const now = performance.now();
+    if (now - lastHitSoundAt > 110) {
+      lastHitSoundAt = now;
+      sound.hit();
+    }
+  }
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && sim && sim.state === 'running') togglePause();
+});
 
 let lastTs = 0;
 let acc = 0;
@@ -736,7 +761,8 @@ function loop(ts) {
       }
     }
   }
-  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal' });
+  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal', shake: shakeImpulse });
+  shakeImpulse = 0;
   input.drawStick(ctx);
   updateHUD();
   if (sim.state === 'levelup') showLevelUp();

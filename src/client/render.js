@@ -319,13 +319,13 @@ export class Renderer {
       golem: 'enemy_golem', eliteTank: 'enemy_golem',
       archer: 'enemy_archer', eliteSummoner: 'enemy_archer',
       charger: 'enemy_charger', eliteCharger: 'enemy_charger',
-      brute: 'enemy_golem', spitter: 'enemy_archer',
+      brute: 'enemy_golem', spitter: 'enemy_archer', wisp: 'enemy_bat',
       boss: 'enemy_boss',
     };
     const cc0 = this.cc0Sprite(cc0Names[enemy.type] || 'enemy_shadow');
     if (cc0) return cc0;
     if (enemy.type === 'boss') return this.sprites.boss;
-    if (enemy.type === 'bat' || enemy.type === 'eliteBatQueen') return this.sprites.bat;
+    if (enemy.type === 'bat' || enemy.type === 'wisp' || enemy.type === 'eliteBatQueen') return this.sprites.bat;
     if (enemy.type === 'golem' || enemy.type === 'eliteTank') return this.sprites.golem;
     if (enemy.type === 'archer' || enemy.type === 'eliteSummoner') return this.sprites.archer;
     if (enemy.type === 'charger' || enemy.type === 'eliteCharger') return this.sprites.charger;
@@ -334,8 +334,12 @@ export class Renderer {
 
   draw(ctx, sim, viewW, viewH, opts = {}) {
     const scale = viewH / 540;
-    const camX = Math.round(sim.player.x - viewW / (2 * scale));
-    const camY = Math.round(sim.player.y - viewH / (2 * scale));
+    if (opts.shake) this.shake = Math.max(this.shake || 0, opts.shake);
+    this.shake = Math.max(0, (this.shake || 0) - 0.045);
+    const shakeX = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * 34 : 0;
+    const shakeY = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * 34 : 0;
+    const camX = Math.round(sim.player.x - viewW / (2 * scale)) + shakeX;
+    const camY = Math.round(sim.player.y - viewH / (2 * scale)) + shakeY;
     ctx.save();
     ctx.scale(scale, scale);
     ctx.translate(-camX, -camY);
@@ -383,6 +387,13 @@ export class Renderer {
 
     // projectiles
     for (const pr of sim.projectiles) {
+      if (pr.kind === 'mortar') {
+        ctx.fillStyle = '#ffb35e';
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffe9c9';
+        ctx.beginPath(); ctx.arc(pr.x - 2, pr.y - 2, 4, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
       ctx.strokeStyle = elementColor(pr.element);
       ctx.lineWidth = 4;
       ctx.beginPath();

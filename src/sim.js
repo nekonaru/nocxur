@@ -146,7 +146,7 @@ export class Sim {
     const p = this.player;
     let maxHpAdd = 0, speedMul = 1, magnetMul = 1, damageMul = 1, cooldownAdd = 0;
     let armor = p.armorBase, regen = 0, areaMul = 1, durationMul = 1, projectileAdd = 0;
-    let passiveCrit = 0, passiveLifesteal = 0;
+    let passiveCrit = 0, passiveLifesteal = 0, passiveXpMul = 0;
     for (const [id, lv] of Object.entries(this.passives)) {
       const per = PASSIVES[id].perLevel;
       maxHpAdd += (per.maxHp || 0) * lv;
@@ -161,6 +161,7 @@ export class Sim {
       projectileAdd += (per.projectileAdd || 0) * lv;
       passiveCrit += (per.critChance || 0) * lv;
       passiveLifesteal += (per.lifesteal || 0) * lv;
+      passiveXpMul += (per.xpMul || 0) * lv;
     }
     const meta = { ...this.metaMods };
     maxHpAdd += meta.maxHp || 0;
@@ -198,6 +199,7 @@ export class Sim {
       critChance: resolveStat('critChance', 0.05 + (meta.luck || 0) + passiveCrit, 0, 1),
       luck: 1 + (meta.luck || 0),
       lifesteal: resolveStat('lifesteal', passiveLifesteal, 0, 1),
+      xpMul: 1 + passiveXpMul,
     };
   }
 
@@ -528,6 +530,26 @@ export class Sim {
           });
           if (this.mines.length > CAPS.mines) this.mines.shift();
         }
+      } else if (w.form === 'mortar') {
+        if (owned.timer <= 0) {
+          owned.timer = w.cooldown;
+          const target = this.nearestEnemy(p.x, p.y, 900);
+          if (target && this.projectiles.length < CAPS.projectiles) {
+            const dist = Math.hypot(target.x - p.x, target.y - p.y) || 1;
+            const baseAngle = Math.atan2(target.y - p.y, target.x - p.x);
+            for (let i = 0; i < w.count; i++) {
+              const angle = baseAngle + (i - (w.count - 1) / 2) * 0.12;
+              const travel = Math.min(Math.max(dist / w.speed, 0.3), w.life * stats.durationMul);
+              this.projectiles.push({
+                id: this.nextId(), kind: 'mortar', x: p.x, y: p.y,
+                vx: Math.cos(angle) * w.speed, vy: Math.sin(angle) * w.speed,
+                damage: w.damage, pierce: 0, element: w.element,
+                life: travel, radius: 10, hitIds: new Set(), bounce: 0,
+                explodeRadius: w.radius, weaponLevel: owned.level,
+              });
+            }
+          }
+        }
       }
     }
     // Mine triggers
@@ -537,6 +559,7 @@ export class Sim {
       if (hits.length > 0 || mine.life <= 0) {
         this.mines = this.mines.filter((m) => m !== mine);
         if (hits.length > 0) {
+          this.log.push('explode');
           for (const e of this.enemiesWithin(mine.x, mine.y, mine.radius)) {
             this.damageEnemy(e, mine.damage, mine.element, stats);
           }
@@ -571,7 +594,12 @@ export class Sim {
       if (e.statuses.dazzled > 0) speedMul *= 0.8;
       if (e.statuses.wet > 0) speedMul *= 0.9;
       if (!locked) {
-        if (e.behavior === 'zigzag') {
+        if (e.behavior === 'weave') {
+          const perp = Math.sin(this.time * 5 + e.seedPhase) * 1.5;
+          const surge = 1 + Math.sin(this.time * 2.2 + e.seedPhase) * 0.25;
+          e.x += (ux - uy * perp) * e.speed * surge * speedMul * dt;
+          e.y += (uy + ux * perp) * e.speed * surge * speedMul * dt;
+        } else if (e.behavior === 'zigzag') {
           const perp = Math.sin(this.time * 3 + e.seedPhase) * 0.8;
           e.x += (ux - uy * perp) * e.speed * speedMul * dt;
           e.y += (uy + ux * perp) * e.speed * speedMul * dt;
@@ -693,6 +721,12 @@ export class Sim {
         if (this.hasRelic('thornWard')) {
           const gradeMul = RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'thornWard').grade];
           this.damageEnemy(e, 20 * gradeMul, 'light', stats, true);
+        }
+        if (this.hasRelic('frostWard')) {
+          const frostMul = RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'frostWard').grade];
+          for (const near of this.enemiesWithin(p.x, p.y, 220)) {
+            near.statuses.hindered = Math.max(near.statuses.hindered, 1.5 * frostMul);
+          }
         }
         if (this.hasRelic('secondWind') && p.hp <= stats.maxHp * 0.25 && !this.secondWindUsed) {
           this.secondWindUsed = true;
@@ -906,7 +940,7 @@ export class Sim {
         for (let j = i + 1; j < bucket.length; j++) {
           const a = bucket[i];
           const b = bucket[j];
-          if (a.dead || b.dead) continue;
+          if (a.dead || b.dead || a.behavior === 'weave' || b.behavior === 'weave') continue;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const minDist = a.radius + b.radius;
@@ -930,6 +964,16 @@ export class Sim {
     const stats = this.playerStats();
     for (const pr of this.projectiles) {
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+      if (pr.kind === 'mortar') {
+        if (pr.life <= 0) {
+          for (const e of this.enemiesWithin(pr.x, pr.y, pr.explodeRadius || 80)) {
+            this.damageEnemy(e, pr.damage, pr.element, stats);
+          }
+          this.addText(pr.x, pr.y - 20, pr.damage, '#ffb35e');
+          this.log.push('explode');
+        }
+        continue;
+      }
       for (const e of this.enemies) {
         if (e.dead || pr.hitIds.has(e.id)) continue;
         if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
@@ -1067,6 +1111,7 @@ export class Sim {
 
   gainXp(amount) {
     if (this.hasRelic('xpSurge')) amount = Math.round(amount * (1 + 0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'xpSurge').grade]));
+    amount = Math.round(amount * (this.playerStats().xpMul || 1));
     this.xp += amount;
     while (this.xp >= this.xpNext) {
       this.xp -= this.xpNext;
@@ -1376,6 +1421,7 @@ function WEAPON_EVOLUTION(id) {
     galeAura: { damageMul: 2.1, areaMul: 1.5 },
     dawnChain: { damageMul: 1.8, cooldownMul: 0.65 },
     emberMine: { damageMul: 1.9 },
+    cometMortar: { damageMul: 1.9, areaMul: 1.3 },
   };
   return table[id] || {};
 }

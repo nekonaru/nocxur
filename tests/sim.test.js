@@ -306,3 +306,64 @@ test('daily seed is deterministic per date', async () => {
   assert.equal(dailySeed(new Date(2026, 11, 13)), dailySeed(new Date(2026, 11, 13)));
   assert.notEqual(dailySeed(new Date(2026, 11, 13)), dailySeed(new Date(2026, 11, 14)));
 });
+
+
+test('wisp weaves toward the player', async () => {
+  const { ENEMIES } = await import('../src/data.js');
+  assert.equal(ENEMIES.wisp.behavior, 'weave');
+  const sim = new Sim({ seed: 97 });
+  const wisp = sim.spawnEnemy('wisp', { pos: { x: sim.player.x + 300, y: sim.player.y } });
+  const before = Math.hypot(wisp.x - sim.player.x, wisp.y - sim.player.y);
+  sim.update(0.5, {});
+  const after = Math.hypot(wisp.x - sim.player.x, wisp.y - sim.player.y);
+  assert.ok(after < before);
+});
+
+test('mortar shell explodes for area damage', () => {
+  const sim = new Sim({ seed: 101 });
+  const target = sim.spawnEnemy('shadow', { pos: { x: sim.player.x + 120, y: sim.player.y } });
+  const hpBefore = target.hp;
+  sim.projectiles.push({
+    id: 9876, kind: 'mortar', x: target.x, y: target.y, vx: 0, vy: 0,
+    damage: 30, pierce: 0, element: 'fire', life: 0.01, radius: 10,
+    hitIds: new Set(), bounce: 0, explodeRadius: 80, weaponLevel: 1,
+  });
+  sim.update(0.05, {});
+  assert.ok(target.hp < hpBefore);
+});
+
+test('wisdom orb multiplies gained xp', () => {
+  const sim = new Sim({ seed: 103 });
+  sim.passives.wisdomOrb = 5;
+  sim.gainXp(5);
+  assert.equal(sim.xp, 7);
+});
+
+test('frost ward hinders enemies on contact', () => {
+  const sim = new Sim({ seed: 107 });
+  sim.relics.push({ id: 'frostWard', grade: 0 });
+  const foe = sim.spawnEnemy('shadow', { pos: { x: sim.player.x + 10, y: sim.player.y } });
+  sim.update(0.05, {});
+  assert.ok(foe.statuses.hindered > 0);
+});
+
+test('save falls back to backup when main is corrupted', async () => {
+  const { MemoryStorage, defaultSave, persistSave, loadSave, SAVE_KEY } = await import('../src/save.js');
+  const storage = new MemoryStorage();
+  const first = defaultSave();
+  first.coins = 10;
+  const second = defaultSave();
+  second.coins = 20;
+  persistSave(storage, first);
+  persistSave(storage, second);
+  storage.setItem(SAVE_KEY, 'corrupted-payload');
+  const loaded = loadSave(storage);
+  assert.equal(loaded.coins, 10);
+});
+
+test('english and indonesian string keys are in parity', async () => {
+  const { STRINGS } = await import('../src/client/strings.js');
+  const en = Object.keys(STRINGS.en).sort();
+  const id = Object.keys(STRINGS.id).sort();
+  assert.deepEqual(id, en);
+});

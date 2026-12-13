@@ -184,6 +184,10 @@ export const STRINGS = {
     classPathBuy: 'Class path',
     eventFog: 'FOG',
     eventMeteor: 'METEOR RAIN',
+    w_cometMortar: 'Comet Mortar',
+    p_wisdomOrb: 'Wisdom Orb',
+    relic_frostWard: 'Frost Ward',
+    evo_cometFall: 'Comet Fall',
     fusionBookmark: 'Bookmark fusion',
   },
   id: {
@@ -368,6 +372,10 @@ export const STRINGS = {
     classPathBuy: 'Jalur class',
     eventFog: 'KABUT',
     eventMeteor: 'HUJAN METEOR',
+    w_cometMortar: 'Mortir Komet',
+    p_wisdomOrb: 'Orb Kebijaksanaan',
+    relic_frostWard: 'Penjaga Embun Beku',
+    evo_cometFall: 'Jatuhnya Komet',
     fusionBookmark: 'Bookmark fusi',
   },
 };

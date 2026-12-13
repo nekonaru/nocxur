@@ -1,6 +1,7 @@
 // Local save with version, checksum, and tamper detection. No network, no accounts.
 
 export const SAVE_KEY = 'nocxur_save_v1';
+export const SAVE_KEY_BACKUP = 'nocxur_save_v1_backup';
 
 export function defaultSave() {
   return {
@@ -75,10 +76,18 @@ export function browserStorage() {
 
 export function loadSave(storage) {
   const raw = storage.getItem(SAVE_KEY);
-  if (!raw) return defaultSave();
-  return deserializeSave(raw) || defaultSave();
+  if (raw) {
+    const save = deserializeSave(raw);
+    if (save) return save;
+    const backupRaw = storage.getItem(SAVE_KEY_BACKUP);
+    const backup = backupRaw ? deserializeSave(backupRaw) : null;
+    if (backup) return backup;
+  }
+  return defaultSave();
 }
 
 export function persistSave(storage, save) {
+  const current = storage.getItem(SAVE_KEY);
+  if (current && deserializeSave(current)) storage.setItem(SAVE_KEY_BACKUP, current);
   storage.setItem(SAVE_KEY, serializeSave(save));
 }
