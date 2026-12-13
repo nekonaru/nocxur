@@ -319,7 +319,8 @@ namespace Nocxur.Tests
         public void NewWeaponsExistAndCritPassiveWorks()
         {
             var db = NewDb();
-            Assert.AreEqual(13, db.weapons.Length);
+            Assert.AreEqual(14, db.weapons.Length);
+            Assert.IsNotNull(db.Weapon("cometMortar"));
             var sim = new GameSim(db, "lira", "hutanSenja", "none", 53);
             sim.Passives["critStone"] = 2;
             Assert.Greater(sim.PlayerStats().critChance, 0.14f);
@@ -454,6 +455,48 @@ namespace Nocxur.Tests
             int seed = BalanceFactory.DailySeed();
             var now = System.DateTime.Now;
             Assert.AreEqual(now.Year * 10000 + now.Month * 100 + now.Day, seed);
+        }
+
+        [Test]
+        public void WispWeavesTowardPlayer()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 97);
+            var wisp = sim.SpawnEnemy("wisp", sim.PlayerX + 300f, sim.PlayerY);
+            Assert.AreEqual(EnemyBehavior.Weave, wisp.behavior);
+            float before = (float)System.Math.Sqrt((wisp.x - sim.PlayerX) * (wisp.x - sim.PlayerX) + (wisp.y - sim.PlayerY) * (wisp.y - sim.PlayerY));
+            sim.Update(0.5f, InputFrame.None);
+            float after = (float)System.Math.Sqrt((wisp.x - sim.PlayerX) * (wisp.x - sim.PlayerX) + (wisp.y - sim.PlayerY) * (wisp.y - sim.PlayerY));
+            Assert.Less(after, before);
+        }
+
+        [Test]
+        public void MortarExplodesForAreaDamage()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 101);
+            var target = sim.SpawnEnemy("shadow", sim.PlayerX + 120f, sim.PlayerY);
+            float hpBefore = target.hp;
+            sim.Projectiles.Add(new Projectile { id = 9876, x = target.x, y = target.y, vx = 0f, vy = 0f, damage = 30f, pierce = 0, element = ElementId.Fire, life = 0.01f, radius = 10f, mortar = true, explodeRadius = 80f });
+            sim.Update(0.05f, InputFrame.None);
+            Assert.Less(target.hp, hpBefore);
+        }
+
+        [Test]
+        public void WisdomOrbMultipliesXp()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 103);
+            sim.Passives["wisdomOrb"] = 5;
+            sim.GainXp(5);
+            Assert.AreEqual(7, sim.Xp);
+        }
+
+        [Test]
+        public void FrostWardHindersOnContact()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 107);
+            sim.Relics.Add(new RelicInstance { id = "frostWard", grade = 0 });
+            var foe = sim.SpawnEnemy("shadow", sim.PlayerX + 10f, sim.PlayerY);
+            sim.Update(0.05f, InputFrame.None);
+            Assert.Greater(foe.hindered, 0f);
         }
 
     }
