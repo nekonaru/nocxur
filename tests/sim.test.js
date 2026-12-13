@@ -385,7 +385,7 @@ test('boomerang steers back toward the player', () => {
     vx: 560, vy: 0, damage: 15, pierce: 99, element: 'wind',
     life: 1.5, maxLife: 1.5, radius: 9, hitIds: new Set(), bounce: 0, weaponLevel: 1,
   });
-  sim.update(0.8, {});
+  for (let i = 0; i < 20; i++) sim.update(0.05, {});
   const pr = sim.projectiles.find((p) => p.id === 5555);
   assert.ok(pr);
   assert.ok(pr.vx < 0);
