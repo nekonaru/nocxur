@@ -934,11 +934,13 @@ export class Sim {
       this.log.push('runeEmbers');
     }
     if (enemy.elite) {
+      this.explosions.push({ x: enemy.x, y: enemy.y, radius: 90, life: 0.35, maxLife: 0.35, element: 'fire' });
       this.manaBalls.push({ id: this.nextId(), x: enemy.x, y: enemy.y, value: 25, radius: 16, life: 60 });
       this.drops.push({ id: this.nextId(), kind: 'chest', x: enemy.x, y: enemy.y, radius: 26, life: 9999 });
       this.journal.add(`elite_${enemy.type}_kill`);
     }
     if (enemy.type === 'boss') {
+      this.explosions.push({ x: enemy.x, y: enemy.y, radius: 170, life: 0.5, maxLife: 0.5, element: 'fire' });
       this.bossDefeated = true;
       this.manaBalls.push({ id: this.nextId(), x: enemy.x, y: enemy.y, value: 50, radius: 18, life: 9999 });
       this.drops.push({ id: this.nextId(), kind: 'chest', bossChest: true, x: enemy.x + 40, y: enemy.y, radius: 28, life: 9999 });

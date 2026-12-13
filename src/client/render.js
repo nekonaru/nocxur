@@ -544,6 +544,26 @@ export class Renderer {
             ctx.fill();
           }
         }
+        if (h % 6 === 2) {
+          const rx = x + 12 + (h % 30);
+          const ry = y + 36 + (h % 18);
+          ctx.fillStyle = '#8a8fa3';
+          ctx.fillRect(rx, ry, 16, 9);
+          ctx.fillRect(rx + 3, ry - 4, 9, 4);
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.fillRect(rx + 3, ry - 4, 9, 2);
+        }
+        if (h % 8 === 3) {
+          const fx3 = x + 16 + (h % 26);
+          const fy3 = y + 34 + (h % 16);
+          ctx.strokeStyle = '#3d7a44'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(fx3, fy3); ctx.lineTo(fx3, fy3 - 10); ctx.stroke();
+          ctx.fillStyle = '#ff9ad5';
+          ctx.fillRect(fx3 - 5, fy3 - 14, 4, 4); ctx.fillRect(fx3 + 1, fy3 - 14, 4, 4);
+          ctx.fillRect(fx3 - 5, fy3 - 8, 4, 4); ctx.fillRect(fx3 + 1, fy3 - 8, 4, 4);
+          ctx.fillStyle = '#ffd84d';
+          ctx.fillRect(fx3 - 1, fy3 - 11, 3, 3);
+        }
       }
     }
     // darkness vignette at world edge of view: night fog ring far from player
@@ -679,12 +699,33 @@ export class Renderer {
     const swing = Math.sin(phase) * h * 0.16;
     const liftL = Math.max(0, Math.sin(phase)) * h * 0.07;
     const liftR = Math.max(0, -Math.sin(phase)) * h * 0.07;
+    if (crown) {
+      ctx.fillStyle = 'rgba(122,31,61,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(x - h * 0.16, shY);
+      ctx.lineTo(x + h * 0.16, shY);
+      ctx.lineTo(x + h * 0.28, y);
+      ctx.lineTo(x - h * 0.28, y);
+      ctx.closePath();
+      ctx.fill();
+    }
     seg(x, hipY, x - h * 0.10 + swing * 0.4, y - h * 0.03 - liftL);
     seg(x, hipY, x + h * 0.10 - swing * 0.4, y - h * 0.03 - liftR);
     seg(x, hipY, x, neckY);
     if (bulk >= 2) {
       seg(x - h * 0.045, hipY, x - h * 0.045, neckY);
       seg(x + h * 0.045, hipY, x + h * 0.045, neckY);
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.38;
+    ctx.fillStyle = color;
+    const torsoW = h * (0.10 + bulk * 0.03);
+    ctx.fillRect(x - torsoW / 2, shY, torsoW, hipY - shY);
+    ctx.restore();
+    if (bulk >= 2) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x - h * 0.17, shY - h * 0.02, h * 0.11, h * 0.06);
+      ctx.fillRect(x + h * 0.06, shY - h * 0.02, h * 0.11, h * 0.06);
     }
     if (prop === 'longneck') seg(x, shY, headX, neckY + h * 0.06);
     const handL = { x: x - h * 0.20, y: hipY + h * 0.05 - swing * 0.45 };
@@ -786,6 +827,26 @@ export class Renderer {
     hill(h * 0.78, h * 0.035, '#101a30', 4.1);
     ctx.fillStyle = '#0b1220';
     ctx.fillRect(0, h * 0.86, w, h * 0.14);
+    const pineBase = h * 0.86;
+    const pine = (px, ph) => {
+      ctx.fillStyle = '#0a1428';
+      ctx.fillRect(px - ph * 0.03, pineBase - ph * 0.18, ph * 0.06, ph * 0.18);
+      for (let tier = 0; tier < 3; tier++) {
+        const tierBase = pineBase - ph * 0.14 - tier * ph * 0.22;
+        const tierW = ph * (0.34 - tier * 0.08);
+        const tierTop = tierBase - ph * 0.30;
+        ctx.beginPath();
+        ctx.moveTo(px - tierW / 2, tierBase);
+        ctx.lineTo(px + tierW / 2, tierBase);
+        ctx.lineTo(px, tierTop);
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+    pine(w * 0.045, h * 0.30);
+    pine(w * 0.085, h * 0.22);
+    pine(w * 0.905, h * 0.26);
+    pine(w * 0.95, h * 0.34);
     const fx0 = w * 0.5;
     const fy0 = h * 0.90;
     const glow = ctx.createRadialGradient(fx0, fy0, 4, fx0, fy0, h * 0.16);

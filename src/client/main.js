@@ -527,6 +527,29 @@ function showLevelUp() {
   sound.levelup();
 }
 
+function relicIconSvg(id) {
+  const paint = (inner) => `<svg viewBox="0 0 24 24">${inner}</svg>`;
+  switch (id) {
+    case 'dashTrail': return paint('<path d="M4 15c4 1 12 1 16-6-1 6-5 10-11 11-3 0-5-2-5-5z" fill="#ff8a3c"/>');
+    case 'killExplode': return paint('<circle cx="11" cy="14" r="7" fill="#3b2d57"/><path d="M14 8c1-3 3-4 5-4" stroke="#ffd84d" stroke-width="2" fill="none"/><path d="M19 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#ffd84d"/>');
+    case 'manaHarvest': return paint('<circle cx="12" cy="12" r="8" fill="#3b2d57" stroke="#b78cff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#e6d9ff"/>');
+    case 'thornWard': return paint('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" fill="#ff9a7a"/>');
+    case 'eliteSense': return paint('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" fill="none" stroke="#7ae6e6" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#7ae6e6"/>');
+    case 'greedSigil': return paint('<circle cx="12" cy="12" r="9" fill="#f6c453"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8a5a24" stroke-width="2"/>');
+    case 'secondWind': return paint('<path d="M12 20s-7-4.6-9-9c-1.2-2.7.8-6 3.8-6C9 5 10.6 6.4 12 8c1.4-1.6 3-3 5.2-3 3 0 5 3.3 3.8 6-2 4.4-9 9-9 9z" fill="#ff7a7a"/><path d="M12 10v5M9.5 12.5h5" stroke="#ffffff" stroke-width="2"/>');
+    case 'runeOfEmbers': return paint('<path d="M13 2c1 4-3 5-3 9a5 5 0 0 0 10 0c0-2-1-3-1-3s3 2 3 5a8 8 0 0 1-16 0C6 8 10 6 13 2z" fill="#ff8a3c"/>');
+    case 'runeOfTides': return paint('<path d="M3 10c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0" stroke="#4db2ff" stroke-width="2.4" fill="none"/>');
+    case 'runeOfDawn': return paint('<circle cx="12" cy="12" r="5" fill="#ffd84d"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.5 4.5l3 3M16.5 16.5l3 3M19.5 4.5l-3 3M7.5 16.5l-3 3" stroke="#ffd84d" stroke-width="2"/>');
+    case 'xpSurge': return paint('<path d="M12 3l5 6-5 12L7 9z" fill="#5ee6e6"/><path d="M7 9h10M12 3v6" stroke="#0f6f7a" stroke-width="1.6"/>');
+    case 'armorPlating': return paint('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" fill="#8fb8ff"/><path d="M12 7l3.5 1.5V12c0 2-1.5 3.5-3.5 4.5-2-1-3.5-2.5-3.5-4.5V8.5z" fill="#d9e6ff"/>');
+    case 'dashEcho': return paint('<path d="M4 9h10a3 3 0 1 0-3-3M3 13h13a3 3 0 1 1-3 3M5 17h6" stroke="#7ae6c9" stroke-width="2.4" fill="none"/>');
+    case 'soulLantern': return paint('<path d="M9 3h6M9 21h6" stroke="#ffd84d" stroke-width="2.4"/><rect x="7" y="6" width="10" height="12" rx="2" fill="none" stroke="#ffd84d" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#ffd84d"/>');
+    case 'frostWard': return paint('<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9" stroke="#a5ecff" stroke-width="2.2"/>');
+    case 'soulSiphon': return paint('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="#c99aff" stroke-width="2.2"/><circle cx="12" cy="14" r="2" fill="#c99aff"/>');
+    default: return paint('<path d="M12 3l2 6 6 1-5 4 1.5 6L12 16.5 7.5 20 9 14 4 10l6-1z" fill="#ffd84d"/>');
+  }
+}
+
 function showRelicSheet() {
   if (!sim || shownRelicsFor === sim.pendingRelics) return;
   shownRelicsFor = sim.pendingRelics;
@@ -534,6 +557,7 @@ function showRelicSheet() {
   const cardHtml = sim.pendingRelics.map((relic, i) => `
     <button class="choiceCard grade-${relic.grade}" data-relic="${i}">
       <div class="cardKind">${T('grade_' + relic.grade)}</div>
+      <div class="cardIcon">${relicIconSvg(relic.id)}</div>
       <div class="cardTitle">${T('relic_' + relic.id)}</div>
       <div class="cardDesc">${(RELIC_DESC[lang()] || RELIC_DESC.en)[relic.id] || ''}</div>
     </button>`).join('');
@@ -722,7 +746,7 @@ function updateHUD() {
   if (icons) {
     icons.innerHTML = sim.weapons.map((w) => {
       const col = elementColor((WEAPONS[w.id] && WEAPONS[w.id].element) || 'light');
-      return `<span class="wChip" style="border-color:${col}">${T('w_' + w.id)} Lv${w.level}${w.evolved ? ' +' : ''}</span>`;
+      return `<span class="wChip" style="border-color:${col}"><span class="wIcon">${cardIconSvg({ kind: 'weaponNew', weapon: w.id })}</span>${T('w_' + w.id)} Lv${w.level}${w.evolved ? ' +' : ''}</span>`;
     }).join('');
   }
 }

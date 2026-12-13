@@ -461,3 +461,12 @@ test('dash works while standing still using facing direction', () => {
   for (let i = 0; i < 4; i++) sim.update(0.05, { moveX: 0, moveY: 0 });
   assert.ok(sim.player.x > xBefore + 15);
 });
+
+
+test('elite death emits an explosion effect', () => {
+  const sim = new Sim({ seed: 149 });
+  const elite = sim.spawnEnemy('eliteTank', { pos: { x: sim.player.x + 80, y: sim.player.y } });
+  sim.damageEnemy(elite, 99999, 'fire', sim.playerStats(), true);
+  assert.ok(sim.explosions.length > 0);
+  assert.ok(sim.explosions.some((f) => f.radius >= 90));
+});
