@@ -230,3 +230,10 @@ html, body {
   .menuGrid { grid-template-columns: 1fr; }
   #hudRight { gap: 6px; font-size: calc(13px * var(--textscale)); }
 }
+
+/* Stickman menu scene and card icons */
+#menu { background: transparent; }
+.menuCard { background: rgba(10, 8, 28, 0.74); backdrop-filter: blur(2px); }
+.menuCard h1 { text-shadow: 3px 3px 0 #14092e, 0 0 22px rgba(246, 196, 83, 0.55); letter-spacing: 8px; }
+.choiceCard .cardIcon svg { width: 42px; height: 42px; margin: 2px auto 4px; display: block; }
+#ultBtn.ready { box-shadow: 0 0 16px rgba(94, 230, 230, 0.85); }

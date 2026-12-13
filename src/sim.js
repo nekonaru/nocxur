@@ -98,6 +98,8 @@ export class Sim {
     this.gems = [];
     this.manaBalls = [];
     this.drops = []; // meat, magnet, bomb, coin, chest, merchant
+    this.chainFx = [];
+    this.explosions = [];
     this.mines = [];
     this.zones = []; // aura and dash trail visuals kept in sim for logic ticks
     this.texts = [];
@@ -324,6 +326,8 @@ export class Sim {
     const wantsDash = input.dash && p.dashCd <= 0 && this.dashAllowed();
     if (wantsDash) {
       p.dashTimer = 0.18;
+      if (len > 0.1) { p.dashDirX = mx / len; p.dashDirY = my / len; }
+      else { p.dashDirX = Math.cos(p.facedAngle || 0); p.dashDirY = Math.sin(p.facedAngle || 0); }
       if (this.hasRelic('runeOfTides')) this.mana = Math.min(100, this.mana + 4 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'runeOfTides').grade]);
       p.dashCd = 6 * p.dashCdMul * (this.hasRelic('dashEcho') ? 1 / (1 + 0.08 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'dashEcho').grade]) : 1);
       p.invuln = Math.max(p.invuln, 0.2);
@@ -334,7 +338,11 @@ export class Sim {
     }
     p.dashTimer = Math.max(0, p.dashTimer - dt);
     const speed = stats.speed * (p.dashTimer > 0 ? 3 : 1);
-    p.vx = mx * speed; p.vy = my * speed;
+    if (p.dashTimer > 0 && (p.dashDirX || p.dashDirY)) {
+      p.vx = p.dashDirX * speed; p.vy = p.dashDirY * speed;
+    } else {
+      p.vx = mx * speed; p.vy = my * speed;
+    }
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (len > 0.1) p.facedAngle = Math.atan2(my, mx);
 
@@ -498,10 +506,12 @@ export class Sim {
           let current = this.nearestEnemy(p.x, p.y, w.range * stats.areaMul);
           const jumps = resolveStat('chainJumps', w.jumps, 0, 1);
           const hit = new Set();
+          const chainPoints = [{ x: p.x, y: p.y }];
           let dmg = w.damage;
           while (current && hit.size <= jumps) {
             hit.add(current.id);
             this.damageEnemy(current, dmg, w.element, stats);
+            chainPoints.push({ x: current.x, y: current.y });
             dmg *= 0.75;
             const from = current;
             current = this.enemies
@@ -510,6 +520,7 @@ export class Sim {
               .sort((a, b) => a.d - b.d)
               .find((c) => c.d < 240 * 240)?.e || null;
           }
+          if (chainPoints.length > 1) this.chainFx.push({ points: chainPoints, life: 0.18, element: w.element });
         }
       } else if (w.form === 'aura') {
         if (owned.timer <= 0) {
@@ -582,6 +593,7 @@ export class Sim {
       if (hits.length > 0 || mine.life <= 0) {
         this.mines = this.mines.filter((m) => m !== mine);
         if (hits.length > 0) {
+          this.explosions.push({ x: mine.x, y: mine.y, radius: mine.radius, life: 0.3, maxLife: 0.3, element: mine.element });
           this.log.push('explode');
           for (const e of this.enemiesWithin(mine.x, mine.y, mine.radius)) {
             this.damageEnemy(e, mine.damage, mine.element, stats);
@@ -722,6 +734,7 @@ export class Sim {
               for (const other of this.enemiesWithin(e.x, e.y, boomRadius)) {
                 if (other.id !== e.id) this.damageEnemy(other, 45, 'fire', stats, true);
               }
+              this.explosions.push({ x: e.x, y: e.y, radius: boomRadius, life: 0.3, maxLife: 0.3, element: 'fire' });
               this.log.push('bomber:explode');
               this.killEnemy(e, stats);
             }
@@ -1004,6 +1017,10 @@ export class Sim {
 
   updateProjectiles(dt) {
     const stats = this.playerStats();
+    for (const f of this.chainFx) f.life -= dt;
+    this.chainFx = this.chainFx.filter((f) => f.life > 0);
+    for (const f of this.explosions) f.life -= dt;
+    this.explosions = this.explosions.filter((f) => f.life > 0);
     for (const pr of this.projectiles) {
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
       if (pr.kind === 'boomerang' && pr.life <= (pr.maxLife || pr.life) * 0.5) {
@@ -1021,6 +1038,7 @@ export class Sim {
             this.damageEnemy(e, pr.damage, pr.element, stats);
           }
           this.addText(pr.x, pr.y - 20, pr.damage, '#ffb35e');
+          this.explosions.push({ x: pr.x, y: pr.y, radius: pr.explodeRadius || 80, life: 0.3, maxLife: 0.3, element: pr.element });
           this.log.push('explode');
         }
         continue;
@@ -1135,6 +1153,7 @@ export class Sim {
         for (const e of [...this.enemies]) this.damageEnemy(e, 150, 'light', stats, true);
       } else if (d.kind === 'chest' || d.kind === 'treasure') {
         d.life = 0;
+        this.drops = this.drops.filter((x) => x.life > 0);
         this.openRelicSheet(d);
         return;
       }

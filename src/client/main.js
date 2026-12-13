@@ -337,14 +337,14 @@ const PASSIVE_DESC = {
     magnetStone: '+30 percent magnet per level', fireGauntlet: '+10 percent damage per level',
     hourglass: '-8 percent cooldown per level', moonArmor: '+1 armor per level',
     dawnLeaf: '+0.4 HP regen per level', runeMirror: '+12 percent area per level',
-    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level', critStone: '+5 percent crit chance per level', bloodChalice: '+1 percent lifesteal per level',
+    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level', critStone: '+5 percent crit chance per level', bloodChalice: '+1 percent lifesteal per level', wisdomOrb: '+8 percent XP per level', critCharm: '+0.15 crit damage per level',
   },
   id: {
     ironHeart: '+20 HP maksimum per level', windBoots: '+8 persen kecepatan per level',
     magnetStone: '+30 persen magnet per level', fireGauntlet: '+10 persen damage per level',
     hourglass: '-8 persen cooldown per level', moonArmor: '+1 armor per level',
     dawnLeaf: '+0,4 regen HP per level', runeMirror: '+12 persen area per level',
-    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level', critStone: '+5 persen peluang kritis per level', bloodChalice: '+1 persen lifesteal per level',
+    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level', critStone: '+5 persen peluang kritis per level', bloodChalice: '+1 persen lifesteal per level', wisdomOrb: '+8 persen XP per level', critCharm: '+0.15 damage kritis per level',
   },
 };
 
@@ -354,14 +354,14 @@ const RELIC_DESC = {
     manaHarvest: 'Kills feed the ultimate meter', thornWard: 'Being hit bites back',
     eliteSense: 'Elites drop richer chests', greedSigil: 'More coins from everything',
     secondWind: 'Survive once at low HP', runeOfEmbers: 'Every 25 kills: ember burst',
-    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration',
+    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration', frostWard: 'Hits hinder nearby enemies', soulSiphon: 'Kills restore a little HP',
   },
   id: {
     dashTrail: 'Dash meninggalkan jejak api', killExplode: 'Kill bisa meledak',
     manaHarvest: 'Kill mengisi meter ultimate', thornWard: 'Terkena hit membalas',
     eliteSense: 'Elit menjatuhkan peti lebih kaya', greedSigil: 'Koin lebih banyak dari segalanya',
     secondWind: 'Selamat sekali saat HP rendah', runeOfEmbers: 'Tiap 25 kill: ledakan bara',
-    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan',
+    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan', frostWard: 'Hit memperlambat musuh dekat', soulSiphon: 'Kill memulihkan sedikit HP',
   },
 };
 
@@ -454,11 +454,46 @@ function cardDesc(card) {
   return '';
 }
 
+function cardIconSvg(card) {
+  const paint = (inner) => `<svg viewBox="0 0 24 24">${inner}</svg>`;
+  if (card.kind === 'passive') {
+    switch (card.passive) {
+      case 'ironHeart': return paint('<path d="M12 20s-7-4.6-9-9c-1.2-2.7.8-6 3.8-6C9 5 10.6 6.4 12 8c1.4-1.6 3-3 5.2-3 3 0 5 3.3 3.8 6-2 4.4-9 9-9 9z" fill="#ff7a7a"/>');
+      case 'windBoots': return paint('<path d="M4 4v9l5 0 8 3v3H4z" fill="#7ae6e6"/>');
+      case 'magnetStone': return paint('<path d="M6 4v7a6 6 0 0 0 12 0V4" stroke="#ff5ad2" stroke-width="4" fill="none"/><path d="M6 4h4v5H6zM14 4h4v5h-4z" fill="#d9d9e6"/>');
+      case 'fireGauntlet': return paint('<path d="M12 3c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-.5-2s2 1.5 2 4a7 7 0 0 1-14 0C5.5 8 9 7 12 3z" fill="#ff8a3c"/>');
+      case 'hourglass': return paint('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9 0 3 5 4 5 9M7 21c0-5 5-6 5-9 0-3 5-4 5-9" stroke="#ffd84d" stroke-width="2" fill="none"/>');
+      case 'moonArmor': return paint('<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" fill="#8fb8ff"/>');
+      case 'dawnLeaf': return paint('<path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z" fill="#7ee787"/><path d="M5 19C9 14 13 10 18 6" stroke="#1d5c2e" stroke-width="2"/>');
+      case 'runeMirror': return paint('<circle cx="12" cy="10" r="6" fill="#bfe9ff"/><path d="M12 16v5M8 21h8" stroke="#8fb8ff" stroke-width="3"/>');
+      case 'oldCrystal': return paint('<path d="M12 3l5 6-5 12L7 9z" fill="#5ee6e6"/><path d="M7 9h10M12 3v6" stroke="#0f6f7a" stroke-width="1.6"/>');
+      case 'twinEcho': return paint('<circle cx="9" cy="12" r="5" fill="none" stroke="#c99aff" stroke-width="2.4"/><circle cx="15" cy="12" r="5" fill="none" stroke="#7ae6e6" stroke-width="2.4"/>');
+      case 'critStone': case 'critCharm': return paint('<path d="M12 3l2.2 5.6L20 9.3l-4.4 3.8 1.3 5.7L12 15.7l-4.9 3.1L8.4 13 4 9.3l5.8-.7z" fill="#ffd84d"/>');
+      case 'bloodChalice': return paint('<path d="M5 4h14c0 5-3 8-7 8S5 9 5 4z" fill="#c99aff"/><path d="M12 12v6M8 21h8" stroke="#c99aff" stroke-width="3"/>');
+      case 'wisdomOrb': return paint('<circle cx="12" cy="12" r="8" fill="#3b2d57" stroke="#b78cff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#e6d9ff"/>');
+      default: return paint('<path d="M12 3l2 6 6 1-5 4 1.5 6L12 16.5 7.5 20 9 14 4 10l6-1z" fill="#ffd84d"/>');
+    }
+  }
+  if (card.kind === 'heal') return paint('<path d="M12 20s-7-4.6-9-9c-1.2-2.7.8-6 3.8-6C9 5 10.6 6.4 12 8c1.4-1.6 3-3 5.2-3 3 0 5 3.3 3.8 6-2 4.4-9 9-9 9z" fill="#7ee787"/>');
+  if (card.kind === 'modifier') return paint('<path d="M4 12h13M13 6l6 6-6 6" stroke="#ffd84d" stroke-width="3" fill="none"/>');
+  let el = (card.weapon && WEAPONS[card.weapon] && WEAPONS[card.weapon].element) || 'light';
+  if (card.kind === 'fusion' && card.fusionElement) el = String(card.fusionElement).toLowerCase();
+  switch (el) {
+    case 'fire': case 'lava': case 'emberstorm': return paint('<path d="M13 2c1 4-3 5-3 9a5 5 0 0 0 10 0c0-2-1-3-1-3s3 2 3 5a8 8 0 0 1-16 0C6 8 10 6 13 2z" fill="#ff8a3c"/>');
+    case 'water': case 'ice': case 'steam': return paint('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="#4db2ff"/>');
+    case 'lightning': case 'storm': case 'tempest': return paint('<path d="M13 2L5 13h5l-2 9 9-12h-5l2-8z" fill="#ffe45e"/>');
+    case 'earth': case 'crystal': return paint('<path d="M12 3l7 6-3 12H8L5 9z" fill="#c9a06a"/>');
+    case 'wind': return paint('<path d="M4 9h10a3 3 0 1 0-3-3M3 13h13a3 3 0 1 1-3 3M5 17h6" stroke="#7ae6c9" stroke-width="2.4" fill="none"/>');
+    default: return paint('<path d="M3 12h13M12 5l7 7-7 7" stroke="#ffd84d" stroke-width="3" fill="none"/><path d="M3 12l4-3M3 12l4 3" stroke="#ffd84d" stroke-width="2.4"/>');
+  }
+}
+
 function showCards(title, cards, footerHtml) {
   const wrap = $('cards');
   const cardHtml = cards.map((card, i) => `
     <button class="choiceCard" data-card="${i}">
       <div class="cardKind">${card.kind}</div>
+      <div class="cardIcon">${cardIconSvg(card)}</div>
       <div class="cardTitle">${cardTitle(card)}</div>
       <div class="cardDesc">${cardDesc(card)}</div>
     </button>`).join('');
@@ -681,6 +716,7 @@ function updateHUD() {
   if (ultBtn) {
     ultBtn.disabled = sim.mana < 100;
     ultBtn.classList.toggle('ready', sim.mana >= 100);
+    ultBtn.textContent = sim.mana >= 100 ? T('ultimate') : `${T('ultimate')} ${Math.floor(sim.mana)}%`;
   }
   const icons = $('weaponIcons');
   if (icons) {
@@ -747,8 +783,7 @@ function loop(ts) {
   const dtReal = Math.min(0.1, (ts - lastTs) / 1000 || 0);
   lastTs = ts;
   if (!sim) {
-    ctx.fillStyle = '#0f1b3d';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    renderer.drawMenuScene(ctx, canvas.width, canvas.height, ts / 1000);
     return;
   }
   const step = save.settings.fpsCap === 30 ? 1 / 30 : 1 / 60;

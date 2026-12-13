@@ -428,3 +428,36 @@ test('shake setting defaults to on', async () => {
   const { defaultSave } = await import('../src/save.js');
   assert.equal(defaultSave().settings.shake, true);
 });
+
+
+test('chest drop is consumed and does not reopen', () => {
+  let passed = false;
+  for (let seed = 1; seed <= 60 && !passed; seed++) {
+    const sim = new Sim({ seed });
+    sim.drops.push({ id: 777001, kind: 'chest', x: sim.player.x, y: sim.player.y, radius: 26, life: 9999 });
+    sim.update(0.05, {});
+    assert.equal(sim.drops.some((d) => d.id === 777001), false);
+    if (sim.state === 'chest') {
+      assert.ok(sim.pendingRelics.length > 0);
+      sim.chooseRelic(0);
+      assert.equal(sim.state, 'running');
+      for (let i = 0; i < 5; i++) sim.update(0.05, {});
+      assert.equal(sim.state, 'running');
+      passed = true;
+    } else if (sim.state === 'kurnia') {
+      sim.applyChoice(sim.pendingKurnia[0]);
+      for (let i = 0; i < 3; i++) sim.update(0.05, {});
+      assert.notEqual(sim.state, 'chest');
+      passed = true;
+    }
+  }
+  assert.ok(passed);
+});
+
+test('dash works while standing still using facing direction', () => {
+  const sim = new Sim({ seed: 139 });
+  const xBefore = sim.player.x;
+  sim.update(0.05, { moveX: 0, moveY: 0, dash: true });
+  for (let i = 0; i < 4; i++) sim.update(0.05, { moveX: 0, moveY: 0 });
+  assert.ok(sim.player.x > xBefore + 15);
+});
