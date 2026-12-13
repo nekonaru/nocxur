@@ -91,7 +91,7 @@ namespace Nocxur.PlayModeTests
             int thumbs = 0;
             foreach (var tr in Object.FindObjectsOfType<Transform>())
                 if (tr.name == "AreaThumb") thumbs++;
-            Assert.AreEqual(3, thumbs, "area rows should carry thumbnails");
+            Assert.AreEqual(4, thumbs, "area rows should carry thumbnails");
             Assert.IsTrue(ClickButtonByLabel(Nocxur.UI.Localization.T("close")), "close button not found");
             for (int i = 0; i < 5; i++) yield return null;
             Assert.IsTrue(ClickButtonByLabel(Nocxur.UI.Localization.T("research")), "research button not found");

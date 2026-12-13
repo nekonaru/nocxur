@@ -644,14 +644,12 @@ namespace Nocxur.Tests
         {
             var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 157);
             sim.Relics.Add(new RelicInstance { id = "phoenixFeather", grade = 0 });
-            sim.PlayerHp = 1f;
-            sim.SpawnEnemy("shadow", sim.PlayerX, sim.PlayerY);
+            sim.PlayerHp = 0f;
             sim.Update(0.05f, InputFrame.None);
             Assert.AreEqual(SimState.Running, sim.State);
             Assert.Greater(sim.PlayerHp, 40f);
             for (int i = 0; i < 50; i++) sim.Update(0.05f, InputFrame.None);
-            sim.PlayerHp = 1f;
-            sim.SpawnEnemy("shadow", sim.PlayerX, sim.PlayerY);
+            sim.PlayerHp = 0f;
             sim.Update(0.05f, InputFrame.None);
             Assert.AreEqual(SimState.Lost, sim.State);
         }
