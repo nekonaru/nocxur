@@ -22,6 +22,7 @@ export function defaultSave() {
       sound: true,
       dashEnabled: true,
       vibration: true,
+      shake: true,
       joystickSize: 1,
       textScale: 1,
       fpsCap: 60,

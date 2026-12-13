@@ -319,14 +319,14 @@ export class Renderer {
       golem: 'enemy_golem', eliteTank: 'enemy_golem',
       archer: 'enemy_archer', eliteSummoner: 'enemy_archer',
       charger: 'enemy_charger', eliteCharger: 'enemy_charger',
-      brute: 'enemy_golem', spitter: 'enemy_archer', wisp: 'enemy_bat',
+      brute: 'enemy_golem', spitter: 'enemy_archer', wisp: 'enemy_bat', splitter: 'enemy_golem',
       boss: 'enemy_boss',
     };
     const cc0 = this.cc0Sprite(cc0Names[enemy.type] || 'enemy_shadow');
     if (cc0) return cc0;
     if (enemy.type === 'boss') return this.sprites.boss;
     if (enemy.type === 'bat' || enemy.type === 'wisp' || enemy.type === 'eliteBatQueen') return this.sprites.bat;
-    if (enemy.type === 'golem' || enemy.type === 'eliteTank') return this.sprites.golem;
+    if (enemy.type === 'golem' || enemy.type === 'splitter' || enemy.type === 'eliteTank') return this.sprites.golem;
     if (enemy.type === 'archer' || enemy.type === 'eliteSummoner') return this.sprites.archer;
     if (enemy.type === 'charger' || enemy.type === 'eliteCharger') return this.sprites.charger;
     return this.sprites.shadow;
@@ -387,6 +387,11 @@ export class Renderer {
 
     // projectiles
     for (const pr of sim.projectiles) {
+      if (pr.kind === 'boomerang') {
+        ctx.fillStyle = elementColor(pr.element);
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
       if (pr.kind === 'mortar') {
         ctx.fillStyle = '#ffb35e';
         ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill();

@@ -146,7 +146,7 @@ export class Sim {
     const p = this.player;
     let maxHpAdd = 0, speedMul = 1, magnetMul = 1, damageMul = 1, cooldownAdd = 0;
     let armor = p.armorBase, regen = 0, areaMul = 1, durationMul = 1, projectileAdd = 0;
-    let passiveCrit = 0, passiveLifesteal = 0, passiveXpMul = 0;
+    let passiveCrit = 0, passiveLifesteal = 0, passiveXpMul = 0, passiveCritDmg = 0;
     for (const [id, lv] of Object.entries(this.passives)) {
       const per = PASSIVES[id].perLevel;
       maxHpAdd += (per.maxHp || 0) * lv;
@@ -162,6 +162,7 @@ export class Sim {
       passiveCrit += (per.critChance || 0) * lv;
       passiveLifesteal += (per.lifesteal || 0) * lv;
       passiveXpMul += (per.xpMul || 0) * lv;
+      passiveCritDmg += (per.critDamage || 0) * lv;
     }
     const meta = { ...this.metaMods };
     maxHpAdd += meta.maxHp || 0;
@@ -197,6 +198,7 @@ export class Sim {
       durationMul: durationMul,
       projectileAdd,
       critChance: resolveStat('critChance', 0.05 + (meta.luck || 0) + passiveCrit, 0, 1),
+      critDamage: 1.8 + passiveCritDmg,
       luck: 1 + (meta.luck || 0),
       lifesteal: resolveStat('lifesteal', passiveLifesteal, 0, 1),
       xpMul: 1 + passiveXpMul,
@@ -345,6 +347,7 @@ export class Sim {
     this.updateWeapons(dt, stats);
     this.updateEnemies(dt, stats);
     this.separateEnemies();
+    this.processPendingSpawns();
     this.updateProjectiles(dt);
     this.updatePickups(dt, stats);
     this.updateZones(dt, stats);
@@ -546,6 +549,26 @@ export class Sim {
                 damage: w.damage, pierce: 0, element: w.element,
                 life: travel, radius: 10, hitIds: new Set(), bounce: 0,
                 explodeRadius: w.radius, weaponLevel: owned.level,
+              });
+            }
+          }
+        }
+      } else if (w.form === 'boomerang') {
+        if (owned.timer <= 0) {
+          owned.timer = w.cooldown;
+          const target = this.nearestEnemy(p.x, p.y, 900);
+          if (target && this.projectiles.length < CAPS.projectiles) {
+            const baseAngle = Math.atan2(target.y - p.y, target.x - p.x);
+            for (let i = 0; i < w.count; i++) {
+              const angle = baseAngle + (i - (w.count - 1) / 2) * 0.16;
+              const spd = w.speed;
+              this.projectiles.push({
+                id: this.nextId(), kind: 'boomerang', x: p.x, y: p.y,
+                vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd,
+                damage: w.damage, pierce: 99, element: w.element,
+                life: w.life * stats.durationMul, maxLife: w.life * stats.durationMul,
+                radius: 9 * w.area, hitIds: new Set(), bounce: 0,
+                weaponLevel: owned.level,
               });
             }
           }
@@ -790,7 +813,7 @@ export class Sim {
     const st = stats || this.playerStats();
     let dmg = amount;
     const isCrit = this.rng.chance(st.critChance);
-    if (isCrit) dmg *= 1.8;
+    if (isCrit) dmg *= (st.critDamage || 1.8);
     if (element === 'lightning' && enemy.statuses.dazzled > 0) dmg *= 1.5;
     if (enemy.armor) dmg = Math.max(1, dmg - enemy.armor);
     enemy.hp -= dmg;
@@ -868,6 +891,15 @@ export class Sim {
     if (this.rng.chance(0.08 * (1 + 0.5 * greedMul))) this.runCoins += 1;
     if (this.hasRelic('manaHarvest') && this.rng.chance(0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'manaHarvest').grade])) {
       this.mana = Math.min(100, this.mana + 2);
+    }
+    if (this.hasRelic('soulSiphon') && this.player.hp > 0) {
+      const siphonMul = RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'soulSiphon').grade];
+      this.player.hp = Math.min(st.maxHp, this.player.hp + 1 * siphonMul);
+    }
+    if (enemy.type === 'splitter') {
+      if (!this.pendingSpawns) this.pendingSpawns = [];
+      this.pendingSpawns.push({ type: 'shadow', x: enemy.x - 24, y: enemy.y, mul: 0.6 });
+      this.pendingSpawns.push({ type: 'shadow', x: enemy.x + 24, y: enemy.y, mul: 0.6 });
     }
     if (this.rng.chance(0.02)) {
       this.drops.push({ id: this.nextId(), kind: 'meat', x: enemy.x, y: enemy.y, radius: 18, life: 30 });
@@ -960,10 +992,29 @@ export class Sim {
     }
   }
 
+  processPendingSpawns() {
+    if (!this.pendingSpawns || this.pendingSpawns.length === 0) return;
+    const pending = this.pendingSpawns;
+    this.pendingSpawns = [];
+    for (const p of pending) {
+      if (this.enemies.length >= CAPS.enemies) break;
+      this.spawnEnemy(p.type, { pos: { x: p.x, y: p.y }, mul: p.mul });
+    }
+  }
+
   updateProjectiles(dt) {
     const stats = this.playerStats();
     for (const pr of this.projectiles) {
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+      if (pr.kind === 'boomerang' && pr.life <= (pr.maxLife || pr.life) * 0.5) {
+        const dxB = this.player.x - pr.x;
+        const dyB = this.player.y - pr.y;
+        const dB = Math.hypot(dxB, dyB) || 1;
+        const spdB = Math.hypot(pr.vx, pr.vy) || 520;
+        pr.vx = (dxB / dB) * spdB;
+        pr.vy = (dyB / dB) * spdB;
+        if (dB < 26) pr.life = 0;
+      }
       if (pr.kind === 'mortar') {
         if (pr.life <= 0) {
           for (const e of this.enemiesWithin(pr.x, pr.y, pr.explodeRadius || 80)) {
@@ -1422,6 +1473,7 @@ function WEAPON_EVOLUTION(id) {
     dawnChain: { damageMul: 1.8, cooldownMul: 0.65 },
     emberMine: { damageMul: 1.9 },
     cometMortar: { damageMul: 1.9, areaMul: 1.3 },
+    galeBoomer: { damageMul: 1.9, countAdd: 1 },
   };
   return table[id] || {};
 }

@@ -43,6 +43,7 @@ let lastHp = 100;
 let shakeImpulse = 0;
 let lastTextIdSeen = 0;
 let lastHitSoundAt = 0;
+let lastBeatAt = 0;
 let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
@@ -305,6 +306,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setSound">${s.sound ? T('on') : T('off')}</button></div>
     <div class="setRow"><span>${T('settingsVibration')}</span>
       <button class="btn small" data-action="setVibration">${s.vibration === false ? T('off') : T('on')}</button></div>
+    <div class="setRow"><span>${T('settingsShake')}</span>
+      <button class="btn small" data-action="setShake">${s.shake === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsDash')}</span>
       <button class="btn small" data-action="setDash">${s.dashEnabled === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsJoystick')}</span>
@@ -724,6 +727,13 @@ function handleLogSounds() {
       sound.hit();
     }
   }
+  const beatNow = performance.now();
+  if (sim.state === 'running' && sim.player.hp > 0 && beatNow - lastBeatAt > 950) {
+    if (sim.player.hp < sim.playerStats().maxHp * 0.25) {
+      lastBeatAt = beatNow;
+      sound.heartbeat();
+    }
+  }
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -761,7 +771,7 @@ function loop(ts) {
       }
     }
   }
-  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal', shake: shakeImpulse });
+  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal', shake: save.settings.shake === false ? 0 : shakeImpulse });
   shakeImpulse = 0;
   input.drawStick(ctx);
   updateHUD();
@@ -846,6 +856,10 @@ $('panel').addEventListener('click', (e) => {
     openSettingsPanel();
   } else if (action === 'setVibration') {
     save.settings.vibration = save.settings.vibration === false ? true : false;
+    persist();
+    openSettingsPanel();
+  } else if (action === 'setShake') {
+    save.settings.shake = save.settings.shake === false ? true : false;
     persist();
     openSettingsPanel();
   } else if (action === 'setSound') {

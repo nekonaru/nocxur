@@ -367,3 +367,64 @@ test('english and indonesian string keys are in parity', async () => {
   const id = Object.keys(STRINGS.id).sort();
   assert.deepEqual(id, en);
 });
+
+
+test('splitter splits into two shadows on death', () => {
+  const sim = new Sim({ seed: 109 });
+  const sp = sim.spawnEnemy('splitter', { pos: { x: sim.player.x + 100, y: sim.player.y } });
+  sim.damageEnemy(sp, 9999, 'fire', sim.playerStats(), true);
+  sim.update(0.05, {});
+  const children = sim.enemies.filter((e) => !e.dead && Math.hypot(e.x - sp.x, e.y - sp.y) < 40);
+  assert.ok(children.length >= 2);
+});
+
+test('boomerang steers back toward the player', () => {
+  const sim = new Sim({ seed: 113 });
+  sim.projectiles.push({
+    id: 5555, kind: 'boomerang', x: sim.player.x + 200, y: sim.player.y,
+    vx: 560, vy: 0, damage: 15, pierce: 99, element: 'wind',
+    life: 1.5, maxLife: 1.5, radius: 9, hitIds: new Set(), bounce: 0, weaponLevel: 1,
+  });
+  sim.update(0.8, {});
+  const pr = sim.projectiles.find((p) => p.id === 5555);
+  assert.ok(pr);
+  assert.ok(pr.vx < 0);
+});
+
+test('crit charm raises critical damage', () => {
+  let critDrop = 0;
+  for (let seed = 1; seed <= 300 && critDrop === 0; seed++) {
+    const sim = new Sim({ seed });
+    sim.passives.critStone = 20;
+    sim.passives.critCharm = 4;
+    assert.equal(sim.playerStats().critDamage, 2.4);
+    const foe = sim.spawnEnemy('golem', { pos: { x: sim.player.x + 80, y: sim.player.y } });
+    const hpBefore = foe.hp;
+    sim.damageEnemy(foe, 10, 'fire', sim.playerStats(), true);
+    const drop = hpBefore - foe.hp;
+    if (Math.abs(drop - 24) < 0.01) critDrop = drop;
+  }
+  assert.equal(critDrop, 24);
+});
+
+test('soul siphon heals on kill', () => {
+  const sim = new Sim({ seed: 131 });
+  sim.relics.push({ id: 'soulSiphon', grade: 0 });
+  sim.player.hp = 50;
+  const foe = sim.spawnEnemy('shadow', { pos: { x: sim.player.x + 60, y: sim.player.y } });
+  sim.damageEnemy(foe, 9999, 'fire', sim.playerStats(), true);
+  assert.equal(sim.player.hp, 51);
+});
+
+test('mirror lake area exists with splitter bands', async () => {
+  const { AREAS } = await import('../src/data.js');
+  const area = AREAS.danauCermin;
+  assert.ok(area);
+  assert.equal(area.scalingMul, 1.55);
+  assert.ok(area.spawnBands[0].pool.includes('splitter'));
+});
+
+test('shake setting defaults to on', async () => {
+  const { defaultSave } = await import('../src/save.js');
+  assert.equal(defaultSave().settings.shake, true);
+});
