@@ -323,7 +323,7 @@ namespace Nocxur.Sim
             if (HasRelic("glassCannon")) damageMul *= 1f + 0.25f * RelicMul("glassCannon");
             if (HasRelic("soulLantern")) regen += 0.3f * RelicMul("soulLantern");
             float hpMul = Trial.playerHpMul > 0 ? Trial.playerHpMul : 1f;
-            if (HasRelic("glassCannon")) hpMul *= Mathf.Max(0.4f, 1f - 0.1f * RelicMul("glassCannon"));
+            if (HasRelic("glassCannon")) hpMul *= Math.Max(0.4f, 1f - 0.1f * RelicMul("glassCannon"));
             return new PlayerStats
             {
                 maxHp = (100f + Character.maxHpMod + maxHpAdd) * hpMul,
