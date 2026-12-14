@@ -844,6 +844,7 @@ namespace Nocxur.Presentation
 
         private void SpawnBurst(Vector3 worldPos, Color color, int count, float speed)
         {
+            if (save.settings.effectQuality == "minimal") count = Mathf.Max(1, count / 3);
             for (int i = 0; i < count; i++)
             {
                 float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
@@ -857,7 +858,8 @@ namespace Nocxur.Presentation
                     life = 0.45f, maxLife = 0.45f, ring = false, baseScale = UnityEngine.Random.Range(0.08f, 0.16f),
                 });
             }
-            while (particles.Count > 150)
+            int particleCap = save.settings.effectQuality == "minimal" ? 60 : 150;
+            while (particles.Count > particleCap)
             {
                 var old = particles[0];
                 particles.RemoveAt(0);
@@ -904,7 +906,7 @@ namespace Nocxur.Presentation
                 lastLevelView = sim.Level;
                 SpawnRing(ToWorld(sim.PlayerX, sim.PlayerY), UiFactory.Cyan);
             }
-            if (sim.dashTimer > 0f)
+            if (sim.dashTimer > 0f && save.settings.effectQuality != "minimal")
             {
                 var go = GetFromPool(circleSprite, 0.3f, 0.3f, UiFactory.Cyan, 8);
                 go.transform.position = ToWorld(sim.PlayerX, sim.PlayerY);
@@ -1160,6 +1162,9 @@ namespace Nocxur.Presentation
                     : e.type == "bat" || e.type == "eliteBatQueen" ? new Color(0.9f, 0.8f, 0.8f)
                     : e.type == "archer" || e.type == "eliteSummoner" ? new Color(0.85f, 0.95f, 0.85f)
                     : new Color(0.92f, 0.88f, 0.85f);
+                if (e.frozen > 0f) tint = Color.Lerp(tint, new Color(0.55f, 0.85f, 1f), 0.45f);
+                else if (e.burn > 0f) tint = Color.Lerp(tint, new Color(1f, 0.55f, 0.25f), 0.45f);
+                else if (e.wet > 0f) tint = Color.Lerp(tint, new Color(0.35f, 0.65f, 1f), 0.35f);
                 sr.color = e.hitFlash > 0.4f
                     ? new Color(tint.r * 1.7f, tint.g * 1.7f, tint.b * 1.7f, 1f)
                     : tint;
@@ -1177,6 +1182,12 @@ namespace Nocxur.Presentation
                 go.transform.position = ToWorld(pr.x, pr.y);
                 float projAngle = pr.boomerang ? Time.time * 720f : Mathf.Atan2(pr.vy, pr.vx) * Mathf.Rad2Deg;
                 go.transform.rotation = Quaternion.Euler(0f, 0f, projAngle);
+                if (UnityEngine.Random.value < 0.35f && particles.Count < 150 && save.settings.effectQuality != "minimal")
+                {
+                    var trailGo = GetFromPool(circleSprite, 0.18f, 0.18f, ElementColor(pr.element), 8);
+                    trailGo.transform.position = ToWorld(pr.x, pr.y);
+                    particles.Add(new ParticleView { go = trailGo, vel = new Vector2(-pr.vx / Scale * 0.08f, -pr.vy / Scale * 0.08f), life = 0.25f, maxLife = 0.25f, ring = false, baseScale = 0.18f });
+                }
                 sr.sortingOrder = 7;
             });
 

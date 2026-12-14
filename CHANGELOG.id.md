@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.8.0
+
+Tint status elemen, jejak proyektil, effect quality Unity terpasang, efek suara lebih kaya, dan penjaga paritas lokalisasi, dirilis sebagai versi 1.8.0.
+
+## Peningkatan
+
+- **Tint status elemen.** Musuh yang terbakar, membeku, dan basah kini menuju warna elemennya pada kedua build.
+- **Jejak proyektil.** Amunisi meninggalkan jejak berwarna elemen yang memudar di udara.
+- **Toggle kualitas efek (Unity).** Pengaturan kualitas yang sudah ada kini benar-benar menskalakan jumlah partikel dan batasnya, menyamai build web.
+- **Efek suara lebih kaya.** Tembakan, hit, dan hurt kini memakai waveform kotak dan noise, bukan hanya nada sinus polos di Unity.
+- **Tes paritas lokalisasi.** Tes penjaga baru menjaga kamus Inggris dan Indonesia Unity tetap sinkron tanpa kunci duplikat.
+
 ## v1.7.0
 
 Senjata Frost Fan, musuh Necromancer, pasif Greed Orb, relik Glass Cannon, toggle musik, dan ikon Book, dirilis sebagai versi 1.7.0.

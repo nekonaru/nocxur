@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.8.0
+
+Element status tints, projectile trails, Unity effect quality wiring, richer sound effects, and a localization parity guard, shipped as version 1.8.0.
+
+## Improvements
+
+- **Element status tints.** Burning, frozen, and wet enemies now tint toward their element color on both builds.
+- **Projectile trails.** Munitions leave fading element-colored trails in the air.
+- **Effect quality toggle (Unity).** The existing quality setting now actually scales particle counts and caps, matching the web build.
+- **Richer sound effects.** Shots, hits, and hurt now use square and noise waveforms instead of plain sine tones in Unity.
+- **Localization parity test.** A new guard test keeps the Unity English and Indonesian dictionaries in lockstep with no duplicate keys.
+
 ## v1.7.0
 
 Frost Fan weapon, Necromancer enemy, Greed Orb passive, Glass Cannon relic, music toggle, and Book icons, shipped as version 1.7.0.

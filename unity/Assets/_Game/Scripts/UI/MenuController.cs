@@ -596,6 +596,12 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsQuality")}: {save.settings.effectQuality}", () =>
+                {
+                    save.settings.effectQuality = save.settings.effectQuality == "minimal" ? "full" : "minimal";
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
                 var joy = UiFactory.MakeButton(list, $"{T("settingsJoystick")}: {save.settings.joystickSize:0.0}", () =>
                 {
                     save.settings.joystickSize = save.settings.joystickSize >= 1.5f ? 0.7f : save.settings.joystickSize + 0.2f;
