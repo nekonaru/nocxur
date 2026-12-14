@@ -36,7 +36,10 @@ export class SoundBank {
     osc.onended = () => { this.active = Math.max(0, this.active - 1); };
   }
 
-  shoot() { this.play(720, 0.05, 'square', 0.02); }
+  shoot(element) {
+    const freqs = { fire: 520, water: 700, earth: 290, wind: 920, lightning: 1260, light: 980, ice: 1080, steam: 640, lava: 460, solar: 880, emberStorm: 580, storm: 1180, crystal: 1020, tempest: 840 };
+    this.play(freqs[element] || 720, 0.05, 'square', 0.02);
+  }
   hit() { this.play(220, 0.05, 'triangle', 0.03); }
   pickup() { this.play(880, 0.07, 'sine', 0.04); }
   levelup() { [523, 659, 784].forEach((f, i) => setTimeout(() => this.play(f, 0.12, 'triangle', 0.06), i * 70)); }

@@ -1,6 +1,8 @@
 // Canvas renderer. All sprites are generated in code from tiny pixel maps,
 // so the repository needs no binary art assets and draws at any size.
 
+import { WEAPONS } from '../data.js';
+
 const ELEMENT_COLORS = {
   fire: '#ff7a3c', water: '#4db2ff', earth: '#c98f4e', wind: '#8fe388',
   lightning: '#ffe45e', light: '#fff3b0', steam: '#cfd8dc', lava: '#ff5a2a',
@@ -153,6 +155,8 @@ export class Renderer {
     this.prevEnemies = new Map();
     this.seenAt = new Map();
     this.lastSpark = new Map();
+    this.castSeen = new Set();
+    this.ambientAt = 0;
     this.lastLevel = 1;
     this.hurtFlash = 0;
     this.prevHpRender = 100;
@@ -245,21 +249,38 @@ export class Renderer {
         const last = this.lastSpark.get(e.id) || -1;
         if (sim.time - last > 0.18) {
           this.lastSpark.set(e.id, sim.time);
-          this.spawnBurst(e.x, e.y, '#ffd84d', 3, 90);
+          const st = e.statuses || {};
+          const sparkColor = st.frozen > 0 ? '#a5ecff' : st.burn > 0 ? '#ff7a3c' : st.wet > 0 ? '#4db2ff' : st.shocked > 0 ? '#ffe45e' : '#ffd84d';
+          this.spawnBurst(e.x, e.y, sparkColor, 3, 90);
         }
       }
     }
     for (const [id, prev] of this.prevEnemies) {
       if (!current.has(id)) {
-        this.spawnBurst(prev.x, prev.y, '#b78cff', 12, 150);
+        if (prev.type === 'boss') {
+          this.spawnBurst(prev.x, prev.y, '#ffd84d', 26, 210);
+          this.spawnRing(prev.x, prev.y, '#ffd84d');
+        } else if (prev.elite) {
+          this.spawnBurst(prev.x, prev.y, '#c99aff', 18, 180);
+          this.spawnRing(prev.x, prev.y, '#c99aff');
+        } else {
+          this.spawnBurst(prev.x, prev.y, '#b78cff', 12, 150);
+        }
         this.seenAt.delete(id);
         this.lastSpark.delete(id);
       }
     }
-    this.prevEnemies = new Map(sim.enemies.map((e) => [e.id, { x: e.x, y: e.y }]));
+    this.prevEnemies = new Map(sim.enemies.map((e) => [e.id, { x: e.x, y: e.y, type: e.type, elite: !!e.elite }]));
     if (sim.level !== this.lastLevel) {
       this.lastLevel = sim.level;
       this.spawnRing(sim.player.x, sim.player.y, '#5ee6e6');
+      for (let i = 0; i < 10; i++) {
+        this.particles.push({
+          kind: 'dot', x: sim.player.x + (Math.random() - 0.5) * 36, y: sim.player.y + 14,
+          vx: (Math.random() - 0.5) * 30, vy: -90 - Math.random() * 80,
+          life: 0.7, maxLife: 0.7, color: '#5ee6e6', size: 3, grav: 30,
+        });
+      }
     }
     if (sim.player.dashTimer > 0) {
       this.particles.push({
@@ -268,7 +289,22 @@ export class Renderer {
         life: 0.3, maxLife: 0.3, color: '#5ee6e6', size: 4,
       });
     }
+    if (sim.time - this.ambientAt > 0.5) {
+      this.ambientAt = sim.time;
+      if (this.particles.length < 140) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 120 + Math.random() * 260;
+        this.particles.push({
+          kind: 'dot', x: sim.player.x + Math.cos(a) * r, y: sim.player.y + Math.sin(a) * r * 0.6,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 10,
+          life: 1.6, maxLife: 1.6, color: '#ffe9b0', size: 2, grav: 0,
+        });
+      }
+    }
+    const nowCastIds = new Set();
     for (const pr of sim.projectiles) {
+      nowCastIds.add(pr.id);
+      if (!this.castSeen.has(pr.id)) this.spawnBurst(pr.x, pr.y, elementColor(pr.element), 2, 60);
       if (Math.random() < 0.4 && this.particles.length < 150) {
         this.particles.push({
           kind: 'dot', x: pr.x, y: pr.y,
@@ -277,11 +313,12 @@ export class Renderer {
         });
       }
     }
+    this.castSeen = nowCastIds;
     for (const pt of this.particles) {
       pt.life -= dt;
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
-      if (pt.kind === 'dot') pt.vy += 260 * dt;
+      if (pt.kind === 'dot') pt.vy += (pt.grav === undefined ? 260 : pt.grav) * dt;
       if (pt.kind === 'ring') pt.size += 260 * dt;
     }
     this.particles = this.particles.filter((pt) => pt.life > 0);
@@ -951,6 +988,27 @@ export class Renderer {
     ctx.ellipse(p.x, p.y + 16, 20, 8, 0, 0, Math.PI * 2);
     ctx.fill();
     this.stickFigure(ctx, p.x, p.y + 18, 74 * squashY, p.invuln > 0 && Math.floor(sim.time * 12) % 2 === 0 ? '#ffffff' : pcc[0], pcc[1], moving ? sim.time * 11 : Math.sin(sim.time * 2) * 0.35, sim.character.id === 'brann' ? 2 : 1, pcc[2], false);
+    // weapon orbit orbs: one small element orb per owned weapon
+    const orbCount = sim.weapons.length;
+    for (let i = 0; i < orbCount; i++) {
+      const w = sim.weapons[i];
+      const wdef = WEAPONS[w.id];
+      const oElement = w.fusedElement || (wdef && wdef.element);
+      const oa = sim.time * 1.7 + (i * Math.PI * 2) / orbCount;
+      const ox = p.x + Math.cos(oa) * 34;
+      const oy = p.y + Math.sin(oa) * 24 - 8;
+      const orad = w.evolved ? 6 : 4.5;
+      ctx.fillStyle = elementColor(oElement);
+      ctx.beginPath();
+      ctx.arc(ox, oy, orad, 0, Math.PI * 2);
+      ctx.fill();
+      if (w.evolved) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ox, oy, orad * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     if (p.invuln > 0) {
       ctx.strokeStyle = 'rgba(94,230,230,0.8)';
       ctx.lineWidth = 2;
