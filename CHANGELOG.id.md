@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.9.0
+
+Percikan hit elemen, ledakan kematian elite dan boss lebih besar, flash cast dengan suara tembak per elemen, orb senjata pengorbit, mote ambient, dan pengurangan alokasi native, dirilis sebagai versi 1.9.0.
+
+## Peningkatan
+
+- **Percikan hit elemen.** Hit pada musuh terbakar, membeku, basah, atau tersengat kini memercik warna elemen itu, bukan selalu emas.
+- **Kematian besar.** Kematian boss dan elite kini meledak lebih besar dan menambah ring gelombang kejut pada kedua build.
+- **Umpan balik cast.** Tembakan baru berkedip di mulutnya dan memainkan suara tembak dengan pitch per elemen, menyamai kedua build.
+- **Orb orbit senjata.** Satu orb elemen kecil mengorbit pemain per senjata yang dimiliki, lebih besar dan lebih putih saat berevolusi.
+- **Mote ambient.** Mote yang melayang pelan memenuhi udara arena, mengikuti pengaturan kualitas efek.
+- **Percikan naik level.** Percikan naik bergabung dengan ring naik level.
+- **Optimasi native.** Sinkronisasi tampilan dan partikel kini memakai ulang buffer scratch dan renderer ter-cache, bukan alokasi tiap frame.
+
 ## v1.8.0
 
 Tint status elemen, jejak proyektil, effect quality Unity terpasang, efek suara lebih kaya, dan penjaga paritas lokalisasi, dirilis sebagai versi 1.8.0.

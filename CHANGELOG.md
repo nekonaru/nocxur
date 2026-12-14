@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.9.0
+
+Element hit sparks, bigger elite and boss death bursts, cast flashes with per element shot sounds, orbiting weapon orbs, ambient motes, and native allocation cuts, shipped as version 1.9.0.
+
+## Improvements
+
+- **Element hit sparks.** Hits on burning, frozen, wet, or shocked enemies now spark in that element color instead of always gold.
+- **Big deaths.** Boss and elite deaths now burst larger and add a shockwave ring on both builds.
+- **Cast feedback.** Fresh shots flash at the muzzle and play a shot sound pitched per element, matching both builds.
+- **Weapon orbit orbs.** One small element orb circles the player per owned weapon, larger and whiter when evolved.
+- **Ambient motes.** Slow drifting motes float through the arena air, respecting the effect quality setting.
+- **Level up sparkles.** Rising sparkles join the level up ring.
+- **Native optimization.** View sync and particles now reuse scratch buffers and cached renderers instead of allocating every frame.
+
 ## v1.8.0
 
 Element status tints, projectile trails, Unity effect quality wiring, richer sound effects, and a localization parity guard, shipped as version 1.8.0.

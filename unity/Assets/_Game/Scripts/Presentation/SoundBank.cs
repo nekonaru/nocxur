@@ -61,6 +61,7 @@ namespace Nocxur.Presentation
         }
 
         public void Shoot() => Play(720f, 0.05f, 0.06f, 0f, 1);
+        public void ShootPitch(float freq) => Play(freq, 0.05f, 0.06f, 0f, 1);
         public void Hit() => Play(220f, 0.05f, 0.10f, 0f, 2);
         public void Pickup() => Play(880f, 0.07f, 0.15f);
         public void LevelUp() { Play(523f, 0.12f, 0.2f); Play(659f, 0.12f, 0.2f); Play(784f, 0.16f, 0.2f); }

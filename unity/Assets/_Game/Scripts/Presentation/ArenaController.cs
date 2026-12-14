@@ -100,9 +100,19 @@ namespace Nocxur.Presentation
         private float lastBeatAt = -1f;
         private bool dashWasReady = true;
         private float lastHpView = 100f;
-        private sealed class ParticleView { public GameObject go; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; }
+        private sealed class ParticleView { public GameObject go; public SpriteRenderer sr; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; public float grav = 1f; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
-        private readonly Dictionary<int, Vector2> prevEnemyPos = new Dictionary<int, Vector2>();
+        private sealed class PrevEnemy { public float x; public float y; public string type; public bool elite; }
+        private readonly Dictionary<int, PrevEnemy> prevEnemyPos = new Dictionary<int, PrevEnemy>();
+        private readonly HashSet<int> scratchSeen = new HashSet<int>();
+        private readonly List<int> scratchStale = new List<int>();
+        private readonly HashSet<int> scratchCurrent = new HashSet<int>();
+        private readonly List<int> scratchGone = new List<int>();
+        private readonly HashSet<int> castSeen = new HashSet<int>();
+        private readonly HashSet<int> scratchCast = new HashSet<int>();
+        private float lastShootSoundAt = -10f;
+        private float ambientAt;
+        private readonly List<GameObject> orbViews = new List<GameObject>();
         private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
         private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
         private int lastLevelView = 1;
@@ -803,7 +813,8 @@ namespace Nocxur.Presentation
 
         private void SyncDictionary<T>(Dictionary<int, GameObject> views, List<T> items, Func<T, int> idOf, Action<T, GameObject> place)
         {
-            var seen = new HashSet<int>();
+            var seen = scratchSeen;
+            seen.Clear();
             foreach (var item in items)
             {
                 int id = idOf(item);
@@ -816,7 +827,8 @@ namespace Nocxur.Presentation
                 go.transform.rotation = Quaternion.identity;
                 place(item, go);
             }
-            var stale = new List<int>();
+            var stale = scratchStale;
+            stale.Clear();
             foreach (var kv in views) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
             foreach (int key in stale) { ReleaseToPoolFromDict(views[key]); views.Remove(key); }
         }
@@ -825,6 +837,52 @@ namespace Nocxur.Presentation
         {
             // Views are pooled and reconfigured by place() on reuse.
             ReleaseToPool(go);
+        }
+
+        private void SyncWeaponOrbs(Vector3 playerWorld)
+        {
+            if (save.settings.effectQuality == "minimal")
+            {
+                foreach (var go in orbViews) ReleaseToPool(go);
+                orbViews.Clear();
+                return;
+            }
+            int count = sim.Weapons.Count;
+            while (orbViews.Count < count)
+            {
+                var go = GetFromPool(circleSprite, 0.22f, 0.22f, Color.white, 9);
+                orbViews.Add(go);
+            }
+            while (orbViews.Count > count)
+            {
+                var last = orbViews[orbViews.Count - 1];
+                orbViews.RemoveAt(orbViews.Count - 1);
+                ReleaseToPool(last);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var w = sim.Weapons[i];
+                var go = orbViews[i];
+                var sr = go.GetComponent<SpriteRenderer>();
+                ElementId el = ElementId.Light;
+                if (w.fusedElement.HasValue) el = w.fusedElement.Value;
+                else if (db != null)
+                {
+                    var wd = db.Weapon(w.id);
+                    if (wd != null) el = wd.element;
+                }
+                var col = ElementColor(el);
+                float s = w.evolved ? 0.3f : 0.2f;
+                if (w.evolved) col = Color.Lerp(col, Color.white, 0.35f);
+                sr.sprite = circleSprite;
+                sr.color = col;
+                sr.sortingOrder = 9;
+                go.transform.localScale = new Vector3(s, s, 1f);
+                float a = Time.time * 1.7f + i * Mathf.PI * 2f / Mathf.Max(1, count);
+                float oy = Mathf.Sin(a) * 0.38f + 0.12f;
+                go.transform.position = playerWorld + new Vector3(Mathf.Cos(a) * 0.55f, oy, 0f);
+                go.SetActive(true);
+            }
         }
 
         private Color ElementColor(ElementId element)
@@ -842,6 +900,17 @@ namespace Nocxur.Presentation
             }
         }
 
+        private void TrimParticles()
+        {
+            int particleCap = save.settings.effectQuality == "minimal" ? 60 : 150;
+            while (particles.Count > particleCap)
+            {
+                var old = particles[0];
+                particles.RemoveAt(0);
+                ReleaseToPool(old.go);
+            }
+        }
+
         private void SpawnBurst(Vector3 worldPos, Color color, int count, float speed)
         {
             if (save.settings.effectQuality == "minimal") count = Mathf.Max(1, count / 3);
@@ -854,29 +923,58 @@ namespace Nocxur.Presentation
                 particles.Add(new ParticleView
                 {
                     go = go,
+                    sr = go.GetComponent<SpriteRenderer>(),
                     vel = new Vector2(Mathf.Cos(a) * v, Mathf.Sin(a) * v - 0.6f),
                     life = 0.45f, maxLife = 0.45f, ring = false, baseScale = UnityEngine.Random.Range(0.08f, 0.16f),
                 });
             }
-            int particleCap = save.settings.effectQuality == "minimal" ? 60 : 150;
-            while (particles.Count > particleCap)
-            {
-                var old = particles[0];
-                particles.RemoveAt(0);
-                ReleaseToPool(old.go);
-            }
+            TrimParticles();
         }
 
         private void SpawnRing(Vector3 worldPos, Color color)
         {
             var go = GetFromPool(circleSprite, 0.4f, 0.4f, color, 8);
             go.transform.position = worldPos;
-            particles.Add(new ParticleView { go = go, vel = Vector2.zero, life = 0.5f, maxLife = 0.5f, ring = true, baseScale = 0.4f });
+            particles.Add(new ParticleView { go = go, sr = go.GetComponent<SpriteRenderer>(), vel = Vector2.zero, life = 0.5f, maxLife = 0.5f, ring = true, baseScale = 0.4f });
+        }
+
+        private void SpawnRise(Vector3 worldPos, Color color, int count)
+        {
+            if (save.settings.effectQuality == "minimal") count = Mathf.Max(1, count / 3);
+            for (int i = 0; i < count; i++)
+            {
+                var go = GetFromPool(circleSprite, 0.09f, 0.09f, color, 8);
+                go.transform.position = worldPos + new Vector3(UnityEngine.Random.Range(-0.25f, 0.25f), UnityEngine.Random.Range(-0.05f, 0.1f), 0f);
+                particles.Add(new ParticleView
+                {
+                    go = go,
+                    sr = go.GetComponent<SpriteRenderer>(),
+                    vel = new Vector2(UnityEngine.Random.Range(-0.2f, 0.2f), UnityEngine.Random.Range(1f, 2.2f)),
+                    life = 0.7f, maxLife = 0.7f, ring = false, grav = 0.15f, baseScale = 0.09f,
+                });
+            }
+            TrimParticles();
+        }
+
+        private float ShootFreq(ElementId element)
+        {
+            switch (element)
+            {
+                case ElementId.Fire: return 520f;
+                case ElementId.Water: return 700f;
+                case ElementId.Earth: return 290f;
+                case ElementId.Wind: return 920f;
+                case ElementId.Lightning: return 1260f;
+                case ElementId.Light: return 980f;
+                case ElementId.Ice: return 1080f;
+                default: return 720f;
+            }
         }
 
         private void UpdateParticles(float dt)
         {
-            var current = new HashSet<int>();
+            var current = scratchCurrent;
+            current.Clear();
             foreach (var e in sim.Enemies)
             {
                 current.Add(e.id);
@@ -886,32 +984,98 @@ namespace Nocxur.Presentation
                     if (sim.Time - last > 0.18f)
                     {
                         lastSparkAt[e.id] = sim.Time;
-                        SpawnBurst(ToWorld(e.x, e.y), new Color(1f, 0.85f, 0.3f), 3, 1.8f);
+                        Color spark = e.frozen > 0f ? new Color(0.65f, 0.93f, 1f)
+                            : e.burn > 0f ? new Color(1f, 0.55f, 0.25f)
+                            : e.wet > 0f ? new Color(0.35f, 0.65f, 1f)
+                            : e.shocked > 0f ? new Color(1f, 0.89f, 0.37f)
+                            : new Color(1f, 0.85f, 0.3f);
+                        SpawnBurst(ToWorld(e.x, e.y), spark, 3, 1.8f);
                     }
                 }
             }
-            var gone = new List<int>();
+            var gone = scratchGone;
+            gone.Clear();
             foreach (var kv in prevEnemyPos) if (!current.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (int id in gone)
             {
-                var pos = prevEnemyPos[id];
-                SpawnBurst(ToWorld(pos.x, pos.y), new Color(0.72f, 0.55f, 1f), 12, 3f);
+                var prev = prevEnemyPos[id];
+                var deathPos = ToWorld(prev.x, prev.y);
+                if (prev.type == "boss")
+                {
+                    SpawnBurst(deathPos, new Color(1f, 0.85f, 0.3f), 26, 4f);
+                    SpawnRing(deathPos, new Color(1f, 0.85f, 0.3f));
+                }
+                else if (prev.elite)
+                {
+                    SpawnBurst(deathPos, new Color(0.79f, 0.55f, 1f), 18, 3.4f);
+                    SpawnRing(deathPos, new Color(0.79f, 0.55f, 1f));
+                }
+                else
+                {
+                    SpawnBurst(deathPos, new Color(0.72f, 0.55f, 1f), 12, 3f);
+                }
                 prevEnemyPos.Remove(id);
                 viewSeenAt.Remove(id);
                 lastSparkAt.Remove(id);
             }
-            foreach (var e in sim.Enemies) prevEnemyPos[e.id] = new Vector2(e.x, e.y);
+            foreach (var e in sim.Enemies)
+            {
+                if (!prevEnemyPos.TryGetValue(e.id, out var pv))
+                {
+                    pv = new PrevEnemy();
+                    prevEnemyPos[e.id] = pv;
+                }
+                pv.x = e.x;
+                pv.y = e.y;
+                pv.type = e.type;
+                pv.elite = e.elite;
+            }
             if (sim.Level != lastLevelView)
             {
                 lastLevelView = sim.Level;
-                SpawnRing(ToWorld(sim.PlayerX, sim.PlayerY), UiFactory.Cyan);
+                var levelPos = ToWorld(sim.PlayerX, sim.PlayerY);
+                SpawnRing(levelPos, UiFactory.Cyan);
+                SpawnRise(levelPos, UiFactory.Cyan, 10);
             }
             if (sim.dashTimer > 0f && save.settings.effectQuality != "minimal")
             {
                 var go = GetFromPool(circleSprite, 0.3f, 0.3f, UiFactory.Cyan, 8);
                 go.transform.position = ToWorld(sim.PlayerX, sim.PlayerY);
-                particles.Add(new ParticleView { go = go, vel = new Vector2(-sim.MoveXNow * 0.4f, -sim.MoveYNow * 0.4f), life = 0.3f, maxLife = 0.3f, ring = false, baseScale = 0.3f });
+                particles.Add(new ParticleView { go = go, sr = go.GetComponent<SpriteRenderer>(), vel = new Vector2(-sim.MoveXNow * 0.4f, -sim.MoveYNow * 0.4f), life = 0.3f, maxLife = 0.3f, ring = false, baseScale = 0.3f });
             }
+            if (sim.Time - ambientAt > 0.5f)
+            {
+                ambientAt = sim.Time;
+                if (save.settings.effectQuality != "minimal" && particles.Count < 140)
+                {
+                    var go = GetFromPool(circleSprite, 0.07f, 0.07f, new Color(1f, 0.9f, 0.62f), 8);
+                    var pp = ToWorld(sim.PlayerX, sim.PlayerY);
+                    go.transform.position = pp + new Vector3(UnityEngine.Random.Range(-6f, 6f), UnityEngine.Random.Range(-3.5f, 3.5f), 0f);
+                    particles.Add(new ParticleView
+                    {
+                        go = go,
+                        sr = go.GetComponent<SpriteRenderer>(),
+                        vel = new Vector2(UnityEngine.Random.Range(-0.12f, 0.12f), UnityEngine.Random.Range(-0.08f, 0.08f)),
+                        life = 1.6f, maxLife = 1.6f, ring = false, grav = 0f, baseScale = 0.07f,
+                    });
+                }
+            }
+            scratchCast.Clear();
+            foreach (var pr in sim.Projectiles)
+            {
+                scratchCast.Add(pr.id);
+                if (!castSeen.Contains(pr.id))
+                {
+                    SpawnBurst(ToWorld(pr.x, pr.y), ElementColor(pr.element), 2, 0.8f);
+                    if (Time.time - lastShootSoundAt > 0.12f)
+                    {
+                        lastShootSoundAt = Time.time;
+                        sound.ShootPitch(ShootFreq(pr.element));
+                    }
+                }
+            }
+            castSeen.Clear();
+            foreach (int pid in scratchCast) castSeen.Add(pid);
             for (int i = particles.Count - 1; i >= 0; i--)
             {
                 var pt = particles[i];
@@ -925,7 +1089,7 @@ namespace Nocxur.Presentation
                 var pos = pt.go.transform.position;
                 pos.x += pt.vel.x * dt;
                 pos.y += pt.vel.y * dt;
-                if (!pt.ring) pt.vel.y -= 5.2f * dt;
+                if (!pt.ring) pt.vel.y -= 5.2f * pt.grav * dt;
                 pt.go.transform.position = pos;
                 float ratio = pt.life / pt.maxLife;
                 if (pt.ring)
@@ -933,7 +1097,12 @@ namespace Nocxur.Presentation
                     float s = pt.baseScale + (1f - ratio) * 3.2f;
                     pt.go.transform.localScale = new Vector3(s, s, 1f);
                 }
-                var sr = pt.go.GetComponent<SpriteRenderer>();
+                var sr = pt.sr;
+                if (sr == null)
+                {
+                    sr = pt.go.GetComponent<SpriteRenderer>();
+                    pt.sr = sr;
+                }
                 if (sr != null) { var c = sr.color; c.a = ratio; sr.color = c; }
             }
         }
@@ -1088,6 +1257,7 @@ namespace Nocxur.Presentation
             playerView.transform.localScale = new Vector3(basePs * squash, basePs * (sim.dashTimer > 0f ? 0.9f : 1f), 1f);
             float bob = sim.PlayerHp > 0f && (Math.Abs(sim.MoveXNow) + Math.Abs(sim.MoveYNow) > 0.1f) ? Mathf.Sin(Time.time * 10f) * 0.03f : 0f;
             playerView.transform.position += new Vector3(0f, bob, 0f);
+            SyncWeaponOrbs(p);
 
             // Camera follow with light smoothing
             if (cam != null)
@@ -1186,7 +1356,7 @@ namespace Nocxur.Presentation
                 {
                     var trailGo = GetFromPool(circleSprite, 0.18f, 0.18f, ElementColor(pr.element), 8);
                     trailGo.transform.position = ToWorld(pr.x, pr.y);
-                    particles.Add(new ParticleView { go = trailGo, vel = new Vector2(-pr.vx / Scale * 0.08f, -pr.vy / Scale * 0.08f), life = 0.25f, maxLife = 0.25f, ring = false, baseScale = 0.18f });
+                    particles.Add(new ParticleView { go = trailGo, sr = trailGo.GetComponent<SpriteRenderer>(), vel = new Vector2(-pr.vx / Scale * 0.08f, -pr.vy / Scale * 0.08f), life = 0.25f, maxLife = 0.25f, ring = false, baseScale = 0.18f });
                 }
                 sr.sortingOrder = 7;
             });
