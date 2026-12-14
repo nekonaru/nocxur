@@ -252,3 +252,5 @@ html, body {
 @keyframes bossPop { from { transform: scale(1.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 #fpsText { margin-top: 2px; font-size: 11px; color: #7787ad; min-height: 1em; }
+
+.rowItem .wIcon svg { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }

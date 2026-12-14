@@ -503,3 +503,21 @@ test('ember crater area exists with bomber bands', async () => {
   assert.equal(area.scalingMul, 1.9);
   assert.ok(area.spawnBands[0].pool.includes('bomber'));
 });
+
+
+test('frost fan is an ice projectile weapon', async () => {
+  const { WEAPONS } = await import('../src/data.js');
+  assert.equal(WEAPONS.frostFan.element, 'ice');
+  assert.equal(WEAPONS.frostFan.form, 'projectile');
+});
+
+test('greed orb and glass cannon adjust stats', () => {
+  const sim = new Sim({ seed: 163 });
+  const base = sim.playerStats();
+  sim.passives.greedOrb = 5;
+  assert.ok(Math.abs(sim.playerStats().coinMul - 1.6) < 0.001);
+  sim.relics.push({ id: 'glassCannon', grade: 0 });
+  const glassed = sim.playerStats();
+  assert.ok(glassed.damageMul > base.damageMul);
+  assert.ok(glassed.maxHp < base.maxHp);
+});

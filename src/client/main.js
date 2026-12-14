@@ -134,7 +134,7 @@ function newSim(seed, characterId, areaId, trialId) {
 
 function startRun(restoreSnap = null, seedOverride = null) {
   sound.ensure();
-  sound.startMusic();
+  if (save.settings.music !== false) sound.startMusic();
   if (restoreSnap) {
     sim = newSim(restoreSnap.seed, restoreSnap.character, restoreSnap.area, restoreSnap.trial);
     sim.time = restoreSnap.time || 0;
@@ -322,6 +322,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setShake">${s.shake === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsDamage')}</span>
       <button class="btn small" data-action="setDamage">${s.showDamage === false ? T('off') : T('on')}</button></div>
+    <div class="setRow"><span>${T('settingsMusic')}</span>
+      <button class="btn small" data-action="setMusic">${s.music === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsDash')}</span>
       <button class="btn small" data-action="setDash">${s.dashEnabled === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsJoystick')}</span>
@@ -351,14 +353,14 @@ const PASSIVE_DESC = {
     magnetStone: '+30 percent magnet per level', fireGauntlet: '+10 percent damage per level',
     hourglass: '-8 percent cooldown per level', moonArmor: '+1 armor per level',
     dawnLeaf: '+0.4 HP regen per level', runeMirror: '+12 percent area per level',
-    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level', critStone: '+5 percent crit chance per level', bloodChalice: '+1 percent lifesteal per level', wisdomOrb: '+8 percent XP per level', critCharm: '+0.15 crit damage per level',
+    oldCrystal: '+15 percent duration per level', twinEcho: '+1 projectile per level', critStone: '+5 percent crit chance per level', bloodChalice: '+1 percent lifesteal per level', wisdomOrb: '+8 percent XP per level', critCharm: '+0.15 crit damage per level', greedOrb: '+12 percent coin finds per level',
   },
   id: {
     ironHeart: '+20 HP maksimum per level', windBoots: '+8 persen kecepatan per level',
     magnetStone: '+30 persen magnet per level', fireGauntlet: '+10 persen damage per level',
     hourglass: '-8 persen cooldown per level', moonArmor: '+1 armor per level',
     dawnLeaf: '+0,4 regen HP per level', runeMirror: '+12 persen area per level',
-    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level', critStone: '+5 persen peluang kritis per level', bloodChalice: '+1 persen lifesteal per level', wisdomOrb: '+8 persen XP per level', critCharm: '+0.15 damage kritis per level',
+    oldCrystal: '+15 persen durasi per level', twinEcho: '+1 proyektil per level', critStone: '+5 persen peluang kritis per level', bloodChalice: '+1 persen lifesteal per level', wisdomOrb: '+8 persen XP per level', critCharm: '+0.15 damage kritis per level', greedOrb: '+12 persen temuan koin per level',
   },
 };
 
@@ -368,14 +370,14 @@ const RELIC_DESC = {
     manaHarvest: 'Kills feed the ultimate meter', thornWard: 'Being hit bites back',
     eliteSense: 'Elites drop richer chests', greedSigil: 'More coins from everything',
     secondWind: 'Survive once at low HP', runeOfEmbers: 'Every 25 kills: ember burst',
-    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration', frostWard: 'Hits hinder nearby enemies', soulSiphon: 'Kills restore a little HP', phoenixFeather: 'Revive once at half health',
+    runeOfTides: 'Dash refills a little mana', runeOfDawn: 'At dawn threshold, heal burst', xpSurge: 'More XP from gems', armorPlating: 'Permanent armor while held', dashEcho: 'Dash recharges faster', soulLantern: 'Slow HP regeneration', frostWard: 'Hits hinder nearby enemies', soulSiphon: 'Kills restore a little HP', phoenixFeather: 'Revive once at half health', glassCannon: '+damage, less max health',
   },
   id: {
     dashTrail: 'Dash meninggalkan jejak api', killExplode: 'Kill bisa meledak',
     manaHarvest: 'Kill mengisi meter ultimate', thornWard: 'Terkena hit membalas',
     eliteSense: 'Elit menjatuhkan peti lebih kaya', greedSigil: 'Koin lebih banyak dari segalanya',
     secondWind: 'Selamat sekali saat HP rendah', runeOfEmbers: 'Tiap 25 kill: ledakan bara',
-    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan', frostWard: 'Hit memperlambat musuh dekat', soulSiphon: 'Kill memulihkan sedikit HP', phoenixFeather: 'Hidup kembali sekali dengan separuh HP',
+    runeOfTides: 'Dash mengisi mana sedikit', runeOfDawn: 'Di ambang fajar, sembur pulih', xpSurge: 'XP lebih banyak dari permata', armorPlating: 'Armor permanen saat dibawa', dashEcho: 'Dash terisi lebih cepat', soulLantern: 'Regenerasi HP pelan', frostWard: 'Hit memperlambat musuh dekat', soulSiphon: 'Kill memulihkan sedikit HP', phoenixFeather: 'Hidup kembali sekali dengan separuh HP', glassCannon: '+damage, HP maksimum berkurang',
   },
 };
 
@@ -393,10 +395,10 @@ function openBookPanel() {
   const weaponRows = Object.keys(WEAPONS).map((id) => {
     const discovered = seen.has(id);
     const w = WEAPONS[id];
-    return `<div class="rowItem"><span style="color:${elementColor(w.element)}">■</span><div><b>${discovered ? T('w_' + id) : '???'}</b>
+    return `<div class="rowItem">${discovered ? `<span class="wIcon">${cardIconSvg({ kind: 'weaponNew', weapon: id })}</span>` : '<span>■</span>'}<div><b>${discovered ? T('w_' + id) : '???'}</b>
       <div class="sub">${discovered ? `${T('el_' + w.element)} · ${w.form}` : T('lockedEntry')}</div></div></div>`;
   }).join('');
-  const relicRows = RELICS.map((r) => `<div class="rowItem"><div><b>${T('relic_' + r.id)}</b><div class="sub">${(RELIC_DESC[lang()] || RELIC_DESC.en)[r.id] || ''}</div></div></div>`).join('');
+  const relicRows = RELICS.map((r) => `<div class="rowItem"><span class="wIcon">${relicIconSvg(r.id)}</span><div><b>${T('relic_' + r.id)}</b><div class="sub">${(RELIC_DESC[lang()] || RELIC_DESC.en)[r.id] || ''}</div></div></div>`).join('');
   const ultRows = Object.entries({
     lira: 'Ultimate conditions: light weapon, 50 mana, clear Hutan Senja.',
     brann: 'Ultimate conditions: orbit weapon, 500 kills, clear Hutan Senja.',
@@ -719,7 +721,7 @@ function showResult() {
     if (sim.continueInfinite()) {
       $('result').hidden = true;
       resultShown = false;
-      sound.startMusic();
+      if (save.settings.music !== false) sound.startMusic();
     }
   });
   $('resultMenuBtn').addEventListener('click', finishRunToMenu);
@@ -966,6 +968,11 @@ $('panel').addEventListener('click', (e) => {
   } else if (action === 'setDamage') {
     save.settings.showDamage = save.settings.showDamage === false ? true : false;
     persist();
+    openSettingsPanel();
+  } else if (action === 'setMusic') {
+    save.settings.music = save.settings.music === false ? true : false;
+    persist();
+    if (save.settings.music === false) sound.stopMusic(); else sound.startMusic();
     openSettingsPanel();
   } else if (action === 'setSound') {
     save.settings.sound = !save.settings.sound;

@@ -84,6 +84,7 @@ export const ENEMIES = {
   spitter: { id: 'spitter', hp: 20, speed: 110, damage: 10, xp: 3, radius: 13, behavior: 'ranged', range: 340, shootCd: 3.4 },
   wisp: { id: 'wisp', hp: 10, speed: 250, damage: 8, xp: 3, radius: 11, behavior: 'weave' },
   splitter: { id: 'splitter', hp: 34, speed: 105, damage: 10, xp: 2, radius: 18, behavior: 'chase' },
+  necromancer: { id: 'necromancer', hp: 30, speed: 95, damage: 9, xp: 5, radius: 15, behavior: 'ranged', range: 320, shootCd: 3.2, summonEvery: 7 },
   eliteCharger: { id: 'eliteCharger', hp: 400, speed: 140, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },
   eliteSummoner: { id: 'eliteSummoner', hp: 380, speed: 110, damage: 16, xp: 0, radius: 28, behavior: 'ranged', range: 340, shootCd: 2.4, elite: true, summonEvery: 6 },
   eliteTank: { id: 'eliteTank', hp: 520, speed: 90, damage: 22, xp: 0, radius: 34, behavior: 'chase', elite: true },
@@ -172,6 +173,9 @@ export const WEAPONS = {
   galeBoomer: {
     id: 'galeBoomer', element: 'wind', form: 'boomerang', damage: 15, cooldown: 1.15, count: 1, pierce: 99, area: 1.1, speed: 560, life: 1.5, pairedPassive: 'windBoots', evolutionNameKey: 'evo_returningGale',
   },
+  frostFan: {
+    id: 'frostFan', element: 'ice', form: 'projectile', damage: 8, cooldown: 0.45, count: 1, pierce: 1, area: 1, speed: 600, life: 0.9, pairedPassive: 'critStone', evolutionNameKey: 'evo_frostTempest',
+  },
 };
 
 export function weaponLevelStats(weaponId, level) {
@@ -206,6 +210,7 @@ export const PASSIVES = {
   bloodChalice: { id: 'bloodChalice', perLevel: { lifesteal: 0.01 } },
   wisdomOrb: { id: 'wisdomOrb', perLevel: { xpMul: 0.08 } },
   critCharm: { id: 'critCharm', perLevel: { critDamage: 0.15 } },
+  greedOrb: { id: 'greedOrb', perLevel: { coinMul: 0.12 } },
 };
 
 export const EVOLUTIONS = {
@@ -279,8 +284,8 @@ export const AREAS = {
       { from: 0, to: 60, rate: 2, pool: ['shadow'] },
       { from: 60, to: 180, rate: 4.5, pool: ['shadow', 'bat'] },
       { from: 180, to: 300, rate: 7.5, pool: ['shadow', 'bat', 'golem', 'archer'] },
-      { from: 300, to: 480, rate: 11, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
-      { from: 480, to: 600, rate: 16, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
+      { from: 300, to: 480, rate: 11, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 480, to: 600, rate: 16, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
     ],
   },
   reruntuhanKristal: {
@@ -294,9 +299,9 @@ export const AREAS = {
     groundB: '#1a1226',
     spawnBands: [
       { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'charger'] },
-      { from: 120, to: 300, rate: 8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
-      { from: 300, to: 480, rate: 12, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
-      { from: 480, to: 600, rate: 18, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
+      { from: 120, to: 300, rate: 8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 300, to: 480, rate: 12, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 480, to: 600, rate: 18, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
     ],
   },
   danauCermin: {
@@ -309,7 +314,7 @@ export const AREAS = {
     groundA: '#12242c',
     groundB: '#0d1a20',
     spawnBands: [
-      { from: 0, to: 120, rate: 5, pool: ['shadow', 'bat', 'splitter'] },
+      { from: 0, to: 120, rate: 5, pool: ['shadow', 'bat', 'splitter', 'necromancer'] },
       { from: 120, to: 300, rate: 9, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger'] },
       { from: 300, to: 480, rate: 13, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
       { from: 480, to: 600, rate: 19, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
@@ -326,9 +331,9 @@ export const AREAS = {
     groundB: '#1d0f0b',
     spawnBands: [
       { from: 0, to: 120, rate: 6, pool: ['shadow', 'bat', 'charger', 'bomber'] },
-      { from: 120, to: 300, rate: 10, pool: ['shadow', 'golem', 'charger', 'bomber', 'splitter'] },
-      { from: 300, to: 480, rate: 14, pool: ['shadow', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
-      { from: 480, to: 600, rate: 21, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter'] },
+      { from: 120, to: 300, rate: 10, pool: ['shadow', 'golem', 'charger', 'bomber', 'splitter', 'necromancer'] },
+      { from: 300, to: 480, rate: 14, pool: ['shadow', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 480, to: 600, rate: 21, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
     ],
   },
 };
@@ -392,6 +397,7 @@ export const RELICS = [
   { id: 'frostWard', gradeWeights: [60, 25, 11, 4] },
   { id: 'soulSiphon', gradeWeights: [55, 30, 11, 4] },
   { id: 'phoenixFeather', gradeWeights: [70, 20, 8, 2] },
+  { id: 'glassCannon', gradeWeights: [55, 30, 11, 4] },
 ];
 
 export const RELIC_GRADES = ['common', 'rare', 'epic', 'legendary'];

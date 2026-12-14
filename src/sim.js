@@ -148,7 +148,7 @@ export class Sim {
     const p = this.player;
     let maxHpAdd = 0, speedMul = 1, magnetMul = 1, damageMul = 1, cooldownAdd = 0;
     let armor = p.armorBase, regen = 0, areaMul = 1, durationMul = 1, projectileAdd = 0;
-    let passiveCrit = 0, passiveLifesteal = 0, passiveXpMul = 0, passiveCritDmg = 0;
+    let passiveCrit = 0, passiveLifesteal = 0, passiveXpMul = 0, passiveCritDmg = 0, passiveCoin = 0;
     for (const [id, lv] of Object.entries(this.passives)) {
       const per = PASSIVES[id].perLevel;
       maxHpAdd += (per.maxHp || 0) * lv;
@@ -165,6 +165,7 @@ export class Sim {
       passiveLifesteal += (per.lifesteal || 0) * lv;
       passiveXpMul += (per.xpMul || 0) * lv;
       passiveCritDmg += (per.critDamage || 0) * lv;
+      passiveCoin += (per.coinMul || 0) * lv;
     }
     const meta = { ...this.metaMods };
     maxHpAdd += meta.maxHp || 0;
@@ -184,12 +185,13 @@ export class Sim {
       if (this.character.id === 'sefa') speedMul += 0.03 * this.classPathTier;
     }
     if (this.hasRelic('armorPlating')) armor += RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'armorPlating').grade];
+    if (this.hasRelic('glassCannon')) damageMul *= 1 + 0.25 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'glassCannon').grade];
     if (this.hasRelic('soulLantern')) regen += 0.3 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'soulLantern').grade];
     const buffDamage = this.buffs.damage > 0 ? 1.3 : 1;
     const buffSpeed = this.buffs.speed > 0 ? 1.25 : 1;
     const buffRegen = this.buffs.regen > 0 ? 1.5 : 0;
     return {
-      maxHp: Math.round((100 + (this.character.mods.maxHp || 0) + maxHpAdd) * (this.trial.playerHpMul || 1)),
+      maxHp: Math.round((100 + (this.character.mods.maxHp || 0) + maxHpAdd) * (this.trial.playerHpMul || 1) * (this.hasRelic('glassCannon') ? Math.max(0.4, 1 - 0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'glassCannon').grade]) : 1)),
       speed: p.baseSpeed * speedMul * buffSpeed,
       magnet: 72 * magnetMul,
       damageMul: damageMul * buffDamage,
@@ -201,6 +203,7 @@ export class Sim {
       projectileAdd,
       critChance: resolveStat('critChance', 0.05 + (meta.luck || 0) + passiveCrit, 0, 1),
       critDamage: 1.8 + passiveCritDmg,
+      coinMul: 1 + passiveCoin,
       luck: 1 + (meta.luck || 0),
       lifesteal: resolveStat('lifesteal', passiveLifesteal, 0, 1),
       xpMul: 1 + passiveXpMul,
@@ -908,7 +911,7 @@ export class Sim {
     const xpValue = enemy.xp || 0;
     if (xpValue > 0) this.dropGems(enemy.x, enemy.y, xpValue);
     const greedMul = this.hasRelic('greedSigil') ? RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'greedSigil').grade] : 0;
-    if (this.rng.chance(0.08 * (1 + 0.5 * greedMul))) this.runCoins += 1;
+    if (this.rng.chance(0.08 * (1 + 0.5 * greedMul) * (st.coinMul || 1))) this.runCoins += 1;
     if (this.hasRelic('manaHarvest') && this.rng.chance(0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'manaHarvest').grade])) {
       this.mana = Math.min(100, this.mana + 2);
     }
@@ -1503,6 +1506,7 @@ function WEAPON_EVOLUTION(id) {
     emberMine: { damageMul: 1.9 },
     cometMortar: { damageMul: 1.9, areaMul: 1.3 },
     galeBoomer: { damageMul: 1.9, countAdd: 1 },
+    frostFan: { damageMul: 1.9, countAdd: 1 },
   };
   return table[id] || {};
 }
