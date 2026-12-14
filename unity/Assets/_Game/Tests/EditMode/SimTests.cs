@@ -334,9 +334,10 @@ namespace Nocxur.Tests
         public void NewWeaponsExistAndCritPassiveWorks()
         {
             var db = NewDb();
-            Assert.AreEqual(15, db.weapons.Length);
+            Assert.AreEqual(16, db.weapons.Length);
             Assert.IsNotNull(db.Weapon("cometMortar"));
             Assert.IsNotNull(db.Weapon("galeBoomer"));
+            Assert.IsNotNull(db.Weapon("frostFan"));
             var sim = new GameSim(db, "lira", "hutanSenja", "none", 53);
             sim.Passives["critStone"] = 2;
             Assert.Greater(sim.PlayerStats().critChance, 0.14f);
