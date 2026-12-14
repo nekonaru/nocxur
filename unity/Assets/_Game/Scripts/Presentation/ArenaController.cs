@@ -112,7 +112,7 @@ namespace Nocxur.Presentation
         private readonly HashSet<int> scratchCast = new HashSet<int>();
         private float lastShootSoundAt = -10f;
         private float ambientAt;
-        private readonly List<GameObject> orbViews = new List<GameObject>();
+        private readonly List<GameObject> weaponOrbViews = new List<GameObject>();
         private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
         private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
         private int lastLevelView = 1;
@@ -843,26 +843,26 @@ namespace Nocxur.Presentation
         {
             if (save.settings.effectQuality == "minimal")
             {
-                foreach (var go in orbViews) ReleaseToPool(go);
-                orbViews.Clear();
+                foreach (var go in weaponOrbViews) ReleaseToPool(go);
+                weaponOrbViews.Clear();
                 return;
             }
             int count = sim.Weapons.Count;
-            while (orbViews.Count < count)
+            while (weaponOrbViews.Count < count)
             {
                 var go = GetFromPool(circleSprite, 0.22f, 0.22f, Color.white, 9);
-                orbViews.Add(go);
+                weaponOrbViews.Add(go);
             }
-            while (orbViews.Count > count)
+            while (weaponOrbViews.Count > count)
             {
-                var last = orbViews[orbViews.Count - 1];
-                orbViews.RemoveAt(orbViews.Count - 1);
+                var last = weaponOrbViews[weaponOrbViews.Count - 1];
+                weaponOrbViews.RemoveAt(weaponOrbViews.Count - 1);
                 ReleaseToPool(last);
             }
             for (int i = 0; i < count; i++)
             {
                 var w = sim.Weapons[i];
-                var go = orbViews[i];
+                var go = weaponOrbViews[i];
                 var sr = go.GetComponent<SpriteRenderer>();
                 ElementId el = ElementId.Light;
                 if (w.fusedElement.HasValue) el = w.fusedElement.Value;
