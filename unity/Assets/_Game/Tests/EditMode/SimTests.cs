@@ -664,5 +664,36 @@ namespace Nocxur.Tests
             Assert.GreaterOrEqual(System.Array.IndexOf(area.bands[0].pool, "bomber"), 0);
         }
 
+        [Test]
+        public void FrostFanIsIceProjectile()
+        {
+            var w = NewDb().Weapon("frostFan");
+            Assert.IsNotNull(w);
+            Assert.AreEqual(ElementId.Ice, w.element);
+            Assert.AreEqual(WeaponForm.Projectile, w.form);
+        }
+
+        [Test]
+        public void GreedOrbAndGlassCannonAdjustStats()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 163);
+            var baseStats = sim.PlayerStats();
+            sim.Passives["greedOrb"] = 5;
+            Assert.AreEqual(1.6f, sim.PlayerStats().coinMul, 0.001f);
+            sim.Relics.Add(new RelicInstance { id = "glassCannon", grade = 0 });
+            var glassed = sim.PlayerStats();
+            Assert.Greater(glassed.damageMul, baseStats.damageMul);
+            Assert.Less(glassed.maxHp, baseStats.maxHp);
+        }
+
+        [Test]
+        public void NecromancerSummonsShadows()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 167);
+            var necro = sim.SpawnEnemy("necromancer", sim.PlayerX + 300f, sim.PlayerY);
+            Assert.IsNotNull(necro);
+            Assert.Greater(necro.summonEvery, 0f);
+        }
+
     }
 }

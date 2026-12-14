@@ -65,6 +65,7 @@ namespace Nocxur.Data
         public float lifesteal;
         public float xpMul;
         public float critDamage;
+        public float coinMul;
     }
 
     [Serializable]

@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v1.7.0
+
+Senjata Frost Fan, musuh Necromancer, pasif Greed Orb, relik Glass Cannon, toggle musik, dan ikon Book, dirilis sebagai versi 1.7.0.
+
+## Fitur baru
+
+- **Senjata Frost Fan.** Proyektil es cepat yang membekukan musuh yang ditembusnya.
+- **Musuh Necromancer.** Pemanggil jarak jauh yang membangkitkan shadow sambil menembak dari kejauhan.
+- **Pasif Greed Orb.** Tiap level menaikkan peluang menemukan koin dari kill.
+- **Relik Glass Cannon.** Tukar HP maksimum dengan boost damage besar sesuai grade.
+
+## Peningkatan
+
+- **Toggle musik.** Musik kini bisa dimatikan terpisah dari efek suara di pengaturan.
+- **Ikon Book.** Baris senjata dan relik pada Book membawa ikonnya masing-masing.
+
 ## v1.6.0
 
 Area Kawah Bara, relik Phoenix Feather, toggle angka damage, label area bos, dan waktu Continue, dirilis sebagai versi 1.6.0.

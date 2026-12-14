@@ -40,6 +40,7 @@ namespace Nocxur.Data
                 E("spitter", 20, 110f, 10f, 3, 13f, EnemyBehavior.Ranged, 340f, 3.4f),
                 E("wisp", 10, 250f, 8f, 3, 11f, EnemyBehavior.Weave),
                 E("splitter", 34, 105f, 10f, 2, 18f, EnemyBehavior.Chase),
+                E("necromancer", 30, 95f, 9f, 5, 15f, EnemyBehavior.Ranged, 320f, 3.2f),
                 E("eliteCharger", 400, 140f, 20f, 0, 30f, EnemyBehavior.Charger, 0f, 0f, true, "elite_ashKnight"),
                 E("eliteSummoner", 380, 110f, 16f, 0, 28f, EnemyBehavior.Ranged, 340f, 2.4f, true, "elite_mistWitch"),
                 E("eliteTank", 520, 90f, 22f, 0, 34f, EnemyBehavior.Chase, 0f, 0f, true, "elite_crackedGolem"),
@@ -91,7 +92,9 @@ namespace Nocxur.Data
             cometMortar.speed = 430f; cometMortar.life = 1.6f; cometMortar.radius = 80f; cometMortar.evolutionKey = "evo_cometFall";
             var galeBoomer = W("galeBoomer", ElementId.Wind, WeaponForm.Boomerang, 15f, 1.15f, 1, 99, 1.1f, "windBoots");
             galeBoomer.speed = 560f; galeBoomer.life = 1.5f; galeBoomer.evolutionKey = "evo_returningGale";
-            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine, zephyr, tidal, stormOrbit, stoneChain, gale, dawnChain, emberMine, cometMortar, galeBoomer };
+            var frostFan = W("frostFan", ElementId.Ice, WeaponForm.Projectile, 8f, 0.45f, 1, 1, 1f, "critStone");
+            frostFan.speed = 600f; frostFan.life = 0.9f; frostFan.evolutionKey = "evo_frostTempest";
+            return new[] { lightArrow, flameBolt, earthOrbit, chain, aura, mine, zephyr, tidal, stormOrbit, stoneChain, gale, dawnChain, emberMine, cometMortar, galeBoomer, frostFan };
         }
 
         public sealed class LevelStats
@@ -147,6 +150,7 @@ namespace Nocxur.Data
                 new PassiveData { id = "bloodChalice", lifesteal = 0.01f },
                 new PassiveData { id = "wisdomOrb", xpMul = 0.08f },
                 new PassiveData { id = "critCharm", critDamage = 0.15f },
+                new PassiveData { id = "greedOrb", coinMul = 0.12f },
             };
         }
 
@@ -178,8 +182,8 @@ namespace Nocxur.Data
                         Band(0f, 60f, 2f, "shadow"),
                         Band(60f, 180f, 4.5f, "shadow", "bat"),
                         Band(180f, 300f, 7.5f, "shadow", "bat", "golem", "archer"),
-                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
-                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
+                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                     },
                 },
                 new AreaData
@@ -189,9 +193,9 @@ namespace Nocxur.Data
                     bands = new[]
                     {
                         Band(0f, 120f, 4f, "shadow", "bat", "charger"),
-                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
-                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
-                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
+                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                     },
                 },
                 new AreaData
@@ -200,7 +204,7 @@ namespace Nocxur.Data
                     groundA = new Color(0.07f, 0.14f, 0.17f), groundB = new Color(0.05f, 0.1f, 0.125f),
                     bands = new[]
                     {
-                        Band(0f, 120f, 5f, "shadow", "bat", "splitter"),
+                        Band(0f, 120f, 5f, "shadow", "bat", "splitter", "necromancer"),
                         Band(120f, 300f, 9f, "shadow", "bat", "splitter", "golem", "archer", "charger"),
                         Band(300f, 480f, 13f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
                         Band(480f, 600f, 19f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
@@ -213,9 +217,9 @@ namespace Nocxur.Data
                     bands = new[]
                     {
                         Band(0f, 120f, 6f, "shadow", "bat", "charger", "bomber"),
-                        Band(120f, 300f, 10f, "shadow", "golem", "charger", "bomber", "splitter"),
-                        Band(300f, 480f, 14f, "shadow", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
-                        Band(480f, 600f, 21f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter"),
+                        Band(120f, 300f, 10f, "shadow", "golem", "charger", "bomber", "splitter", "necromancer"),
+                        Band(300f, 480f, 14f, "shadow", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(480f, 600f, 21f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                     },
                 },
             };
@@ -255,6 +259,7 @@ namespace Nocxur.Data
                 new RelicData { id = "frostWard", gradeWeights = new[] { 60, 25, 11, 4 } },
                 new RelicData { id = "soulSiphon", gradeWeights = new[] { 55, 30, 11, 4 } },
                 new RelicData { id = "phoenixFeather", gradeWeights = new[] { 70, 20, 8, 2 } },
+                new RelicData { id = "glassCannon", gradeWeights = new[] { 55, 30, 11, 4 } },
             };
         }
 

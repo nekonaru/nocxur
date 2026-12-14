@@ -679,7 +679,7 @@ export class Renderer {
       shadow: ['#b8a6ff', 1, ''], bat: ['#9a7bff', 1, 'wings'], wisp: ['#7ad7ff', 1, 'wings'],
       golem: ['#c9a06a', 2, 'horns'], splitter: ['#8fe08f', 2, 'horns'], brute: ['#d8b06a', 2, 'horns'],
       archer: ['#8fd8a6', 1, 'bow'], charger: ['#ff9a7a', 1, 'horns'], bomber: ['#ffb35e', 1, 'belly'],
-      spitter: ['#a6e08f', 1, 'longneck'], eliteCharger: ['#ff9a7a', 1, 'horns'], eliteSummoner: ['#8fd8a6', 1, 'orb'],
+      spitter: ['#a6e08f', 1, 'longneck'], necromancer: ['#b78cff', 1, 'orb'], eliteCharger: ['#ff9a7a', 1, 'horns'], eliteSummoner: ['#8fd8a6', 1, 'orb'],
       eliteTank: ['#c9a06a', 3, 'horns'], eliteBatQueen: ['#e08fff', 1, 'wings'], boss: ['#ffd84d', 3, 'horns'],
     };
     const spec = STICK[e.type] || STICK.shadow;

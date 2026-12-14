@@ -263,7 +263,7 @@ namespace Nocxur.Presentation
 
         private void BuildMusic()
         {
-            if (!save.settings.sound) return;
+            if (!save.settings.sound || !save.settings.music) return;
             musicClip = MakePadClip();
             musicSourceA = gameObject.AddComponent<AudioSource>();
             musicSourceA.clip = musicClip;

@@ -142,6 +142,7 @@ namespace Nocxur.EditorTools
                 entry.lifesteal = F(parts, h, "lifesteal", entry.lifesteal);
                 entry.xpMul = F(parts, h, "xpMul", entry.xpMul);
                 entry.critDamage = F(parts, h, "critDamage", entry.critDamage);
+                entry.coinMul = F(parts, h, "coinMul", entry.coinMul);
                 if (!list.Exists(p => p.id == id)) list.Add(entry);
             }
             db.passives = list.ToArray();

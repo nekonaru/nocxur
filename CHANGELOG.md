@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v1.7.0
+
+Frost Fan weapon, Necromancer enemy, Greed Orb passive, Glass Cannon relic, music toggle, and Book icons, shipped as version 1.7.0.
+
+## New features
+
+- **Frost Fan weapon.** A fast ice projectile that freezes enemies it pierces.
+- **Necromancer enemy.** A ranged summoner that raises shadows while shooting from afar.
+- **Greed Orb passive.** Each level raises the chance of finding coins on kills.
+- **Glass Cannon relic.** Trade max health for a large damage boost scaled by grade.
+
+## Improvements
+
+- **Music toggle.** Music can now be muted separately from sound effects in settings.
+- **Book icons.** Weapon and relic rows in the Book carry their icons.
+
 ## v1.6.0
 
 Ember Crater area, Phoenix Feather revive, damage numbers toggle, boss area label, and continue time label, shipped as version 1.6.0.

@@ -155,7 +155,7 @@ namespace Nocxur.Sim
 
     public sealed class PlayerStats
     {
-        public float maxHp, speed, magnet, damageMul, cooldownMul, armor, regen, areaMul, durationMul, critChance, luck, lifesteal, xpMul, critDamage;
+        public float maxHp, speed, magnet, damageMul, cooldownMul, armor, regen, areaMul, durationMul, critChance, luck, lifesteal, xpMul, critDamage, coinMul;
         public int projectileAdd;
     }
 
@@ -287,7 +287,7 @@ namespace Nocxur.Sim
             float maxHpAdd = MetaMods["maxHp"], speedMul = 1f + MetaMods["speedMul"], magnetMul = 1f + MetaMods["magnetMul"];
             float damageMul = 1f + MetaMods["damageMul"], cooldownAdd = 0f;
             float armor = Character.armor + MetaMods["armor"], regen = MetaMods["regen"];
-            float passiveCrit = 0f, passiveLifesteal = 0f, passiveXpMul = 0f, passiveCritDmg = 0f;
+            float passiveCrit = 0f, passiveLifesteal = 0f, passiveXpMul = 0f, passiveCritDmg = 0f, passiveCoin = 0f;
             float areaMul = 1f, durationMul = 1f + MetaMods["durationMul"];
             int projectileAdd = 0;
             foreach (var kv in Passives)
@@ -309,6 +309,7 @@ namespace Nocxur.Sim
                 passiveLifesteal += p.lifesteal * lv;
                 passiveXpMul += p.xpMul * lv;
                 passiveCritDmg += p.critDamage * lv;
+                passiveCoin += p.coinMul * lv;
             }
             if (Character.passiveAreaPer5Levels != 0f)
                 areaMul += Character.passiveAreaPer5Levels * (Level / 5);
@@ -319,8 +320,10 @@ namespace Nocxur.Sim
                 if (Character.id == "sefa") speedMul += 0.03f * ClassPathTier;
             }
             if (HasRelic("armorPlating")) armor += RelicMul("armorPlating");
+            if (HasRelic("glassCannon")) damageMul *= 1f + 0.25f * RelicMul("glassCannon");
             if (HasRelic("soulLantern")) regen += 0.3f * RelicMul("soulLantern");
             float hpMul = Trial.playerHpMul > 0 ? Trial.playerHpMul : 1f;
+            if (HasRelic("glassCannon")) hpMul *= Mathf.Max(0.4f, 1f - 0.1f * RelicMul("glassCannon"));
             return new PlayerStats
             {
                 maxHp = (100f + Character.maxHpMod + maxHpAdd) * hpMul,
@@ -338,6 +341,7 @@ namespace Nocxur.Sim
                 lifesteal = StatRules.Resolve("lifesteal", passiveLifesteal, 0f, 1f),
                 xpMul = 1f + passiveXpMul,
                 critDamage = 1.8f + passiveCritDmg,
+                coinMul = 1f + passiveCoin,
             };
         }
 
@@ -379,7 +383,7 @@ namespace Nocxur.Sim
                 x = pos.Item1, y = pos.Item2,
                 range = baseData.range, shootCd = baseData.shootCd,
                 shootTimer = Rng.Range(1f, 2.5f),
-                summonEvery = typeId == "eliteSummoner" ? 6f : 0f, summonTimer = 5f,
+                summonEvery = typeId == "eliteSummoner" ? 6f : typeId == "necromancer" ? 7f : 0f, summonTimer = 5f,
                 seedPhase = Rng.Next() * 10f,
             };
             if (Enemies.Count >= CapEnemies)
@@ -688,6 +692,7 @@ namespace Nocxur.Sim
                 case "emberMine": damage *= 1.9f; break;
                 case "cometMortar": damage *= 1.9f; area *= 1.3f; radius *= 1.3f; break;
                 case "galeBoomer": damage *= 1.9f; count += 1; break;
+                case "frostFan": damage *= 1.9f; count += 1; break;
             }
         }
 
@@ -1260,7 +1265,7 @@ namespace Nocxur.Sim
             Kills++;
             if (enemy.xp > 0) DropGems(enemy.x, enemy.y, enemy.xp);
             float greedMul = HasRelic("greedSigil") ? RelicMul("greedSigil") : 0f;
-            if (Rng.Chance(0.08f * (1f + 0.5f * greedMul))) RunCoins += 1;
+            if (Rng.Chance(0.08f * (1f + 0.5f * greedMul) * (stats.coinMul > 0f ? stats.coinMul : 1f))) RunCoins += 1;
             if (HasRelic("manaHarvest") && Rng.Chance(0.1f * RelicMul("manaHarvest")))
                 Mana = Math.Min(100f, Mana + 2f);
             if (HasRelic("soulSiphon") && PlayerHp > 0f)

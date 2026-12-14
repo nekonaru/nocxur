@@ -408,6 +408,28 @@ namespace Nocxur.UI
             });
         }
 
+        private static Color ElementTint(ElementId element)
+        {
+            switch (element)
+            {
+                case ElementId.Fire:
+                case ElementId.Lava:
+                case ElementId.EmberStorm: return new Color(1f, 0.54f, 0.24f);
+                case ElementId.Water:
+                case ElementId.Ice:
+                case ElementId.Steam: return new Color(0.30f, 0.70f, 1f);
+                case ElementId.Earth:
+                case ElementId.Crystal: return new Color(0.79f, 0.63f, 0.42f);
+                case ElementId.Wind: return new Color(0.48f, 0.90f, 0.79f);
+                case ElementId.Lightning:
+                case ElementId.Storm:
+                case ElementId.Tempest: return new Color(1f, 0.89f, 0.37f);
+                case ElementId.Light:
+                case ElementId.Solar: return new Color(1f, 0.85f, 0.45f);
+                default: return Color.white;
+            }
+        }
+
         private void OpenBookPanel()
         {
             ShowPanel(T("book"), (list) =>
@@ -419,12 +441,38 @@ namespace Nocxur.UI
                     bool seen = discovered.Contains(w.id);
                     var row = UiFactory.MakeText(list, seen ? T("w_" + w.id) : "???", 26, UiFactory.TextWhite, TextAnchor.MiddleLeft);
                     row.GetComponent<LayoutElement>().preferredHeight = 44f;
+                    if (seen)
+                    {
+                        var bookIconGo = new GameObject("BookIcon");
+                        bookIconGo.transform.SetParent(row.transform, false);
+                        var bookIconImg = bookIconGo.AddComponent<Image>();
+                        bookIconImg.sprite = SpriteFactory.ElementSprite(menuSprites, w.element);
+                        bookIconImg.color = ElementTint(w.element);
+                        bookIconImg.raycastTarget = false;
+                        bookIconImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                        bookIconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                        bookIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                        bookIconImg.rectTransform.anchoredPosition = new Vector2(24f, 0f);
+                        bookIconImg.rectTransform.sizeDelta = new Vector2(30f, 30f);
+                        row.rectTransform.offsetMin = new Vector2(48f, row.rectTransform.offsetMin.y);
+                    }
                 }
                 UiFactory.MakeText(list, "Relic", 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
                 foreach (var r in db.relics)
                 {
                     var row = UiFactory.MakeText(list, T("relic_" + r.id), 24, UiFactory.TextWhite, TextAnchor.MiddleLeft);
                     row.GetComponent<LayoutElement>().preferredHeight = 40f;
+                    var relicBookIconGo = new GameObject("BookRelicIcon");
+                    relicBookIconGo.transform.SetParent(row.transform, false);
+                    var relicBookIconImg = relicBookIconGo.AddComponent<Image>();
+                    relicBookIconImg.sprite = SpriteFactory.RelicIcon(menuSprites, r.id);
+                    relicBookIconImg.raycastTarget = false;
+                    relicBookIconImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                    relicBookIconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                    relicBookIconImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                    relicBookIconImg.rectTransform.anchoredPosition = new Vector2(24f, 0f);
+                    relicBookIconImg.rectTransform.sizeDelta = new Vector2(28f, 28f);
+                    row.rectTransform.offsetMin = new Vector2(48f, row.rectTransform.offsetMin.y);
                 }
                 UiFactory.MakeText(list, T("fusion"), 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
                 foreach (var pair in BalanceFactory.Fusions())
@@ -526,6 +574,12 @@ namespace Nocxur.UI
                 UiFactory.MakeButton(list, $"{T("settingsDamage")}: {(save.settings.showDamage ? T("on") : T("off"))}", () =>
                 {
                     save.settings.showDamage = !save.settings.showDamage;
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsMusic")}: {(save.settings.music ? T("on") : T("off"))}", () =>
+                {
+                    save.settings.music = !save.settings.music;
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
