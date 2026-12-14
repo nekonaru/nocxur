@@ -268,6 +268,15 @@ export class Renderer {
         life: 0.3, maxLife: 0.3, color: '#5ee6e6', size: 4,
       });
     }
+    for (const pr of sim.projectiles) {
+      if (Math.random() < 0.4 && this.particles.length < 150) {
+        this.particles.push({
+          kind: 'dot', x: pr.x, y: pr.y,
+          vx: -pr.vx * 0.08, vy: -pr.vy * 0.08,
+          life: 0.25, maxLife: 0.25, color: elementColor(pr.element), size: 3,
+        });
+      }
+    }
     for (const pt of this.particles) {
       pt.life -= dt;
       pt.x += pt.vx * dt;
@@ -688,7 +697,8 @@ export class Renderer {
     ctx.beginPath();
     ctx.ellipse(e.x, e.y + e.radius * 0.75, e.radius * 1.15, e.radius * 0.42, 0, 0, Math.PI * 2);
     ctx.fill();
-    this.stickFigure(ctx, e.x, e.y + e.radius * 0.82, figH, e.hitFlash > 0.4 ? '#ffffff' : spec[0], '#eef2ff', sim.time * 9 + e.id * 1.7, spec[1], spec[2], e.elite || e.type === 'boss');
+    const statusColor = e.statuses.frozen > 0 ? '#a5ecff' : e.statuses.burn > 0 ? '#ff9a5e' : e.statuses.wet > 0 ? '#7ad7ff' : spec[0];
+    this.stickFigure(ctx, e.x, e.y + e.radius * 0.82, figH, e.hitFlash > 0.4 ? '#ffffff' : statusColor, '#eef2ff', sim.time * 9 + e.id * 1.7, spec[1], spec[2], e.elite || e.type === 'boss');
     if (e.chargeState === 'windup') {
       ctx.strokeStyle = '#ff5a3c';
       ctx.lineWidth = 3;

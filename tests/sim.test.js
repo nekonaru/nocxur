@@ -521,3 +521,19 @@ test('greed orb and glass cannon adjust stats', () => {
   assert.ok(glassed.damageMul > base.damageMul);
   assert.ok(glassed.maxHp < base.maxHp);
 });
+
+
+test('unity localization dictionaries are in parity without duplicates', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../unity/Assets/_Game/Scripts/UI/Localization.cs', import.meta.url), 'utf8');
+  const enStart = text.indexOf('Dictionary<string, string> En');
+  const idStart = text.indexOf('Dictionary<string, string> Id');
+  const enBlock = text.slice(enStart, idStart);
+  const idBlock = text.slice(idStart, text.indexOf('public static string CurrentLang'));
+  const keysOf = (block) => [...block.matchAll(/\{\s*"([A-Za-z0-9_]+)"\s*,/g)].map((m) => m[1]);
+  const enKeys = keysOf(enBlock);
+  const idKeys = keysOf(idBlock);
+  assert.equal(new Set(enKeys).size, enKeys.length);
+  assert.equal(new Set(idKeys).size, idKeys.length);
+  assert.deepEqual([...idKeys].sort(), [...enKeys].sort());
+});
