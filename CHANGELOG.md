@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.17.0
+
+Small cleanups behind the scenes: steadier particle updates and cached orb renderers on native, shipped as version 1.17.0.
+
+## Improvements
+
+- **Steadier particles (web).** Particle updates now compact in place instead of allocating a fresh array every frame.
+- **Cached orb renderers (native).** Weapon orbit orbs reuse their cached sprite renderers instead of looking them up each frame.
+
 ## v1.16.0
 
 Visible fog during the minute 3 fog event, plus a README passive count fix, shipped as version 1.16.0.

@@ -118,6 +118,7 @@ namespace Nocxur.Presentation
         private float stepAt;
         private readonly Dictionary<int, Vector2> gemPrev = new Dictionary<int, Vector2>();
         private readonly List<GameObject> weaponOrbViews = new List<GameObject>();
+        private readonly List<SpriteRenderer> weaponOrbSrs = new List<SpriteRenderer>();
         private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
         private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
         private int lastLevelView = 1;
@@ -888,6 +889,7 @@ namespace Nocxur.Presentation
             {
                 foreach (var go in weaponOrbViews) ReleaseToPool(go);
                 weaponOrbViews.Clear();
+                weaponOrbSrs.Clear();
                 return;
             }
             int count = sim.Weapons.Count;
@@ -895,18 +897,21 @@ namespace Nocxur.Presentation
             {
                 var go = GetFromPool(circleSprite, 0.22f, 0.22f, Color.white, 9);
                 weaponOrbViews.Add(go);
+                weaponOrbSrs.Add(go.GetComponent<SpriteRenderer>());
             }
             while (weaponOrbViews.Count > count)
             {
                 var last = weaponOrbViews[weaponOrbViews.Count - 1];
                 weaponOrbViews.RemoveAt(weaponOrbViews.Count - 1);
+                weaponOrbSrs.RemoveAt(weaponOrbSrs.Count - 1);
                 ReleaseToPool(last);
             }
             for (int i = 0; i < count; i++)
             {
                 var w = sim.Weapons[i];
                 var go = weaponOrbViews[i];
-                var sr = go.GetComponent<SpriteRenderer>();
+                var sr = weaponOrbSrs[i];
+                if (sr == null) { sr = go.GetComponent<SpriteRenderer>(); weaponOrbSrs[i] = sr; }
                 var col = ElementColor(WeaponElement(w));
                 float s = w.evolved ? 0.36f : 0.26f;
                 if (w.evolved) col = Color.Lerp(col, Color.white, 0.35f);

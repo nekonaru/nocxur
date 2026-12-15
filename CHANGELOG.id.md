@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.17.0
+
+Pembersihan kecil di balik layar: update partikel lebih stabil dan renderer orb ter-cache di native, dirilis sebagai versi 1.17.0.
+
+## Peningkatan
+
+- **Partikel lebih stabil (web).** Update partikel kini memadatkan di tempat, bukan alokasi array baru tiap frame.
+- **Renderer orb ter-cache (native).** Orb orbit senjata memakai ulang sprite renderer yang ter-cache, bukan lookup tiap frame.
+
 ## v1.16.0
 
 Fog terlihat selama event fog menit 3, plus perbaikan jumlah pasif di README, dirilis sebagai versi 1.16.0.
