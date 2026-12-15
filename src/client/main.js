@@ -413,7 +413,7 @@ function openBookPanel() {
     const marked = (save.bookmarksFusion || []).includes(pairKey);
     return `<div class="rowItem"><div><b>${T(fusion.nameKey)}</b><div class="sub">${key}</div></div><button class="btn small" data-action="toggleBookmark" data-id="${pairKey}">${T('fusionBookmark')}: ${marked ? T('on') : T('off')}</button></div>`;
   }).join('');
-  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>${T('fusion')}</h3>${fusionRows}<h3>Relic</h3>${relicRows}<h3>${T('ultimate')}</h3>${ultRows}`));
+  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>${T('fusion')}</h3>${fusionRows}<h3>${T('relics')}</h3>${relicRows}<h3>${T('ultimate')}</h3>${ultRows}`));
 }
 
 function openJournalPanel() {
