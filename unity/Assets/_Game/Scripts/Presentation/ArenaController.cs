@@ -120,6 +120,7 @@ namespace Nocxur.Presentation
         private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
         private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
         private int lastLevelView = 1;
+        private SimState prevViewState = SimState.Running;
         private readonly List<Text> damageTexts = new List<Text>();
         private AudioSource musicSourceA;
         private AudioSource musicSourceB;
@@ -1052,6 +1053,16 @@ namespace Nocxur.Presentation
                 SpawnRing(levelPos, UiFactory.Cyan);
                 SpawnRise(levelPos, UiFactory.Cyan, 10);
             }
+            if (sim.State != prevViewState)
+            {
+                if (sim.State == SimState.Chest)
+                {
+                    var chestPos = ToWorld(sim.PlayerX, sim.PlayerY);
+                    SpawnBurst(chestPos, new Color(1f, 0.85f, 0.3f), 16, 3f);
+                    SpawnRing(chestPos, new Color(1f, 0.85f, 0.3f));
+                }
+                prevViewState = sim.State;
+            }
             if (sim.dashTimer > 0f && save.settings.effectQuality != "minimal")
             {
                 var go = GetFromPool(circleSprite, 0.3f, 0.3f, UiFactory.Cyan, 8);
@@ -1177,7 +1188,7 @@ namespace Nocxur.Presentation
 
         private void UpdateDamageTexts()
         {
-            if (!save.settings.showDamage)
+            if (!save.settings.showDamage || sim.State != SimState.Running)
             {
                 foreach (var label in damageTexts) label.gameObject.SetActive(false);
                 return;

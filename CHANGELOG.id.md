@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.13.0
+
+Angka damage tidak lagi menggambar di atas panel, dan chest terbuka dengan ledakan emas, dirilis sebagai versi 1.13.0.
+
+## Perbaikan bug
+
+- **Angka damage tetap di arena.** Teks damage melayang kini bersembunyi saat panel naik level, chest, merchant, atau hasil terbuka.
+
+## Peningkatan
+
+- **Ledakan chest.** Membuka chest memunculkan ledakan emas dan ring di pemain pada kedua build.
+
 ## v1.12.0
 
 Percikan portal spawn musuh, debu langkah kaki, dan jejak gem magnet, dirilis sebagai versi 1.12.0.

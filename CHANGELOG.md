@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.13.0
+
+Damage numbers no longer draw over panels, and chests open with a gold burst, shipped as version 1.13.0.
+
+## Bug fixes
+
+- **Damage numbers stay in the arena.** Floating damage text now hides while level up, chest, merchant, or result panels are open.
+
+## Improvements
+
+- **Chest burst.** Opening a chest pops a gold burst and ring at the player on both builds.
+
 ## v1.12.0
 
 Enemy spawn portal sparkles, footstep dust, and gem magnet streaks, shipped as version 1.12.0.
