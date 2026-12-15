@@ -161,6 +161,7 @@ export class Renderer {
     this.orbTrailAt = 0;
     this.stepAt = 0;
     this.prevGemPos = new Map();
+    this.prevStateStr = 'running';
     this.lastLevel = 1;
     this.hurtFlash = 0;
     this.prevHpRender = 100;
@@ -290,6 +291,13 @@ export class Renderer {
           life: 0.7, maxLife: 0.7, color: '#5ee6e6', size: 3, grav: 30,
         });
       }
+    }
+    if (sim.state !== this.prevStateStr) {
+      if (sim.state === 'chest') {
+        this.spawnBurst(sim.player.x, sim.player.y, '#ffd84d', 16, 180);
+        this.spawnRing(sim.player.x, sim.player.y, '#ffd84d');
+      }
+      this.prevStateStr = sim.state;
     }
     if (sim.player.dashTimer > 0) {
       this.particles.push({
@@ -577,7 +585,7 @@ export class Renderer {
 
     this.drawPlayer(ctx, sim);
 
-    if (!opts.minimalTexts && opts.showDamage !== false) {
+    if (sim.state === 'running' && !opts.minimalTexts && opts.showDamage !== false) {
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
       for (const t of sim.texts) {
