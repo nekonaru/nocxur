@@ -49,6 +49,7 @@ namespace Nocxur.Presentation
         private LineRenderer[] chainLines;
         private LineRenderer telegraphLine;
         private GameObject[] boomRings;
+        private SpriteRenderer[] boomRingSrs;
         private Camera cam;
         private SpriteRenderer playerView;
         private GameObject groundQuad;
@@ -177,6 +178,7 @@ namespace Nocxur.Presentation
                 chainLines[ci] = lr;
             }
             boomRings = new GameObject[8];
+            boomRingSrs = new SpriteRenderer[8];
             for (int bi = 0; bi < boomRings.Length; bi++)
             {
                 var boomGo = new GameObject("BoomFx");
@@ -186,6 +188,7 @@ namespace Nocxur.Presentation
                 bsr.sortingOrder = 12;
                 boomGo.SetActive(false);
                 boomRings[bi] = boomGo;
+                boomRingSrs[bi] = bsr;
             }
             sound.Enabled = save.settings.sound;
             input.StickSize = save.settings.joystickSize;
@@ -1751,7 +1754,7 @@ namespace Nocxur.Presentation
                         go.SetActive(true);
                         go.transform.position = ToWorld(fx.x, fx.y) + new Vector3(0f, 0f, -0.5f);
                         go.transform.localScale = new Vector3(r * 2f, r * 2f, 1f);
-                        var sr = go.GetComponent<SpriteRenderer>();
+                        var sr = boomRingSrs != null && boomRingSrs[i] != null ? boomRingSrs[i] : go.GetComponent<SpriteRenderer>();
                         var col = ElementColor(fx.element);
                         col.a = (1f - t) * 0.9f;
                         sr.color = col;

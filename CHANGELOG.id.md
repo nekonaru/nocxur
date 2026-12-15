@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.27.0
+
+Penjaga paritas area dan cache renderer ring ledakan, dirilis sebagai versi 1.27.0.
+
+## Peningkatan
+
+- **Penjaga paritas area.** Tes paritas keseimbangan kini juga mencakup skalar area dan semua spawn band. Data saat ini sama di kedua build.
+- **Ring ledakan ter-cache (native).** Efek ring ledakan memakai ulang sprite renderer yang ter-cache, bukan lookup tiap frame.
+
 ## v1.26.0
 
 Guncangan layar spawn boss plus tes penjaga paritas keseimbangan, dirilis sebagai versi 1.26.0.

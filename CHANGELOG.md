@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.27.0
+
+Area parity guard and cached explosion ring renderers, shipped as version 1.27.0.
+
+## Improvements
+
+- **Area parity guard.** The balance parity test now also covers area scalars and every spawn band. Current data matches on both builds.
+- **Cached explosion rings (native).** Explosion ring effects reuse their cached sprite renderers instead of looking them up each frame.
+
 ## v1.26.0
 
 Boss spawn screen shake plus a balance parity guard test, shipped as version 1.26.0.
