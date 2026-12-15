@@ -135,6 +135,37 @@ namespace Nocxur.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator DashSpawnsGhostAfterimages()
+        {
+            yield return SceneManager.LoadSceneAsync("Arena");
+            ArenaController arena = null;
+            for (int frame = 0; frame < 900; frame++)
+            {
+                yield return null;
+                if (arena == null) arena = Object.FindObjectOfType<ArenaController>();
+                if (arena != null && arena.SimForTests != null && arena.SimForTests.Time > 1f) break;
+            }
+            Assert.IsNotNull(arena);
+            var sim = arena.SimForTests;
+            Assert.IsNotNull(sim);
+            var particlesField = typeof(ArenaController).GetField("particles", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(particlesField);
+            bool found = false;
+            for (int frame = 0; frame < 90 && !found; frame++)
+            {
+                sim.dashTimer = 0.5f;
+                yield return null;
+                var particles = particlesField.GetValue(arena) as IList;
+                foreach (object pt in particles)
+                {
+                    var alphaField = pt.GetType().GetField("alphaMul");
+                    if (alphaField != null && System.Math.Abs((float)alphaField.GetValue(pt) - 0.45f) < 0.01f) { found = true; break; }
+                }
+            }
+            Assert.IsTrue(found, "dash should spawn ghost afterimage particles");
+        }
+
+        [UnityTest]
         public IEnumerator DamagedEnemyShowsHealthBar()
         {
             yield return SceneManager.LoadSceneAsync("Arena");

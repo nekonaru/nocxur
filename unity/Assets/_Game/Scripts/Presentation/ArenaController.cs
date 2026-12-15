@@ -64,6 +64,9 @@ namespace Nocxur.Presentation
         private readonly Dictionary<int, SpriteRenderer> gemSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, SpriteRenderer> manaSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, SpriteRenderer> dropSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> mineSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> hazardSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> orbSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
@@ -1656,7 +1659,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(mineViews, sim.Mines, m => m.id, (m, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!mineSrs.TryGetValue(m.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); mineSrs[m.id] = sr; }
                 sr.sprite = quadSprite;
                 sr.color = ElementColor(m.element);
                 go.transform.localScale = new Vector3(0.35f, 0.35f, 1f);
@@ -1666,7 +1669,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(hazardViews, sim.Hazards, h => h.id, (h, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!hazardSrs.TryGetValue(h.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); hazardSrs[h.id] = sr; }
                 sr.sprite = circleSprite;
                 float s = (h.radius * 2f) / Scale;
                 go.transform.localScale = new Vector3(s, s, 1f);
@@ -1680,19 +1683,23 @@ namespace Nocxur.Presentation
             PruneCache(gemSrs, sim.Gems, g => g.id);
             PruneCache(manaSrs, sim.ManaBalls, m => m.id);
             PruneCache(dropSrs, sim.Drops, d => d.id);
+            PruneCache(mineSrs, sim.Mines, m => m.id);
+            PruneCache(hazardSrs, sim.Hazards, h => h.id);
 
             // Orbit orbs
             var wantedOrbs = new List<Vector2Like>();
             foreach (var w in sim.Weapons) wantedOrbs.AddRange(w.orbPoints);
             SyncDictionary(orbViews, wantedOrbs, o => wantedOrbs.IndexOf(o) + 100000, (o, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                int oid = wantedOrbs.IndexOf(o) + 100000;
+                if (!orbSrs.TryGetValue(oid, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); orbSrs[oid] = sr; }
                 sr.sprite = circleSprite;
                 sr.color = new Color(0.8f, 0.58f, 0.3f);
                 go.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
                 go.transform.position = ToWorld(o.x, o.y);
                 sr.sortingOrder = 8;
             });
+            PruneCache(orbSrs, wantedOrbs, o => wantedOrbs.IndexOf(o) + 100000);
         }
 
         private void UpdateTelegraph()

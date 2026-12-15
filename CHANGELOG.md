@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.25.0
+
+Renderer caching completed for mines, hazards, and orbit orbs on native, shipped as version 1.25.0.
+
+## Improvements
+
+- **Cached view renderers completed (native).** Mines, meteor hazards, and orbit weapon orbs now reuse cached sprite renderers too, finishing the per frame lookup cuts.
+
 ## v1.24.0
 
 Dash afterimage ghosts, a coin pickup blip, and wider native renderer caching, shipped as version 1.24.0.

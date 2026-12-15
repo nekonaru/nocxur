@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.25.0
+
+Cache renderer selesai untuk mine, hazard, dan orb orbit di native, dirilis sebagai versi 1.25.0.
+
+## Peningkatan
+
+- **Cache renderer view selesai (native).** Mine, hazard meteor, dan orb senjata orbit kini juga memakai ulang sprite renderer yang ter-cache, menuntaskan pemotongan lookup per frame.
+
 ## v1.24.0
 
 Ghost afterimage saat dash, bunyi koin, dan cache renderer view lebih luas di native, dirilis sebagai versi 1.24.0.
