@@ -113,6 +113,7 @@ namespace Nocxur.Presentation
         private readonly HashSet<object> fxSeen = new HashSet<object>();
         private float lastShootSoundAt = -10f;
         private float ambientAt;
+        private float orbTrailAt;
         private readonly List<GameObject> weaponOrbViews = new List<GameObject>();
         private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
         private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
@@ -840,6 +841,17 @@ namespace Nocxur.Presentation
             ReleaseToPool(go);
         }
 
+        private ElementId WeaponElement(OwnedWeapon w)
+        {
+            if (w.fusedElement.HasValue) return w.fusedElement.Value;
+            if (db != null)
+            {
+                var wd = db.Weapon(w.id);
+                if (wd != null) return wd.element;
+            }
+            return ElementId.Light;
+        }
+
         private void SyncWeaponOrbs(Vector3 playerWorld)
         {
             if (save.settings.effectQuality == "minimal")
@@ -865,14 +877,7 @@ namespace Nocxur.Presentation
                 var w = sim.Weapons[i];
                 var go = weaponOrbViews[i];
                 var sr = go.GetComponent<SpriteRenderer>();
-                ElementId el = ElementId.Light;
-                if (w.fusedElement.HasValue) el = w.fusedElement.Value;
-                else if (db != null)
-                {
-                    var wd = db.Weapon(w.id);
-                    if (wd != null) el = wd.element;
-                }
-                var col = ElementColor(el);
+                var col = ElementColor(WeaponElement(w));
                 float s = w.evolved ? 0.36f : 0.26f;
                 if (w.evolved) col = Color.Lerp(col, Color.white, 0.35f);
                 sr.sprite = circleSprite;
@@ -1061,6 +1066,23 @@ namespace Nocxur.Presentation
                         vel = new Vector2(UnityEngine.Random.Range(-0.12f, 0.12f), UnityEngine.Random.Range(-0.08f, 0.08f)),
                         life = 1.6f, maxLife = 1.6f, ring = false, grav = 0f, baseScale = 0.07f,
                     });
+                }
+            }
+            if (sim.Time - orbTrailAt > 0.07f)
+            {
+                orbTrailAt = sim.Time;
+                if (save.settings.effectQuality != "minimal" && sim.Weapons.Count > 0)
+                {
+                    var pp = ToWorld(sim.PlayerX, sim.PlayerY);
+                    int n = sim.Weapons.Count;
+                    for (int i = 0; i < n && particles.Count < 150; i++)
+                    {
+                        var w = sim.Weapons[i];
+                        float a = Time.time * 1.7f + i * Mathf.PI * 2f / n;
+                        var go = GetFromPool(circleSprite, 0.12f, 0.12f, ElementColor(WeaponElement(w)), 8);
+                        go.transform.position = pp + new Vector3(Mathf.Cos(a) * 0.6f, Mathf.Sin(a) * 0.4f + 0.12f, 0f);
+                        particles.Add(new ParticleView { go = go, sr = go.GetComponent<SpriteRenderer>(), vel = Vector2.zero, life = 0.3f, maxLife = 0.3f, ring = false, grav = 0f, baseScale = 0.12f });
+                    }
                 }
             }
             scratchCast.Clear();
@@ -1579,7 +1601,7 @@ namespace Nocxur.Presentation
         {
             var stats = sim.PlayerStats();
             hpBar.fillAmount = Mathf.Clamp01(sim.PlayerHp / stats.maxHp);
-            hpText.text = $"{Mathf.Ceil(sim.PlayerHp)} / {stats.maxHp:0}";
+            hpText.text = $"{Mathf.Max(0, Mathf.CeilToInt(sim.PlayerHp))} / {stats.maxHp:0}";
             xpBar.fillAmount = Mathf.Clamp01((float)sim.Xp / Math.Max(1, sim.XpNext));
             levelText.text = $"{T("level")} {sim.Level}";
             float remain = sim.Infinite ? sim.Time : Mathf.Max(0f, sim.Area.nightLength - sim.Time);
@@ -1635,6 +1657,12 @@ namespace Nocxur.Presentation
                 hurtFlash = Mathf.Min(1f, hurtFlash + 0.55f);
                 if (save.settings.vibration) Handheld.Vibrate();
                 shakeMag = Mathf.Max(shakeMag, 0.3f);
+            }
+            else if (sim.PlayerHp > lastHpView + 4f)
+            {
+                var healPos = ToWorld(sim.PlayerX, sim.PlayerY);
+                SpawnBurst(healPos, new Color(0.5f, 1f, 0.55f), 10, 2.2f);
+                SpawnRise(healPos, new Color(0.5f, 1f, 0.55f), 6);
             }
             lastHpView = sim.PlayerHp;
             hurtFlash = Mathf.Max(0f, hurtFlash - Time.deltaTime * 1.6f);

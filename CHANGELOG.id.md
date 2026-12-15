@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.11.0
+
+Perbaikan tampilan HP negatif, jejak orb senjata, dan percikan heal, dirilis sebagai versi 1.11.0.
+
+## Perbaikan bug
+
+- **HP tidak pernah negatif.** Teks HP kini berhenti di nol pada frame kematian dan di layar hasil.
+
+## Peningkatan
+
+- **Jejak orb senjata.** Orb senjata pengorbit meninggalkan jejak pendek yang memudar sehingga orbit terbaca sebagai ring.
+- **Semburan heal.** Heal kini memunculkan semburan percikan hijau di pemain.
+
 ## v1.10.0
 
 Bara ledakan, percikan chain lightning, guncangan kematian boss dan elite, dan orb orbit senjata lebih besar, dirilis sebagai versi 1.10.0.

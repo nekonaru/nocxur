@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.11.0
+
+Negative health display fix, weapon orb trails, and a heal burst sparkle, shipped as version 1.11.0.
+
+## Bug fixes
+
+- **Health never shows negative.** The health text now clamps at zero on the death frame and on the result screen.
+
+## Improvements
+
+- **Weapon orb trails.** Orbiting weapon orbs leave short fading trails so the orbit reads as a ring.
+- **Heal burst.** Healing now pops a green sparkle burst at the player.
+
 ## v1.10.0
 
 Explosion embers, chain lightning sparkles, boss and elite death shake, and larger weapon orbit orbs, shipped as version 1.10.0.
