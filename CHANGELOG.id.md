@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.16.0
+
+Fog terlihat selama event fog menit 3, plus perbaikan jumlah pasif di README, dirilis sebagai versi 1.16.0.
+
+## Peningkatan
+
+- **Overlay fog event.** Event fog menit 3 kini secara visual menebalkan fog di arena pada kedua build, sejalan dengan perlambatan spawn dan tembakannya.
+- **Jumlah pasif README.** Baris pasif tertulis sepuluh. Game ini punya lima belas pasif, dan kedua README kini menyebut angka yang benar.
+
 ## v1.15.0
 
 Perbaikan akurasi README dan tes penjaga tag versi, dirilis sebagai versi 1.15.0.

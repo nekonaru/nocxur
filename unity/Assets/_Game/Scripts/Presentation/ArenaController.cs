@@ -195,6 +195,7 @@ namespace Nocxur.Presentation
 
             BuildGround();
             BuildVignette();
+            BuildFog();
             BuildPlayer();
             BuildHud();
             UiFactory.ApplyTextScale(save.settings.textScale);
@@ -363,6 +364,31 @@ namespace Nocxur.Presentation
             sr.sprite = Sprite.Create(tex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 16f);
             sr.sortingOrder = 15;
             vignetteQuad.transform.localScale = new Vector3(26f, 13f, 1f);
+        }
+
+        private GameObject fogQuad;
+
+        private void BuildFog()
+        {
+            fogQuad = new GameObject("Fog");
+            var sr = fogQuad.AddComponent<SpriteRenderer>();
+            var tex = new Texture2D(128, 128, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < 128; y++)
+            {
+                for (int x = 0; x < 128; x++)
+                {
+                    float dx = (x - 64f) / 64f;
+                    float dy = (y - 64f) / 64f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - d) * 0.3f;
+                    tex.SetPixel(x, y, new Color(0.72f, 0.78f, 0.85f, a));
+                }
+            }
+            tex.Apply();
+            sr.sprite = Sprite.Create(tex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 16f);
+            sr.sortingOrder = 14;
+            fogQuad.transform.localScale = new Vector3(30f, 15f, 1f);
+            fogQuad.SetActive(false);
         }
 
         private void BuildGround()
@@ -1329,6 +1355,16 @@ namespace Nocxur.Presentation
                 playerView.sprite = movingNow ? walkFrames[(int)(Time.time * 10f) % walkFrames.Length] : walkFrames[0];
             }
             if (vignetteQuad != null) vignetteQuad.transform.position = new Vector3(p.x, p.y, 0f);
+            if (fogQuad != null)
+            {
+                bool fogOn = sim.FogTimer > 0f;
+                if (fogQuad.activeSelf != fogOn) fogQuad.SetActive(fogOn);
+                if (fogOn)
+                {
+                    fogQuad.transform.position = new Vector3(p.x, p.y, 0f);
+                    fogQuad.transform.Rotate(0f, 0f, Time.deltaTime * 2f);
+                }
+            }
             float tiltDeg = Mathf.Clamp(sim.MoveXNow * 8f, -8f, 8f);
             float squash = sim.dashTimer > 0f ? 1.12f : 1f;
             float basePs = sprites.cc0Loaded ? 1.35f : 1.15f;

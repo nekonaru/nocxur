@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.16.0
+
+Visible fog during the minute 3 fog event, plus a README passive count fix, shipped as version 1.16.0.
+
+## Improvements
+
+- **Event fog overlay.** The minute 3 fog event now visibly banks fog across the arena on both builds, matching its spawn and shooting slowdown.
+- **README passive count.** The passives row said ten. The game ships fifteen passives, and both READMEs now say so.
+
 ## v1.15.0
 
 README accuracy fixes and a version tag guard test, shipped as version 1.15.0.
