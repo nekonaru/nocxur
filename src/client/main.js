@@ -46,6 +46,7 @@ let lastHitSoundAt = 0;
 let lastBeatAt = 0;
 let lastCastSoundAt = 0;
 let lastCastIds = new Set();
+let lastCoinsSound = 0;
 let dashWasReady = true;
 let ultWasReady = false;
 let fpsFrames = 0;
@@ -808,6 +809,7 @@ function handleLogSounds() {
     lastHitSoundAt = 0;
     lastCastSoundAt = 0;
     lastCastIds = new Set();
+    lastCoinsSound = 0;
     shakeImpulse = 0;
   }
   const fresh = sim.log.slice(lastLogIndex);
@@ -855,6 +857,8 @@ function handleLogSounds() {
       }
     }
     lastCastIds = nowIds;
+    if (sim.runCoins > lastCoinsSound) { lastCoinsSound = sim.runCoins; sound.coin(); }
+    else if (sim.runCoins < lastCoinsSound) lastCoinsSound = sim.runCoins;
   }
 }
 

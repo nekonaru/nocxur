@@ -160,6 +160,7 @@ export class Renderer {
     this.ambientAt = 0;
     this.orbTrailAt = 0;
     this.stepAt = 0;
+    this.ghostAt = 0;
     this.prevGemPos = new Map();
     this.prevStateStr = 'running';
     this.lastLevel = 1;
@@ -305,6 +306,16 @@ export class Renderer {
         vx: -sim.player.vx * 0.2, vy: -sim.player.vy * 0.2,
         life: 0.3, maxLife: 0.3, color: '#5ee6e6', size: 4,
       });
+      if (sim.time - this.ghostAt > 0.05 && this.particles.length < 150) {
+        this.ghostAt = sim.time;
+        const charColors = { lira: ['#7ae6e6', '#ffd84d', 'staff'], brann: ['#ffd84d', '#8fb8ff', 'shield'], sefa: ['#c99aff', '#e6d9ff', 'daggers'] };
+        const pcc = charColors[sim.character.id] || charColors.lira;
+        this.particles.push({
+          kind: 'ghost', x: sim.player.x, y: sim.player.y + 18, h: 74,
+          color: pcc[0], accent: pcc[1], phase: sim.time * 11, bulk: sim.character.id === 'brann' ? 2 : 1, prop: pcc[2],
+          vx: 0, vy: 0, life: 0.25, maxLife: 0.25, grav: 0,
+        });
+      }
     }
     if (sim.time - this.ambientAt > 0.5) {
       this.ambientAt = sim.time;
@@ -407,6 +418,9 @@ export class Renderer {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (pt.kind === 'ghost') {
+        ctx.globalAlpha = alpha * 0.45;
+        this.stickFigure(ctx, pt.x, pt.y, pt.h, pt.color, pt.accent, pt.phase, pt.bulk, pt.prop, false);
       } else {
         ctx.fillStyle = pt.color;
         ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
