@@ -336,8 +336,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setFps" data-id="30" ${s.fpsCap === 30 ? 'disabled' : ''}>30</button>
       <button class="btn small" data-action="setFps" data-id="60" ${s.fpsCap === 60 ? 'disabled' : ''}>60</button></div>
     <div class="setRow"><span>${T('settingsQuality')}</span>
-      <button class="btn small" data-action="setQuality" data-id="full" ${s.effectQuality === 'full' ? 'disabled' : ''}>Full</button>
-      <button class="btn small" data-action="setQuality" data-id="minimal" ${s.effectQuality === 'minimal' ? 'disabled' : ''}>Minimal</button></div>`;
+      <button class="btn small" data-action="setQuality" data-id="full" ${s.effectQuality === 'full' ? 'disabled' : ''}>${T('qualityFull')}</button>
+      <button class="btn small" data-action="setQuality" data-id="minimal" ${s.effectQuality === 'minimal' ? 'disabled' : ''}>${T('qualityMinimal')}</button></div>`;
   showPanel(panelShell(T('settings'), body));
   $('panel').addEventListener('input', (e) => {
     const key = e.target.dataset && e.target.dataset.setting;
@@ -392,6 +392,17 @@ function humanize(id) {
   return String(id).replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 }
 
+function journalLabel(id) {
+  const eliteNames = { eliteCharger: 'elite_ashKnight', eliteSummoner: 'elite_mistWitch', eliteTank: 'elite_crackedGolem', eliteBatQueen: 'elite_batQueen' };
+  if (id === 'boss_kill') return T('bossDefeated');
+  if (String(id).startsWith('elite_')) {
+    const killed = id.endsWith('_kill');
+    const type = killed ? id.slice(6, -5) : id.slice(6);
+    if (eliteNames[type]) return killed ? `${T(eliteNames[type])} ${T('journalDefeated')}` : T(eliteNames[type]);
+  }
+  return humanize(id);
+}
+
 function openBookPanel() {
   const seen = new Set([...(save.bookSeen || []), ...(sim ? [...sim.bookSeen] : [])]);
   const weaponRows = Object.keys(WEAPONS).map((id) => {
@@ -419,7 +430,7 @@ function openBookPanel() {
 function openJournalPanel() {
   const entries = [...new Set([...(save.journal || []), ...(sim ? [...sim.journal] : [])])];
   const rows = entries.length
-    ? entries.map((id) => `<div class="rowItem"><div>${humanize(id)}</div><span class="sub">${T('cleared')}</span></div>`).join('')
+    ? entries.map((id) => `<div class="rowItem"><div>${journalLabel(id)}</div><span class="sub">${T('cleared')}</span></div>`).join('')
     : `<div class="rowItem"><div>${T('lockedEntry')}</div></div>`;
   showPanel(panelShell(T('journal'), rows));
 }
@@ -708,7 +719,7 @@ function showResult() {
       <span>${T('resultCoins')}</span><b>${r.coins}</b>
       <span>${T('resultResearch')}</span><b>${r.researchPoints}</b>
       <span>${T('resultClass')}</span><b>${r.classPoints}</b>
-      <span>Time</span><b>${fmtTime(r.timeSurvived)}</b>
+      <span>${T('time')}</span><b>${fmtTime(r.timeSurvived)}</b>
       <span>${T('seedLabel')}</span><b>${r.seed}</b>
     </div>
     <div class="cardsFoot">
@@ -751,7 +762,7 @@ function updateHUD() {
   const hundreds = Math.floor(sim.kills / 100);
   if (hundreds > lastKillHundred) { lastKillHundred = hundreds; showBossBanner(`${hundreds * 100} ${T('kills')}`, false); }
   $('manaBar').style.width = `${sim.mana}%`;
-  $('manaText').textContent = sim.mana >= 100 ? T('ultimateReady') : `Mana ${Math.floor(sim.mana)}%`;
+  $('manaText').textContent = sim.mana >= 100 ? T('ultimateReady') : `${T('mana')} ${Math.floor(sim.mana)}%`;
   const dashBtn = $('dashBtn');
   if (dashBtn) {
     dashBtn.disabled = sim.player.dashCd > 0 || save.settings.dashEnabled === false;
