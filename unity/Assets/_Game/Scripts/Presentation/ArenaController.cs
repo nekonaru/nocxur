@@ -575,6 +575,15 @@ namespace Nocxur.Presentation
             weaponText.rectTransform.offsetMax = Vector2.zero;
             var bossPanel = UiFactory.Panel(root, "BossBar", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-320f, -92f), new Vector2(320f, -40f));
             bossBar = MakeBar(bossPanel.transform, new Color(0.85f, 0.25f, 0.35f));
+            foreach (float fx in new[] { 0.6f, 0.3f })
+            {
+                var tickGo = new GameObject("PhaseTick");
+                tickGo.transform.SetParent(bossPanel.transform, false);
+                var tickImg = tickGo.AddComponent<Image>();
+                tickImg.color = new Color(1f, 1f, 1f, 0.85f);
+                tickImg.raycastTarget = false;
+                UiFactory.SetRect(tickImg.rectTransform, new Vector2(fx, 0f), new Vector2(fx, 1f), new Vector2(-1f, 0f), new Vector2(1f, 0f));
+            }
             bossLabel = UiFactory.MakeText(bossPanel.transform, "BOSS", 20, UiFactory.Gold);
             bossLabel.rectTransform.anchorMin = new Vector2(0.5f, 1f);
             bossLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.21.0
+
+Tanda fase pada boss bar, dirilis sebagai versi 1.21.0.
+
+## Peningkatan
+
+- **Tanda fase boss.** Boss bar kini menandai ambang fase 60 dan 30 persen pada kedua build, sehingga perubahan fase terbaca sekilas.
+
 ## v1.20.0
 
 Kata UI hardcoded terakhir terlokalisasi: tombol kualitas, label waktu hasil, label mana, dan entri Journal, dirilis sebagai versi 1.20.0.

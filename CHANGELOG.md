@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.21.0
+
+Boss bar phase ticks, shipped as version 1.21.0.
+
+## Improvements
+
+- **Boss phase ticks.** The boss bar now marks the 60 and 30 percent phase thresholds on both builds, so the phase changes read at a glance.
+
 ## v1.20.0
 
 Last hardcoded UI words localized: quality buttons, result time label, mana label, and Journal entries, shipped as version 1.20.0.
