@@ -159,6 +159,8 @@ export class Renderer {
     this.fxSeen = new Set();
     this.ambientAt = 0;
     this.orbTrailAt = 0;
+    this.stepAt = 0;
+    this.prevGemPos = new Map();
     this.lastLevel = 1;
     this.hurtFlash = 0;
     this.prevHpRender = 100;
@@ -246,7 +248,10 @@ export class Renderer {
     const current = new Set();
     for (const e of sim.enemies) {
       current.add(e.id);
-      if (!this.seenAt.has(e.id)) this.seenAt.set(e.id, sim.time);
+      if (!this.seenAt.has(e.id)) {
+        this.seenAt.set(e.id, sim.time);
+        this.spawnBurst(e.x, e.y, '#b78cff', 4, 70);
+      }
       if (e.hitFlash > 0.55) {
         const last = this.lastSpark.get(e.id) || -1;
         if (sim.time - last > 0.18) {
@@ -304,6 +309,30 @@ export class Renderer {
           life: 1.6, maxLife: 1.6, color: '#ffe9b0', size: 2, grav: 0,
         });
       }
+    }
+    const movingNow = Math.hypot(sim.player.vx, sim.player.vy) > 5;
+    if (movingNow && sim.time - this.stepAt > 0.12 && this.particles.length < 150) {
+      this.stepAt = sim.time;
+      this.particles.push({
+        kind: 'dot', x: sim.player.x + (Math.random() - 0.5) * 10, y: sim.player.y + 16,
+        vx: (Math.random() - 0.5) * 20, vy: -18 - Math.random() * 14,
+        life: 0.35, maxLife: 0.35, color: '#cbb590', size: 2.5, grav: 60,
+      });
+    }
+    for (const g of sim.gems) {
+      const prev = this.prevGemPos.get(g);
+      if (prev) {
+        const dx = g.x - prev.x;
+        const dy = g.y - prev.y;
+        if (dx * dx + dy * dy > 9 && this.particles.length < 150) {
+          this.particles.push({ kind: 'dot', x: g.x, y: g.y, vx: -dx * 1.5, vy: -dy * 1.5, life: 0.25, maxLife: 0.25, color: '#bffcff', size: 2.5, grav: 0 });
+        }
+      }
+      this.prevGemPos.set(g, { x: g.x, y: g.y });
+    }
+    if (this.prevGemPos.size > sim.gems.length + 64) {
+      const alive = new Set(sim.gems);
+      for (const key of this.prevGemPos.keys()) if (!alive.has(key)) this.prevGemPos.delete(key);
     }
     if (sim.time - this.orbTrailAt > 0.07) {
       this.orbTrailAt = sim.time;
