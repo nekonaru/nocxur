@@ -102,6 +102,49 @@ namespace Nocxur.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator DamagedEnemyShowsHealthBar()
+        {
+            yield return SceneManager.LoadSceneAsync("Arena");
+            ArenaController arena = null;
+            for (int frame = 0; frame < 900; frame++)
+            {
+                yield return null;
+                if (arena == null) arena = Object.FindObjectOfType<ArenaController>();
+                if (arena != null && arena.SimForTests != null && arena.SimForTests.Enemies.Count > 0) break;
+            }
+            Assert.IsNotNull(arena);
+            var sim = arena.SimForTests;
+            Assert.IsNotNull(sim);
+            var enemy = sim.Enemies[0];
+            enemy.hp = enemy.maxHp * 0.75f;
+            var arenaType = typeof(ArenaController);
+            var bgField = arenaType.GetField("hpBarBgViews", BindingFlags.NonPublic | BindingFlags.Instance);
+            var fgField = arenaType.GetField("hpBarFgViews", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(bgField);
+            Assert.IsNotNull(fgField);
+            int barCount = 0;
+            for (int frame = 0; frame < 120; frame++)
+            {
+                yield return null;
+                var bg = bgField.GetValue(arena) as System.Collections.IDictionary;
+                if (bg != null && bg.Count > 0) { barCount = bg.Count; break; }
+            }
+            Assert.Greater(barCount, 0, "damaged enemy should gain a health bar");
+            var bgDict = bgField.GetValue(arena) as System.Collections.IDictionary;
+            var fgDict = fgField.GetValue(arena) as System.Collections.IDictionary;
+            Assert.AreEqual(bgDict.Count, fgDict.Count);
+            foreach (System.Collections.DictionaryEntry entry in bgDict)
+            {
+                var bgGo = entry.Value as GameObject;
+                var fgGo = fgDict[entry.Key] as GameObject;
+                Assert.IsTrue(bgGo.activeSelf);
+                Assert.IsTrue(fgGo.activeSelf);
+                Assert.Less(fgGo.transform.localScale.x, bgGo.transform.localScale.x);
+                break;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator BossBannerShowsAndEliteNamesLocalize()
         {
             yield return SceneManager.LoadSceneAsync("Arena");
