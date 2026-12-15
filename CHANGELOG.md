@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.24.0
+
+Dash afterimage ghosts, a coin pickup blip, and wider native renderer caching, shipped as version 1.24.0.
+
+## Improvements
+
+- **Dash ghosts.** Dashing now leaves fading afterimage silhouettes of the keeper on both builds.
+- **Coin blip.** Picking up run coins plays a short high blip under the sparkle.
+- **Cached view renderers (native).** Projectiles, enemy bullets, gems, mana balls, and drops now reuse cached sprite renderers like enemies already did.
+
 ## v1.23.0
 
 Faster enemy rendering on native plus runtime guards for weapon orbs and boss ticks, shipped as version 1.23.0.

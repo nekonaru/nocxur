@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.24.0
+
+Ghost afterimage saat dash, bunyi koin, dan cache renderer view lebih luas di native, dirilis sebagai versi 1.24.0.
+
+## Peningkatan
+
+- **Ghost dash.** Dash kini meninggalkan siluet afterimage keeper yang memudar pada kedua build.
+- **Bunyi koin.** Memungut koin run memainkan blip tinggi pendek di bawah percikannya.
+- **Cache renderer view (native).** Proyektil, peluru musuh, gem, mana ball, dan drop kini memakai ulang sprite renderer yang ter-cache seperti musuh sebelumnya.
+
 ## v1.23.0
 
 Rendering musuh lebih cepat di native plus penjaga runtime untuk orb senjata dan tanda boss, dirilis sebagai versi 1.23.0.

@@ -59,6 +59,11 @@ namespace Nocxur.Presentation
         private readonly Dictionary<int, GameObject> hpBarFgViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, SpriteRenderer> enemySrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, SpriteRenderer> shadowSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> projectileSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> bulletSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> gemSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> manaSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> dropSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
@@ -105,7 +110,7 @@ namespace Nocxur.Presentation
         private bool dashWasReady = true;
         private float lastHpView = 100f;
         private int lastCoinsView;
-        private sealed class ParticleView { public GameObject go; public SpriteRenderer sr; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; public float grav = 1f; }
+        private sealed class ParticleView { public GameObject go; public SpriteRenderer sr; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; public float grav = 1f; public float alphaMul = 1f; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
         private sealed class PrevEnemy { public float x; public float y; public string type; public bool elite; }
         private readonly Dictionary<int, PrevEnemy> prevEnemyPos = new Dictionary<int, PrevEnemy>();
@@ -120,6 +125,7 @@ namespace Nocxur.Presentation
         private float ambientAt;
         private float orbTrailAt;
         private float stepAt;
+        private float ghostAt;
         private readonly Dictionary<int, Vector2> gemPrev = new Dictionary<int, Vector2>();
         private readonly List<GameObject> weaponOrbViews = new List<GameObject>();
         private readonly List<SpriteRenderer> weaponOrbSrs = new List<SpriteRenderer>();
@@ -885,6 +891,15 @@ namespace Nocxur.Presentation
             ReleaseToPool(go);
         }
 
+        private void PruneCache<T>(Dictionary<int, SpriteRenderer> cache, List<T> items, Func<T, int> idOf)
+        {
+            scratchCurrent.Clear();
+            foreach (var item in items) scratchCurrent.Add(idOf(item));
+            scratchGone.Clear();
+            foreach (var kv in cache) if (!scratchCurrent.Contains(kv.Key)) scratchGone.Add(kv.Key);
+            foreach (int cid in scratchGone) cache.Remove(cid);
+        }
+
         private ElementId WeaponElement(OwnedWeapon w)
         {
             if (w.fusedElement.HasValue) return w.fusedElement.Value;
@@ -1113,6 +1128,15 @@ namespace Nocxur.Presentation
                 var go = GetFromPool(circleSprite, 0.3f, 0.3f, UiFactory.Cyan, 8);
                 go.transform.position = ToWorld(sim.PlayerX, sim.PlayerY);
                 particles.Add(new ParticleView { go = go, sr = go.GetComponent<SpriteRenderer>(), vel = new Vector2(-sim.MoveXNow * 0.4f, -sim.MoveYNow * 0.4f), life = 0.3f, maxLife = 0.3f, ring = false, baseScale = 0.3f });
+                if (sim.Time - ghostAt > 0.05f && playerView != null && playerView.sprite != null)
+                {
+                    ghostAt = sim.Time;
+                    var pscale = playerView.transform.localScale;
+                    var ghostGo = GetFromPool(playerView.sprite, pscale.x, pscale.y, new Color(0.37f, 0.9f, 0.9f, 0.45f), 9);
+                    ghostGo.transform.position = playerView.transform.position;
+                    ghostGo.transform.rotation = playerView.transform.rotation;
+                    particles.Add(new ParticleView { go = ghostGo, sr = ghostGo.GetComponent<SpriteRenderer>(), vel = Vector2.zero, life = 0.25f, maxLife = 0.25f, ring = false, grav = 0f, alphaMul = 0.45f, baseScale = pscale.x });
+                }
             }
             if (sim.Time - ambientAt > 0.5f)
             {
@@ -1227,7 +1251,7 @@ namespace Nocxur.Presentation
                     sr = pt.go.GetComponent<SpriteRenderer>();
                     pt.sr = sr;
                 }
-                if (sr != null) { var c = sr.color; c.a = ratio; sr.color = c; }
+                if (sr != null) { var c = sr.color; c.a = ratio * pt.alphaMul; sr.color = c; }
             }
         }
 
@@ -1515,7 +1539,7 @@ namespace Nocxur.Presentation
             UpdateFxViews();
             SyncDictionary(projectileViews, sim.Projectiles, pr => pr.id, (pr, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!projectileSrs.TryGetValue(pr.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); projectileSrs[pr.id] = sr; }
                 var elementSprite = SpriteFactory.ElementSprite(sprites, pr.element);
                 sr.sprite = elementSprite != null ? elementSprite : quadSprite;
                 sr.color = ElementColor(pr.element);
@@ -1535,7 +1559,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(bulletViews, sim.EnemyBullets, b => b.id, (b, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!bulletSrs.TryGetValue(b.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); bulletSrs[b.id] = sr; }
                 sr.sprite = circleSprite;
                 sr.color = new Color(1f, 0.35f, 0.24f);
                 float s = (b.radius * 2f) / Scale * 2.2f;
@@ -1546,7 +1570,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(gemViews, sim.Gems, g => g.id, (g, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!gemSrs.TryGetValue(g.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); gemSrs[g.id] = sr; }
                 sr.sprite = quadSprite;
                 sr.color = g.value >= 25 ? new Color(1f, 0.35f, 0.82f) : g.value >= 5 ? new Color(0.48f, 0.84f, 1f) : new Color(0.3f, 0.7f, 1f);
                 float s = g.value >= 25 ? 0.34f : g.value >= 5 ? 0.26f : 0.19f;
@@ -1578,7 +1602,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(manaViews, sim.ManaBalls, m => m.id, (m, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!manaSrs.TryGetValue(m.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); manaSrs[m.id] = sr; }
                 sr.sprite = circleSprite;
                 sr.color = UiFactory.Cyan;
                 float s = m.value >= 25 ? 0.55f : 0.38f;
@@ -1589,7 +1613,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(dropViews, sim.Drops, d => d.id, (d, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!dropSrs.TryGetValue(d.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); dropSrs[d.id] = sr; }
                 go.transform.position = ToWorld(d.x, d.y);
                 sr.sortingOrder = 6;
                 if (d.kind == "merchant")
@@ -1650,6 +1674,12 @@ namespace Nocxur.Presentation
                 sr.color = h.done ? new Color(1f, 0.35f, 0.16f, 0.4f) : new Color(1f, 0.85f, 0.3f, 0.35f + 0.2f * Mathf.Sin(Time.time * 20f));
                 sr.sortingOrder = 2;
             });
+
+            PruneCache(projectileSrs, sim.Projectiles, pr => pr.id);
+            PruneCache(bulletSrs, sim.EnemyBullets, b => b.id);
+            PruneCache(gemSrs, sim.Gems, g => g.id);
+            PruneCache(manaSrs, sim.ManaBalls, m => m.id);
+            PruneCache(dropSrs, sim.Drops, d => d.id);
 
             // Orbit orbs
             var wantedOrbs = new List<Vector2Like>();
@@ -1791,6 +1821,7 @@ namespace Nocxur.Presentation
             {
                 lastCoinsView = sim.RunCoins;
                 SpawnBurst(ToWorld(sim.PlayerX, sim.PlayerY), new Color(1f, 0.85f, 0.3f), 4, 1.4f);
+                sound.Play(1320f, 0.06f, 0.1f);
             }
             else if (sim.RunCoins < lastCoinsView) lastCoinsView = sim.RunCoins;
             manaBar.fillAmount = sim.Mana / 100f;
