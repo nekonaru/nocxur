@@ -66,7 +66,7 @@
 | Fitur | Deskripsi |
 |---------|-------------|
 | **Enam belas senjata** | Panah Cahaya, Bola Api, Orbit Bumi, Petir Berantai, Aura Embun, Ranjau Rune, Pisau Zephyr, Panah Pasang, Orbit Badai, Rantai Batu, Aura Gale, Rantai Fajar, Ranjau Bara, Mortir Komet, Bumerang Gale, dan Kipas Embun, masing-masing 8 level |
-| **Pasif dan evolusi** | Sepuluh pasif memberi makan evolusi berpasangan saat senjata maksimal bertemu pasif pasangannya |
+| **Pasif dan evolusi** | Lima belas pasif memberi makan evolusi berpasangan saat senjata maksimal bertemu pasif pasangannya |
 | **Fusi elemen** | Delapan fusi hibrida (Uap, Lava, Surya, Badai Bara, Es, Badai Listrik, Kristal, Tempest) yang membebaskan satu slot senjata |
 | **Reaksi elemen** | Konduksi, pecah, uap, sebar api, penghakiman, dan kristalisasi, masing-masing dibatasi satu tingkat reaksi |
 | **Elit dan bos** | Empat elit terjadwal dan bos akhir tiga fase dengan serangan bertelegraph |

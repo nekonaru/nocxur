@@ -597,6 +597,20 @@ export class Renderer {
     }
     ctx.restore();
     ctx.imageSmoothingEnabled = false;
+    if (sim.fogTimer > 0) {
+      ctx.fillStyle = 'rgba(175,188,200,0.12)';
+      ctx.fillRect(0, 0, viewW, viewH);
+      for (let i = 0; i < 4; i++) {
+        const fx = viewW * (0.5 + 0.45 * Math.sin(sim.time * 0.11 + i * 1.7));
+        const fy = viewH * (0.25 + 0.18 * i) + Math.cos(sim.time * 0.13 + i * 2.3) * 30;
+        const fr = viewW * 0.24;
+        const fg = ctx.createRadialGradient(fx, fy, 10, fx, fy, fr);
+        fg.addColorStop(0, 'rgba(190,202,214,0.20)');
+        fg.addColorStop(1, 'rgba(190,202,214,0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(fx - fr, fy - fr, fr * 2, fr * 2);
+      }
+    }
     if (sim.player.hp < this.prevHpRender - 0.5) this.hurtFlash = Math.min(1, this.hurtFlash + 0.55);
     else if (sim.player.hp > this.prevHpRender + 4) this.spawnBurst(sim.player.x, sim.player.y, '#7ee787', 10, 120);
     this.prevHpRender = sim.player.hp;
