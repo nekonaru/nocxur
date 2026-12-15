@@ -114,6 +114,8 @@ namespace Nocxur.Presentation
         private float lastShootSoundAt = -10f;
         private float ambientAt;
         private float orbTrailAt;
+        private float stepAt;
+        private readonly Dictionary<int, Vector2> gemPrev = new Dictionary<int, Vector2>();
         private readonly List<GameObject> weaponOrbViews = new List<GameObject>();
         private readonly Dictionary<int, float> viewSeenAt = new Dictionary<int, float>();
         private readonly Dictionary<int, float> lastSparkAt = new Dictionary<int, float>();
@@ -984,6 +986,11 @@ namespace Nocxur.Presentation
             foreach (var e in sim.Enemies)
             {
                 current.Add(e.id);
+                if (!viewSeenAt.ContainsKey(e.id))
+                {
+                    viewSeenAt[e.id] = sim.Time;
+                    SpawnBurst(ToWorld(e.x, e.y), new Color(0.72f, 0.55f, 1f), 4, 1.2f);
+                }
                 if (e.hitFlash > 0.55f)
                 {
                     float last = lastSparkAt.TryGetValue(e.id, out float lv) ? lv : -1f;
@@ -1065,6 +1072,22 @@ namespace Nocxur.Presentation
                         sr = go.GetComponent<SpriteRenderer>(),
                         vel = new Vector2(UnityEngine.Random.Range(-0.12f, 0.12f), UnityEngine.Random.Range(-0.08f, 0.08f)),
                         life = 1.6f, maxLife = 1.6f, ring = false, grav = 0f, baseScale = 0.07f,
+                    });
+                }
+            }
+            if (sim.Time - stepAt > 0.12f && (Mathf.Abs(sim.MoveXNow) + Mathf.Abs(sim.MoveYNow) > 0.1f) && save.settings.effectQuality != "minimal")
+            {
+                stepAt = sim.Time;
+                if (particles.Count < 150)
+                {
+                    var go = GetFromPool(circleSprite, 0.09f, 0.06f, new Color(0.8f, 0.72f, 0.58f), 8);
+                    go.transform.position = ToWorld(sim.PlayerX, sim.PlayerY) + new Vector3(UnityEngine.Random.Range(-0.08f, 0.08f), -0.22f, 0f);
+                    particles.Add(new ParticleView
+                    {
+                        go = go,
+                        sr = go.GetComponent<SpriteRenderer>(),
+                        vel = new Vector2(UnityEngine.Random.Range(-0.15f, 0.15f), UnityEngine.Random.Range(0.05f, 0.25f)),
+                        life = 0.35f, maxLife = 0.35f, ring = false, grav = 0.25f, baseScale = 0.09f,
                     });
                 }
             }
@@ -1424,9 +1447,30 @@ namespace Nocxur.Presentation
                 sr.color = g.value >= 25 ? new Color(1f, 0.35f, 0.82f) : g.value >= 5 ? new Color(0.48f, 0.84f, 1f) : new Color(0.3f, 0.7f, 1f);
                 float s = g.value >= 25 ? 0.34f : g.value >= 5 ? 0.26f : 0.19f;
                 go.transform.localScale = new Vector3(s, s, 1f);
-                go.transform.position = ToWorld(g.x, g.y);
+                var cw = ToWorld(g.x, g.y);
+                go.transform.position = cw;
                 sr.sortingOrder = 3;
+                if (gemPrev.TryGetValue(g.id, out var gp))
+                {
+                    float dx = cw.x - gp.x;
+                    float dy = cw.y - gp.y;
+                    if (dx * dx + dy * dy > 0.004f && particles.Count < 150 && save.settings.effectQuality != "minimal")
+                    {
+                        var tgo = GetFromPool(circleSprite, 0.07f, 0.07f, new Color(0.72f, 1f, 1f), 8);
+                        tgo.transform.position = cw;
+                        particles.Add(new ParticleView { go = tgo, sr = tgo.GetComponent<SpriteRenderer>(), vel = new Vector2(-dx * 2f, -dy * 2f), life = 0.25f, maxLife = 0.25f, ring = false, grav = 0f, baseScale = 0.07f });
+                    }
+                }
+                gemPrev[g.id] = cw;
             });
+            if (gemPrev.Count > sim.Gems.Count + 64)
+            {
+                scratchCurrent.Clear();
+                foreach (var g in sim.Gems) scratchCurrent.Add(g.id);
+                scratchGone.Clear();
+                foreach (var kv in gemPrev) if (!scratchCurrent.Contains(kv.Key)) scratchGone.Add(kv.Key);
+                foreach (int gid in scratchGone) gemPrev.Remove(gid);
+            }
 
             SyncDictionary(manaViews, sim.ManaBalls, m => m.id, (m, go) =>
             {

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.12.0
+
+Percikan portal spawn musuh, debu langkah kaki, dan jejak gem magnet, dirilis sebagai versi 1.12.0.
+
+## Peningkatan
+
+- **Percikan spawn.** Musuh kini muncul dengan ledakan portal ungu kecil, bukan muncul diam-diam.
+- **Debu langkah.** Berlari menendang debu kecil di kaki, mengikuti pengaturan kualitas efek.
+- **Jejak gem.** Gem yang terbang ke pemain karena magnet meninggalkan jejak sian pendek.
+
 ## v1.11.0
 
 Perbaikan tampilan HP negatif, jejak orb senjata, dan percikan heal, dirilis sebagai versi 1.11.0.

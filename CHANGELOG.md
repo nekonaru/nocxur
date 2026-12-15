@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.12.0
+
+Enemy spawn portal sparkles, footstep dust, and gem magnet streaks, shipped as version 1.12.0.
+
+## Improvements
+
+- **Spawn sparkles.** Enemies now pop in with a small violet portal burst instead of appearing silently.
+- **Footstep dust.** Running kicks up a small dust puff at the feet, respecting the effect quality setting.
+- **Gem streaks.** Gems flying to the player under magnet pull leave a short cyan streak.
+
 ## v1.11.0
 
 Negative health display fix, weapon orb trails, and a heal burst sparkle, shipped as version 1.11.0.
