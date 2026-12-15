@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.26.0
+
+Guncangan layar spawn boss plus tes penjaga paritas keseimbangan, dirilis sebagai versi 1.26.0.
+
+## Peningkatan
+
+- **Guncangan kedatangan boss.** Boss akhir yang mendarat kini mengguncang layar pada kedua build, di bawah banner dan alarmnya.
+- **Penjaga paritas keseimbangan.** Tes kini gagal jika angka dasar senjata atau musuh Unity meleset dari data web. Angka saat ini sama di kedua sisi.
+
 ## v1.25.0
 
 Cache renderer selesai untuk mine, hazard, dan orb orbit di native, dirilis sebagai versi 1.25.0.

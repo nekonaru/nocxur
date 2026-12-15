@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.26.0
+
+Boss spawn screen shake plus a balance parity guard test, shipped as version 1.26.0.
+
+## Improvements
+
+- **Boss arrival shake.** The final boss landing now kicks the screen on both builds, under the banner and alarm.
+- **Balance parity guard.** A test now fails if Unity base weapon or enemy numbers drift from the web data. Current numbers match on both sides.
+
 ## v1.25.0
 
 Renderer caching completed for mines, hazards, and orbit orbs on native, shipped as version 1.25.0.

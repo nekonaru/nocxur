@@ -815,7 +815,7 @@ namespace Nocxur.Presentation
                 if (entry == "dash") sound.DashSound();
                 else if (entry == "ultimate") sound.UltimateSound();
                 else if (entry == "levelup") sound.LevelUp();
-                else if (entry == "boss:spawn") { sound.BossAlarm(); ShowBossBanner("BOSS\n" + T(string.IsNullOrEmpty(sim.Area.nameKey) ? sim.Area.id : sim.Area.nameKey), UiFactory.Gold); }
+                else if (entry == "boss:spawn") { sound.BossAlarm(); ShowBossBanner("BOSS\n" + T(string.IsNullOrEmpty(sim.Area.nameKey) ? sim.Area.id : sim.Area.nameKey), UiFactory.Gold); shakeMag = Mathf.Min(1f, shakeMag + 0.6f); }
                 else if (entry.StartsWith("elite:")) { sound.BossAlarm(); ShowBossBanner(EliteName(entry.Substring(6)), new Color(0.79f, 0.55f, 1f)); }
                 else if (entry == "finalWave:spawn") sound.BossAlarm();
                 else if (entry == "merchant:spawn") sound.Pickup();
