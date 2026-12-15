@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.14.0
+
+Stale web version tag fix and a coin pickup sparkle, shipped as version 1.14.0.
+
+## Bug fixes
+
+- **Web version tag.** The web menu footer still showed v1.7.0. It now shows the current version like the Android build.
+
+## Improvements
+
+- **Coin sparkle.** Picking up coins pops a small gold sparkle at the player on both builds.
+
 ## v1.13.0
 
 Damage numbers no longer draw over panels, and chests open with a gold burst, shipped as version 1.13.0.

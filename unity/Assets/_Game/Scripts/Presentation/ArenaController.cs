@@ -100,6 +100,7 @@ namespace Nocxur.Presentation
         private float lastBeatAt = -1f;
         private bool dashWasReady = true;
         private float lastHpView = 100f;
+        private int lastCoinsView;
         private sealed class ParticleView { public GameObject go; public SpriteRenderer sr; public Vector2 vel; public float life; public float maxLife; public bool ring; public float baseScale; public float grav = 1f; }
         private readonly List<ParticleView> particles = new List<ParticleView>();
         private sealed class PrevEnemy { public float x; public float y; public string type; public bool elite; }
@@ -1694,6 +1695,12 @@ namespace Nocxur.Presentation
             int hundreds = sim.Kills / 100;
             if (hundreds > lastKillHundred) { lastKillHundred = hundreds; ShowBossBanner($"{hundreds * 100} {T("kills")}", new Color(0.49f, 0.90f, 0.53f)); }
             coinText.text = $"{sim.RunCoins}";
+            if (sim.RunCoins > lastCoinsView)
+            {
+                lastCoinsView = sim.RunCoins;
+                SpawnBurst(ToWorld(sim.PlayerX, sim.PlayerY), new Color(1f, 0.85f, 0.3f), 4, 1.4f);
+            }
+            else if (sim.RunCoins < lastCoinsView) lastCoinsView = sim.RunCoins;
             manaBar.fillAmount = sim.Mana / 100f;
             manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"Mana {Mathf.Floor(sim.Mana)}%";
             if (sim.PlayerHp > 0f && sim.PlayerHp < stats.maxHp * 0.25f && Time.time - lastBeatAt > 0.95f)

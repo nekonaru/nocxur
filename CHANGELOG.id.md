@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.14.0
+
+Perbaikan tag versi web yang usang dan percikan pickup koin, dirilis sebagai versi 1.14.0.
+
+## Perbaikan bug
+
+- **Tag versi web.** Footer menu web masih menampilkan v1.7.0. Kini menampilkan versi terkini seperti build Android.
+
+## Peningkatan
+
+- **Percikan koin.** Memungut koin memunculkan percikan emas kecil di pemain pada kedua build.
+
 ## v1.13.0
 
 Angka damage tidak lagi menggambar di atas panel, dan chest terbuka dengan ledakan emas, dirilis sebagai versi 1.13.0.
