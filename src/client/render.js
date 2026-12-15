@@ -639,6 +639,9 @@ export class Renderer {
       ctx.fillRect(barX - 2, barY - 2, barW + 4, 16);
       ctx.fillStyle = '#c62f4d';
       ctx.fillRect(barX, barY, barW * Math.max(0, boss.hp / boss.maxHp), 12);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(barX + barW * 0.6 - 1, barY, 2, 12);
+      ctx.fillRect(barX + barW * 0.3 - 1, barY, 2, 12);
       ctx.fillStyle = '#f6c453';
       ctx.font = 'bold 13px monospace';
       ctx.textAlign = 'center';
