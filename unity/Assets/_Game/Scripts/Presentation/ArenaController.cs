@@ -1742,7 +1742,7 @@ namespace Nocxur.Presentation
             }
             else if (sim.RunCoins < lastCoinsView) lastCoinsView = sim.RunCoins;
             manaBar.fillAmount = sim.Mana / 100f;
-            manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"Mana {Mathf.Floor(sim.Mana)}%";
+            manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"{T("mana")} {Mathf.Floor(sim.Mana)}%";
             if (sim.PlayerHp > 0f && sim.PlayerHp < stats.maxHp * 0.25f && Time.time - lastBeatAt > 0.95f)
             {
                 lastBeatAt = Time.time;
@@ -2232,7 +2232,7 @@ namespace Nocxur.Presentation
                 (T("resultCoins"), results.coins.ToString()),
                 (T("resultResearch"), results.researchPoints.ToString()),
                 (T("resultClass"), results.classPoints.ToString()),
-                ("Time", FormatTime(results.timeSurvived)),
+                (T("time"), FormatTime(results.timeSurvived)),
                 (T("seedLabel"), results.seed.ToString()),
             })
             {

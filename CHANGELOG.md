@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.20.0
+
+Last hardcoded UI words localized: quality buttons, result time label, mana label, and Journal entries, shipped as version 1.20.0.
+
+## Bug fixes
+
+- **Quality, time, and mana labels localized.** Settings quality buttons, the result screen time row, and the HUD mana label now follow the language setting on both builds.
+- **Journal entries localized.** Elite and boss journal entries now show the localized elite names instead of raw entry ids.
+
 ## v1.19.0
 
 Localized Book relic heading on both builds, shipped as version 1.19.0.

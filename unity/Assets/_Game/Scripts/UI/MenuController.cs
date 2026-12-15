@@ -527,7 +527,7 @@ namespace Nocxur.UI
                 {
                     foreach (var entry in save.journal)
                     {
-                        var row = UiFactory.MakeText(list, Humanize(entry), 26, UiFactory.TextWhite, TextAnchor.MiddleLeft);
+                        var row = UiFactory.MakeText(list, JournalLabel(entry), 26, UiFactory.TextWhite, TextAnchor.MiddleLeft);
                         row.GetComponent<LayoutElement>().preferredHeight = 44f;
                     }
                 }
@@ -539,6 +539,26 @@ namespace Nocxur.UI
             if (string.IsNullOrEmpty(id)) return id;
             string spaced = id.Replace('_', ' ');
             return char.ToUpperInvariant(spaced[0]) + spaced.Substring(1);
+        }
+
+        private string JournalLabel(string id)
+        {
+            if (id == "boss_kill") return T("bossDefeated");
+            if (id != null && id.StartsWith("elite_"))
+            {
+                bool killed = id.EndsWith("_kill");
+                string type = killed ? id.Substring(6, id.Length - 11) : id.Substring(6);
+                string key = null;
+                switch (type)
+                {
+                    case "eliteCharger": key = "elite_ashKnight"; break;
+                    case "eliteSummoner": key = "elite_mistWitch"; break;
+                    case "eliteTank": key = "elite_crackedGolem"; break;
+                    case "eliteBatQueen": key = "elite_batQueen"; break;
+                }
+                if (key != null) return killed ? T(key) + " " + T("journalDefeated") : T(key);
+            }
+            return Humanize(id);
         }
 
         private void OpenSettingsPanel()
@@ -596,7 +616,7 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
-                UiFactory.MakeButton(list, $"{T("settingsQuality")}: {save.settings.effectQuality}", () =>
+                UiFactory.MakeButton(list, $"{T("settingsQuality")}: {T(save.settings.effectQuality == "minimal" ? "qualityMinimal" : "qualityFull")}", () =>
                 {
                     save.settings.effectQuality = save.settings.effectQuality == "minimal" ? "full" : "minimal";
                     Persist();

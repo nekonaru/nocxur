@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.20.0
+
+Kata UI hardcoded terakhir terlokalisasi: tombol kualitas, label waktu hasil, label mana, dan entri Journal, dirilis sebagai versi 1.20.0.
+
+## Perbaikan bug
+
+- **Label kualitas, waktu, dan mana terlokalisasi.** Tombol kualitas Pengaturan, baris waktu layar hasil, dan label mana HUD kini mengikuti pengaturan bahasa pada kedua build.
+- **Entri Journal terlokalisasi.** Entri Journal elite dan boss kini menampilkan nama elite terlokalisasi, bukan id entri mentah.
+
 ## v1.19.0
 
 Heading relik Book terlokalisasi di kedua build, dirilis sebagai versi 1.19.0.
