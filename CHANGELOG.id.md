@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.19.0
+
+Heading relik Book terlokalisasi di kedua build, dirilis sebagai versi 1.19.0.
+
+## Perbaikan bug
+
+- **Heading relik Book terlokalisasi.** Heading bagian relik di Book tadinya kata Inggris hardcoded di kedua build. Kini mengikuti pengaturan bahasa.
+
 ## v1.18.0
 
 Baris kondisi ultimate di Book terlokalisasi, plus koreksi baris relik README, dirilis sebagai versi 1.18.0.

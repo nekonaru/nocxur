@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.19.0
+
+Localized Book relic heading on both builds, shipped as version 1.19.0.
+
+## Bug fixes
+
+- **Book relic heading localized.** The relics section heading in the Book was a hardcoded English word on both builds. It now follows the language setting.
+
 ## v1.18.0
 
 Localized ultimate condition rows in the Book, plus a README relic row correction, shipped as version 1.18.0.

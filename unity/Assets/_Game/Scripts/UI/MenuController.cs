@@ -457,7 +457,7 @@ namespace Nocxur.UI
                         row.rectTransform.offsetMin = new Vector2(48f, row.rectTransform.offsetMin.y);
                     }
                 }
-                UiFactory.MakeText(list, "Relic", 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
+                UiFactory.MakeText(list, T("relics"), 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
                 foreach (var r in db.relics)
                 {
                     var row = UiFactory.MakeText(list, T("relic_" + r.id), 24, UiFactory.TextWhite, TextAnchor.MiddleLeft);
