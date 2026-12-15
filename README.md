@@ -82,7 +82,7 @@
 | **Coins and class points** | Coins unlock characters and basics, class points open character paths |
 | **Three characters** | Lira the Lantern Keeper, Brann the Old Shield, and Sefa the Storm Witch |
 | **Trials** | An optional pre-run curse with harder enemies and multiplied rewards |
-| **Relics** | Grade based relics from chests, with sheet reroll, discard, and synergy sets |
+| **Relics** | Grade based relics from chests, with sheet reroll and discard |
 | **Book and Journal** | Discovery entries for weapons, relics, ultimates, elites, and area lore |
 
 ### Presentation and Data

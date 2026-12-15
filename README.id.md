@@ -82,7 +82,7 @@
 | **Koin dan poin class** | Koin membuka karakter dan dasar, poin class membuka jalur karakter |
 | **Tiga karakter** | Lira Penjaga Lentera, Brann Perisai Tua, dan Sefa Penyihir Badai |
 | **Percobaan** | Kutukan opsional pra-run dengan musuh lebih keras dan hadiah berlipat |
-| **Relik** | Relik bergrade dari peti, dengan reroll sheet, buang, dan synergy set |
+| **Relik** | Relik bergrade dari peti, dengan reroll sheet dan buang |
 | **Book dan Journal** | Entry penemuan untuk senjata, relik, ultimate, elit, dan lore area |
 
 ### Penyajian dan Data

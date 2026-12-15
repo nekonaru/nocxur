@@ -402,10 +402,8 @@ function openBookPanel() {
   }).join('');
   const relicRows = RELICS.map((r) => `<div class="rowItem"><span class="wIcon">${relicIconSvg(r.id)}</span><div><b>${T('relic_' + r.id)}</b><div class="sub">${(RELIC_DESC[lang()] || RELIC_DESC.en)[r.id] || ''}</div></div></div>`).join('');
   const ultRows = Object.entries({
-    lira: 'Ultimate conditions: light weapon, 50 mana, clear Hutan Senja.',
-    brann: 'Ultimate conditions: orbit weapon, 500 kills, clear Hutan Senja.',
-    sefa: 'Ultimate conditions: chain weapon, 50 mana, clear Hutan Senja.',
-  }).map(([charId, text]) => `<div class="rowItem"><div><b>${CHARACTERS[charId].name}</b><div class="sub">${text}</div></div></div>`).join('');
+    lira: 'ultCondLira', brann: 'ultCondBrann', sefa: 'ultCondSefa',
+  }).map(([charId, key]) => `<div class="rowItem"><div><b>${CHARACTERS[charId].name}</b><div class="sub">${T(key)}</div></div></div>`).join('');
   const fusionRows = Object.entries(FUSIONS).map(([key, fusion]) => {
     const ids = key.split('|').map((el) => {
       const found = Object.values(WEAPONS).find((w) => w.element === el);
@@ -415,7 +413,7 @@ function openBookPanel() {
     const marked = (save.bookmarksFusion || []).includes(pairKey);
     return `<div class="rowItem"><div><b>${T(fusion.nameKey)}</b><div class="sub">${key}</div></div><button class="btn small" data-action="toggleBookmark" data-id="${pairKey}">${T('fusionBookmark')}: ${marked ? T('on') : T('off')}</button></div>`;
   }).join('');
-  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>${T('fusion')}</h3>${fusionRows}<h3>Relic</h3>${relicRows}<h3>Ultimate</h3>${ultRows}`));
+  showPanel(panelShell(T('book'), `<h3>${T('weaponNew')}</h3>${weaponRows}<h3>${T('fusion')}</h3>${fusionRows}<h3>Relic</h3>${relicRows}<h3>${T('ultimate')}</h3>${ultRows}`));
 }
 
 function openJournalPanel() {
