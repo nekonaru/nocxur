@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.18.0
+
+Localized ultimate condition rows in the Book, plus a README relic row correction, shipped as version 1.18.0.
+
+## Bug fixes
+
+- **Book ultimate rows localized.** The per character ultimate conditions in the Book were hardcoded English on both builds. They now follow the language setting.
+- **README relic row.** The row claimed relic synergy sets, which do not exist in the game. Both READMEs now describe only sheet reroll and discard.
+
 ## v1.17.0
 
 Small cleanups behind the scenes: steadier particle updates and cached orb renderers on native, shipped as version 1.17.0.

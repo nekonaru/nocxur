@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.18.0
+
+Baris kondisi ultimate di Book terlokalisasi, plus koreksi baris relik README, dirilis sebagai versi 1.18.0.
+
+## Perbaikan bug
+
+- **Baris ultimate Book terlokalisasi.** Kondisi ultimate per karakter di Book tadinya hardcoded Inggris di kedua build. Kini mengikuti pengaturan bahasa.
+- **Baris relik README.** Baris itu mengklaim synergy set relik yang tidak ada di game. Kedua README kini hanya menyebut reroll sheet dan buang.
+
 ## v1.17.0
 
 Pembersihan kecil di balik layar: update partikel lebih stabil dan renderer orb ter-cache di native, dirilis sebagai versi 1.17.0.

@@ -500,12 +500,12 @@ namespace Nocxur.UI
                         OpenBookPanel();
                     }, 56f);
                 }
-                UiFactory.MakeText(list, "Ultimate", 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
+                UiFactory.MakeText(list, T("ultimate"), 26, UiFactory.Cyan, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredHeight = 40f;
                 foreach (string line in new[]
                 {
-                    "Lira: light weapon, 50 mana, clear Hutan Senja.",
-                    "Brann: orbit weapon, 500 kills, clear Hutan Senja.",
-                    "Sefa: chain weapon, 50 mana, clear Hutan Senja.",
+                    T("ultCondLira"),
+                    T("ultCondBrann"),
+                    T("ultCondSefa"),
                 })
                 {
                     var row = UiFactory.MakeText(list, line, 22, UiFactory.TextWhite, TextAnchor.MiddleLeft);
