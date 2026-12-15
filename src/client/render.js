@@ -600,6 +600,8 @@ export class Renderer {
     if (sim.player.hp < this.prevHpRender - 0.5) this.hurtFlash = Math.min(1, this.hurtFlash + 0.55);
     else if (sim.player.hp > this.prevHpRender + 4) this.spawnBurst(sim.player.x, sim.player.y, '#7ee787', 10, 120);
     this.prevHpRender = sim.player.hp;
+    if (sim.runCoins > (this.lastCoinsRender || 0)) this.spawnBurst(sim.player.x, sim.player.y, '#ffd84d', 4, 80);
+    this.lastCoinsRender = sim.runCoins;
     this.hurtFlash = Math.max(0, this.hurtFlash - 0.016 * 1.6);
     const lowHpPulse = sim.player.hp < 30 ? 0.16 + 0.1 * Math.sin(sim.time * 6) : 0;
     const hurtAlpha = Math.min(0.75, this.hurtFlash * 0.55 + lowHpPulse);
