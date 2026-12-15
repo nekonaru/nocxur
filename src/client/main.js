@@ -818,7 +818,7 @@ function handleLogSounds() {
     if (entry === 'dash') sound.dash();
     else if (entry === 'ultimate') sound.ultimate();
     else if (entry === 'levelup') sound.levelup();
-    else if (entry === 'boss:spawn') { sound.boss(); showBossBanner('BOSS\n' + T(sim.area.nameKey || sim.area.id), false); }
+    else if (entry === 'boss:spawn') { sound.boss(); showBossBanner('BOSS\n' + T(sim.area.nameKey || sim.area.id), false); shakeImpulse = Math.max(shakeImpulse, 0.6); }
     else if (entry.startsWith('elite:')) { sound.boss(); const eliteNames = { eliteCharger: 'elite_ashKnight', eliteSummoner: 'elite_mistWitch', eliteTank: 'elite_crackedGolem', eliteBatQueen: 'elite_batQueen' }; showBossBanner(T(eliteNames[entry.slice(6)] || entry.slice(6)), true); }
     else if (entry === 'finalWave:spawn') sound.boss();
     else if (entry === 'meteorRain:start') sound.boss();
