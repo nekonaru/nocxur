@@ -57,6 +57,8 @@ namespace Nocxur.Presentation
         private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> hpBarBgViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> hpBarFgViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, SpriteRenderer> enemySrs = new Dictionary<int, SpriteRenderer>();
+        private readonly Dictionary<int, SpriteRenderer> shadowSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
@@ -1414,7 +1416,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(shadowViews, sim.Enemies, e => e.id, (e, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!shadowSrs.TryGetValue(e.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); shadowSrs[e.id] = sr; }
                 sr.sprite = circleSprite;
                 sr.color = new Color(0f, 0f, 0f, 0.32f);
                 float sw = (e.radius * 2.4f) / Scale;
@@ -1425,7 +1427,7 @@ namespace Nocxur.Presentation
 
             SyncDictionary(enemyViews, sim.Enemies, e => e.id, (e, go) =>
             {
-                var sr = go.GetComponent<SpriteRenderer>();
+                if (!enemySrs.TryGetValue(e.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); enemySrs[e.id] = sr; }
                 sr.sprite = SpriteFactory.ForEnemy(sprites, e.type);
                 sr.flipX = false;
                 bool sheetUsed = false;
@@ -1501,6 +1503,14 @@ namespace Nocxur.Presentation
                 hpBarBgViews.Remove(hid);
                 if (hpBarFgViews.TryGetValue(hid, out var fgOld)) { ReleaseToPool(fgOld); hpBarFgViews.Remove(hid); }
             }
+            scratchCurrent.Clear();
+            foreach (var e in sim.Enemies) scratchCurrent.Add(e.id);
+            scratchGone.Clear();
+            foreach (var kv in enemySrs) if (!scratchCurrent.Contains(kv.Key)) scratchGone.Add(kv.Key);
+            foreach (int eid in scratchGone) enemySrs.Remove(eid);
+            scratchGone.Clear();
+            foreach (var kv in shadowSrs) if (!scratchCurrent.Contains(kv.Key)) scratchGone.Add(kv.Key);
+            foreach (int eid in scratchGone) shadowSrs.Remove(eid);
 
             UpdateFxViews();
             SyncDictionary(projectileViews, sim.Projectiles, pr => pr.id, (pr, go) =>

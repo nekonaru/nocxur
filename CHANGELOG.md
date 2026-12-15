@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.23.0
+
+Faster enemy rendering on native plus runtime guards for weapon orbs and boss ticks, shipped as version 1.23.0.
+
+## Improvements
+
+- **Cached enemy renderers (native).** Enemy and shadow views now reuse cached sprite renderers instead of component lookups every frame, cutting per frame work in crowded waves.
+
 ## v1.22.0
 
 Enemy health bars on native, shipped as version 1.22.0.

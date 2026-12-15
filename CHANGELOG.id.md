@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.23.0
+
+Rendering musuh lebih cepat di native plus penjaga runtime untuk orb senjata dan tanda boss, dirilis sebagai versi 1.23.0.
+
+## Peningkatan
+
+- **Renderer musuh ter-cache (native).** Tampilan musuh dan bayangannya kini memakai ulang sprite renderer yang ter-cache, bukan lookup komponen tiap frame, mengurangi kerja per frame pada wave ramai.
+
 ## v1.22.0
 
 Bilah HP musuh di native, dirilis sebagai versi 1.22.0.

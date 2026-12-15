@@ -102,6 +102,39 @@ namespace Nocxur.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator WeaponOrbsAndBossTicksExist()
+        {
+            yield return SceneManager.LoadSceneAsync("Arena");
+            ArenaController arena = null;
+            for (int frame = 0; frame < 900; frame++)
+            {
+                yield return null;
+                if (arena == null) arena = Object.FindObjectOfType<ArenaController>();
+                if (arena != null && arena.SimForTests != null && arena.SimForTests.Time > 1f) break;
+            }
+            Assert.IsNotNull(arena);
+            var arenaType = typeof(ArenaController);
+            var orbField = arenaType.GetField("weaponOrbViews", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(orbField);
+            var orbs = orbField.GetValue(arena) as IList;
+            Assert.IsNotNull(orbs);
+            Assert.AreEqual(arena.SimForTests.Weapons.Count, orbs.Count, "one orbit orb per owned weapon");
+            Assert.Greater(orbs.Count, 0);
+            foreach (object orbObj in orbs)
+            {
+                var orbGo = orbObj as GameObject;
+                Assert.IsTrue(orbGo.activeSelf);
+            }
+            var bossRootField = arenaType.GetField("bossBarRoot", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(bossRootField);
+            var bossRoot = bossRootField.GetValue(arena) as GameObject;
+            Assert.IsNotNull(bossRoot);
+            int ticks = 0;
+            foreach (Transform child in bossRoot.transform) if (child.name == "PhaseTick") ticks++;
+            Assert.AreEqual(2, ticks, "boss bar should carry both phase ticks");
+        }
+
+        [UnityTest]
         public IEnumerator DamagedEnemyShowsHealthBar()
         {
             yield return SceneManager.LoadSceneAsync("Arena");
