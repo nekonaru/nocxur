@@ -156,6 +156,7 @@ export class Renderer {
     this.seenAt = new Map();
     this.lastSpark = new Map();
     this.castSeen = new Set();
+    this.fxSeen = new Set();
     this.ambientAt = 0;
     this.lastLevel = 1;
     this.hurtFlash = 0;
@@ -260,9 +261,11 @@ export class Renderer {
         if (prev.type === 'boss') {
           this.spawnBurst(prev.x, prev.y, '#ffd84d', 26, 210);
           this.spawnRing(prev.x, prev.y, '#ffd84d');
+          this.shake = Math.max(this.shake || 0, 0.6);
         } else if (prev.elite) {
           this.spawnBurst(prev.x, prev.y, '#c99aff', 18, 180);
           this.spawnRing(prev.x, prev.y, '#c99aff');
+          this.shake = Math.max(this.shake || 0, 0.45);
         } else {
           this.spawnBurst(prev.x, prev.y, '#b78cff', 12, 150);
         }
@@ -314,6 +317,21 @@ export class Renderer {
       }
     }
     this.castSeen = nowCastIds;
+    for (const fx of sim.explosions || []) {
+      if (!this.fxSeen.has(fx)) {
+        this.fxSeen.add(fx);
+        this.spawnBurst(fx.x, fx.y, elementColor(fx.element || 'fire'), fx.radius > 120 ? 12 : 7, 150);
+      }
+    }
+    for (const fx of sim.chainFx || []) {
+      if (!this.fxSeen.has(fx)) {
+        this.fxSeen.add(fx);
+        const pts = fx.points || [];
+        const step = Math.max(1, Math.floor(pts.length / 6));
+        for (let i = 0; i < pts.length; i += step) this.spawnBurst(pts[i].x, pts[i].y, elementColor(fx.element || 'lightning'), 1, 60);
+      }
+    }
+    if (this.fxSeen.size > 256) this.fxSeen.clear();
     for (const pt of this.particles) {
       pt.life -= dt;
       pt.x += pt.vx * dt;
@@ -995,9 +1013,9 @@ export class Renderer {
       const wdef = WEAPONS[w.id];
       const oElement = w.fusedElement || (wdef && wdef.element);
       const oa = sim.time * 1.7 + (i * Math.PI * 2) / orbCount;
-      const ox = p.x + Math.cos(oa) * 34;
-      const oy = p.y + Math.sin(oa) * 24 - 8;
-      const orad = w.evolved ? 6 : 4.5;
+      const ox = p.x + Math.cos(oa) * 36;
+      const oy = p.y + Math.sin(oa) * 26 - 8;
+      const orad = w.evolved ? 7 : 5.5;
       ctx.fillStyle = elementColor(oElement);
       ctx.beginPath();
       ctx.arc(ox, oy, orad, 0, Math.PI * 2);
