@@ -742,7 +742,7 @@ function updateHUD() {
   const stats = sim.playerStats();
   const hpRatio = Math.max(0, Math.min(1, sim.player.hp / stats.maxHp));
   $('hpBar').style.width = `${hpRatio * 100}%`;
-  $('hpText').textContent = `${Math.ceil(sim.player.hp)} / ${stats.maxHp}`;
+  $('hpText').textContent = `${Math.max(0, Math.ceil(sim.player.hp))} / ${stats.maxHp}`;
   $('xpBar').style.width = `${Math.min(100, (sim.xp / sim.xpNext) * 100)}%`;
   $('levelText').textContent = `${T('level')} ${sim.level}`;
   const remain = sim.infinite ? sim.time : Math.max(0, sim.area.nightLength - sim.time);

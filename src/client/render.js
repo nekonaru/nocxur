@@ -158,6 +158,7 @@ export class Renderer {
     this.castSeen = new Set();
     this.fxSeen = new Set();
     this.ambientAt = 0;
+    this.orbTrailAt = 0;
     this.lastLevel = 1;
     this.hurtFlash = 0;
     this.prevHpRender = 100;
@@ -301,6 +302,19 @@ export class Renderer {
           kind: 'dot', x: sim.player.x + Math.cos(a) * r, y: sim.player.y + Math.sin(a) * r * 0.6,
           vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 10,
           life: 1.6, maxLife: 1.6, color: '#ffe9b0', size: 2, grav: 0,
+        });
+      }
+    }
+    if (sim.time - this.orbTrailAt > 0.07) {
+      this.orbTrailAt = sim.time;
+      const orbCount = sim.weapons.length;
+      for (let i = 0; i < orbCount && this.particles.length < 150; i++) {
+        const w = sim.weapons[i];
+        const wdef = WEAPONS[w.id];
+        const oa = sim.time * 1.7 + (i * Math.PI * 2) / orbCount;
+        this.particles.push({
+          kind: 'dot', x: sim.player.x + Math.cos(oa) * 36, y: sim.player.y + Math.sin(oa) * 26 - 8,
+          vx: 0, vy: 0, life: 0.3, maxLife: 0.3, color: elementColor(w.fusedElement || (wdef && wdef.element)), size: 2.5, grav: 0,
         });
       }
     }
@@ -547,6 +561,7 @@ export class Renderer {
     ctx.restore();
     ctx.imageSmoothingEnabled = false;
     if (sim.player.hp < this.prevHpRender - 0.5) this.hurtFlash = Math.min(1, this.hurtFlash + 0.55);
+    else if (sim.player.hp > this.prevHpRender + 4) this.spawnBurst(sim.player.x, sim.player.y, '#7ee787', 10, 120);
     this.prevHpRender = sim.player.hp;
     this.hurtFlash = Math.max(0, this.hurtFlash - 0.016 * 1.6);
     const lowHpPulse = sim.player.hp < 30 ? 0.16 + 0.1 * Math.sin(sim.time * 6) : 0;
