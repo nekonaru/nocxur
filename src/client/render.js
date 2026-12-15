@@ -383,14 +383,18 @@ export class Renderer {
       }
     }
     if (this.fxSeen.size > 256) this.fxSeen.clear();
-    for (const pt of this.particles) {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const pt = this.particles[i];
       pt.life -= dt;
+      if (pt.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       if (pt.kind === 'dot') pt.vy += (pt.grav === undefined ? 260 : pt.grav) * dt;
       if (pt.kind === 'ring') pt.size += 260 * dt;
     }
-    this.particles = this.particles.filter((pt) => pt.life > 0);
   }
 
   drawParticles(ctx) {
