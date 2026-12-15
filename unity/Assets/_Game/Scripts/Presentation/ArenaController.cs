@@ -1481,8 +1481,8 @@ namespace Nocxur.Presentation
                     }
                     var fg = hpBarFgViews[e.id];
                     float bw = Mathf.Max(0.68f, e.radius * 2.2f / Scale);
-                    float bh = 0.12f;
-                    var barPos = ToWorld(e.x, e.y) + new Vector3(0f, e.radius / Scale + 0.3f, 0f);
+                    float bh = 0.14f;
+                    var barPos = ToWorld(e.x, e.y) + new Vector3(0f, e.radius / Scale + 0.85f, 0f);
                     bgGo.transform.rotation = Quaternion.identity;
                     bgGo.transform.position = barPos;
                     bgGo.transform.localScale = new Vector3(bw, bh, 1f);
