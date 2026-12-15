@@ -58,14 +58,14 @@
 | **Ten minute night runs** | Survive to dawn, beat the final boss, and hold the final wave to clear the area |
 | **Automatic weapons** | Weapons fire on their own so you focus on moving, dodging, and dashing |
 | **Level up cards** | Pick 1 of 3 cards on level up, with a limited reroll and skip per run |
-| **Areas** | Play Hutan Senja first, unlock Reruntuhan Kristal after clearing it, then replay cleared areas in infinite mode |
+| **Areas** | Unlock in sequence: clear Hutan Senja for Reruntuhan Kristal, clear Reruntuhan Kristal for Danau Cermin, and clear Danau Cermin for Kawah Bara, then replay cleared areas in infinite mode |
 | **In-run events** | A Merchant around minute 5, treasure boxes from kill milestones, boss and elite chests |
 
 ### Combat and Elements
 
 | Feature | Description |
 |---------|-------------|
-| **Thirteen weapons** | Light Arrow, Flame Bolt, Earth Orbit, Chain Lightning, Dew Aura, Rune Mine, Zephyr Blade, Tidal Bolt, Storm Orbit, Stone Chain, Gale Aura, Dawn Chain, and Ember Mine, each with 8 levels |
+| **Sixteen weapons** | Light Arrow, Flame Bolt, Earth Orbit, Chain Lightning, Dew Aura, Rune Mine, Zephyr Blade, Tidal Bolt, Storm Orbit, Stone Chain, Gale Aura, Dawn Chain, Ember Mine, Comet Mortar, Gale Boomerang, and Frost Fan, each with 8 levels |
 | **Passives and evolutions** | Ten passives feed paired evolutions when a maxed weapon meets its partner passive |
 | **Element fusions** | Eight hybrid fusions (Steam, Lava, Solar, Ember Storm, Ice, Storm, Crystal, Tempest) free a weapon slot |
 | **Element reactions** | Conduction, shatter, steam, fire spread, judgment, and crystallization, each capped at one reaction level |
@@ -89,9 +89,9 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Pixel art sprites and particles** | Kenney Tiny Dungeon and Undead Pirate CC0 sprites tinted to the night palette, animated walk cycles, code generated fallbacks, spawn and death bursts, hit sparks, and damage numbers |
+| **Code drawn sprites and particles** | Stickman characters and enemies drawn in code with walk cycles and class props, generated element sprites and icons, spawn and death bursts, trails, hit sparks, and damage numbers |
 | **Offline save** | Versioned local save with checksum, plus a mid-run restore point |
-| **Synthesized music** | A generated pad loop that gains a brighter layer after minute 5, no audio files needed |
+| **Synthesized music** | A generated pad loop, no audio files needed |
 | **English and Indonesian UI** | Switchable in Settings, remembered between sessions |
 
 ---
@@ -203,7 +203,7 @@ Open http://localhost:8080 in your browser. There is no build output because the
 ### Everyday use
 
 - Spend coins and research points between runs on the Research screen, character unlocks, and class paths
-- Open **Area** to replay cleared areas in infinite mode or take on Reruntuhan Kristal
+- Open **Area** to replay cleared areas in infinite mode or take on the next locked area in the unlock chain
 - Open **Trial** before a run to trade a curse for multiplied rewards
 - Open **Book** and **Journal** to see what you have discovered and what is still hidden
 - Press **Esc** or the pause button to pause, resume, or quit a run from the pause menu
@@ -250,7 +250,8 @@ nocxur/
 │   └── unity-build.ps1           # Unity Android APK build in batchmode
 ├── tests/
 │   ├── sim.test.js               # simulation rules and balance tests
-│   └── save.test.js              # save round trip and tamper tests
+│   ├── save.test.js              # save round trip and tamper tests
+│   └── version-tag.test.js       # web menu version tag matches package version
 ├── unity/                      # Unity 6.3 project (native Android port, ARM64 IL2CPP)
 │   └── Assets/_Game/             # C# scripts, scenes, and the generated database asset
 ├── .github/
@@ -345,7 +346,7 @@ Yes. Turn Dash off in Settings. Weapons fire automatically, so movement and card
 <details>
 <summary><b>How do I win a night?</b></summary>
 
-Survive to minute 10, defeat the final boss (Penjaga Kegelapan), then clear the final wave. Clearing an area unlocks its infinite mode and, for the first area, Reruntuhan Kristal.
+Survive to minute 10, defeat the final boss (Penjaga Kegelapan), then clear the final wave. Clearing an area unlocks its infinite mode and the next area in the chain (Hutan Senja to Reruntuhan Kristal to Danau Cermin to Kawah Bara).
 
 </details>
 

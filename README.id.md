@@ -58,14 +58,14 @@
 | **Run malam sepuluh menit** | Bertahan sampai fajar, kalahkan bos akhir, dan tahan final wave untuk clear area |
 | **Senjata otomatis** | Senjata menembak sendiri sehingga kamu fokus bergerak, menghindar, dan dash |
 | **Kartu naik level** | Pilih 1 dari 3 kartu saat naik level, dengan reroll dan skip terbatas per run |
-| **Area** | Mainkan Hutan Senja dulu, buka Reruntuhan Kristal setelah clear, lalu mainkan lagi area yang sudah clear dalam mode infinite |
+| **Area** | Terbuka berurutan: clear Hutan Senja untuk Reruntuhan Kristal, clear Reruntuhan Kristal untuk Danau Cermin, dan clear Danau Cermin untuk Kawah Bara, lalu mainkan lagi area yang sudah clear dalam mode infinite |
 | **Peristiwa dalam run** | Merchant sekitar menit 5, treasure box dari tonggak kill, peti elit dan bos |
 
 ### Combat dan Elemen
 
 | Fitur | Deskripsi |
 |---------|-------------|
-| **Tiga belas senjata** | Panah Cahaya, Bola Api, Orbit Bumi, Petir Berantai, Aura Embun, Ranjau Rune, Pisau Zephyr, Panah Pasang, Orbit Badai, Rantai Batu, Aura Gale, Rantai Fajar, dan Ranjau Bara, masing-masing 8 level |
+| **Enam belas senjata** | Panah Cahaya, Bola Api, Orbit Bumi, Petir Berantai, Aura Embun, Ranjau Rune, Pisau Zephyr, Panah Pasang, Orbit Badai, Rantai Batu, Aura Gale, Rantai Fajar, Ranjau Bara, Mortir Komet, Bumerang Gale, dan Kipas Embun, masing-masing 8 level |
 | **Pasif dan evolusi** | Sepuluh pasif memberi makan evolusi berpasangan saat senjata maksimal bertemu pasif pasangannya |
 | **Fusi elemen** | Delapan fusi hibrida (Uap, Lava, Surya, Badai Bara, Es, Badai Listrik, Kristal, Tempest) yang membebaskan satu slot senjata |
 | **Reaksi elemen** | Konduksi, pecah, uap, sebar api, penghakiman, dan kristalisasi, masing-masing dibatasi satu tingkat reaksi |
@@ -89,9 +89,9 @@
 
 | Fitur | Deskripsi |
 |---------|-------------|
-| **Sprite piksel dan partikel** | Sprite CC0 Kenney Tiny Dungeon dan Undead Pirate ditint ke palet malam, siklus jalan beranimasi, fallback hasil generate kode, ledakan spawn dan mati, percikan hit, dan angka damage |
+| **Sprite dan partikel digambar kode** | Karakter dan musuh stickman digambar kode dengan siklus jalan dan properti kelas, sprite elemen dan ikon hasil generate, ledakan spawn dan mati, jejak, percikan hit, dan angka damage |
 | **Save offline** | Save lokal berversi dengan checksum, plus restore point di tengah run |
-| **Musik hasil synth** | Loop pad hasil generate yang mendapat lapisan lebih terang setelah menit 5, tanpa file audio |
+| **Musik hasil synth** | Loop pad hasil generate, tanpa file audio |
 | **UI Inggris dan Indonesia** | Bisa diganti di Pengaturan, diingat antar sesi |
 
 ---
@@ -203,7 +203,7 @@ Buka http://localhost:8080 di browser. Tidak ada hasil build karena game dikirim
 ### Pemakaian sehari-hari
 
 - Belanjakan koin dan poin research antar run di layar Research, buka karakter, dan jalur class
-- Buka **Area** untuk main lagi area yang sudah clear dalam mode infinite atau menghadapi Reruntuhan Kristal
+- Buka **Area** untuk main lagi area yang sudah clear dalam mode infinite atau menghadapi area terkunci berikutnya dalam rantai unlock
 - Buka **Percobaan** sebelum run untuk menukar kutukan dengan hadiah berlipat
 - Buka **Book** dan **Journal** untuk melihat yang sudah kamu temukan dan yang masih tersembunyi
 - Tekan **Esc** atau tombol jeda untuk pause, lanjut, atau keluar dari run lewat menu jeda
@@ -250,7 +250,8 @@ nocxur/
 │   └── unity-build.ps1           # build APK Android Unity dalam batchmode
 ├── tests/
 │   ├── sim.test.js               # tes aturan simulasi dan keseimbangan
-│   └── save.test.js              # tes round trip save dan tamper
+│   ├── save.test.js              # tes round trip save dan tamper
+│   └── version-tag.test.js       # tag versi menu web sama dengan versi paket
 ├── unity/                      # proyek Unity 6.3 (port Android native, ARM64 IL2CPP)
 │   └── Assets/_Game/             # skrip C#, scene, dan aset database hasil generate
 ├── .github/
@@ -345,7 +346,7 @@ Bisa. Matikan Dash di Pengaturan. Senjata menembak otomatis, jadi gerak dan pili
 <details>
 <summary><b>Bagaimana cara memenangkan satu malam?</b></summary>
 
-Bertahan sampai menit 10, kalahkan bos akhir (Penjaga Kegelapan), lalu clear final wave. Clear satu area membuka mode infinite areanya dan, untuk area pertama, Reruntuhan Kristal.
+Bertahan sampai menit 10, kalahkan bos akhir (Penjaga Kegelapan), lalu clear final wave. Clear satu area membuka mode infinite areanya dan area berikutnya dalam rantai (Hutan Senja ke Reruntuhan Kristal ke Danau Cermin ke Kawah Bara).
 
 </details>
 
