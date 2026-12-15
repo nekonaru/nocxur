@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.22.0
+
+Bilah HP musuh di native, dirilis sebagai versi 1.22.0.
+
+## Peningkatan
+
+- **Bilah HP musuh (native).** Musuh yang terluka kini menampilkan bilah HP kecil di atas kepalanya pada Android, menyamai build web. Boss tetap memakai bilah mini merahnya di bawah boss bar utama.
+
 ## v1.21.0
 
 Tanda fase pada boss bar, dirilis sebagai versi 1.21.0.

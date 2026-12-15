@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.22.0
+
+Enemy health bars on native, shipped as version 1.22.0.
+
+## Improvements
+
+- **Enemy health bars (native).** Damaged enemies now show a small health bar overhead on Android, matching the web build. Bosses keep their red mini bar under the main boss bar.
+
 ## v1.21.0
 
 Boss bar phase ticks, shipped as version 1.21.0.

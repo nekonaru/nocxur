@@ -55,6 +55,8 @@ namespace Nocxur.Presentation
         private Material groundMat;
         private Transform viewRoot;
         private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> hpBarBgViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> hpBarFgViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
@@ -1467,7 +1469,38 @@ namespace Nocxur.Presentation
                 sr.color = e.hitFlash > 0.4f
                     ? new Color(tint.r * 1.7f, tint.g * 1.7f, tint.b * 1.7f, 1f)
                     : tint;
+                float hpRatio = e.maxHp > 0f ? Mathf.Clamp01(e.hp / e.maxHp) : 1f;
+                if (hpRatio < 1f)
+                {
+                    if (!hpBarBgViews.TryGetValue(e.id, out var bgGo))
+                    {
+                        bgGo = GetFromPool(quadSprite, 1f, 1f, new Color(0f, 0f, 0f, 0.55f), 6);
+                        hpBarBgViews[e.id] = bgGo;
+                        var fgGo = GetFromPool(quadSprite, 1f, 1f, e.type == "boss" ? new Color(1f, 0.36f, 0.43f) : new Color(0.49f, 0.9f, 0.53f), 6);
+                        hpBarFgViews[e.id] = fgGo;
+                    }
+                    var fg = hpBarFgViews[e.id];
+                    float bw = Mathf.Max(0.68f, e.radius * 2.2f / Scale);
+                    float bh = 0.12f;
+                    var barPos = ToWorld(e.x, e.y) + new Vector3(0f, e.radius / Scale + 0.3f, 0f);
+                    bgGo.transform.rotation = Quaternion.identity;
+                    bgGo.transform.position = barPos;
+                    bgGo.transform.localScale = new Vector3(bw, bh, 1f);
+                    fg.transform.rotation = Quaternion.identity;
+                    fg.transform.position = barPos + new Vector3(-(bw * (1f - hpRatio)) * 0.5f, 0f, 0f);
+                    fg.transform.localScale = new Vector3(Mathf.Max(0.01f, bw * hpRatio), bh, 1f);
+                }
             });
+            scratchCurrent.Clear();
+            foreach (var e in sim.Enemies) if (e.maxHp > 0f && e.hp < e.maxHp) scratchCurrent.Add(e.id);
+            scratchGone.Clear();
+            foreach (var kv in hpBarBgViews) if (!scratchCurrent.Contains(kv.Key)) scratchGone.Add(kv.Key);
+            foreach (int hid in scratchGone)
+            {
+                ReleaseToPool(hpBarBgViews[hid]);
+                hpBarBgViews.Remove(hid);
+                if (hpBarFgViews.TryGetValue(hid, out var fgOld)) { ReleaseToPool(fgOld); hpBarFgViews.Remove(hid); }
+            }
 
             UpdateFxViews();
             SyncDictionary(projectileViews, sim.Projectiles, pr => pr.id, (pr, go) =>
