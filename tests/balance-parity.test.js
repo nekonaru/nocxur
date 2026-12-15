@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { WEAPONS, ENEMIES } from '../src/data.js';
+import { WEAPONS, ENEMIES, AREAS } from '../src/data.js';
 
 // Guard: Unity BalanceFactory base numbers must mirror src/data.js so the
 // native build plays the same balance as the web build.
@@ -54,5 +54,51 @@ test('unity enemy base stats mirror web data', () => {
     for (const f of ['hp', 'speed', 'damage', 'xp', 'radius']) {
       assert.equal(c[f], e[f], `enemy ${e.id} ${f}: web=${e[f]} unity=${c[f]}`);
     }
+  }
+});
+
+test('unity area scalars and spawn bands mirror web data', () => {
+  const region = cs.slice(cs.indexOf('public static AreaData[] Areas()'), cs.indexOf('public static TrialData[]'));
+  const blocks = region.split(/new AreaData\s*\{/).slice(1);
+  const csAreas = {};
+  for (const block of blocks) {
+    const idm = block.match(/id = "(\w+)"/);
+    if (!idm) continue;
+    const aid = idm[1];
+    const num = (re) => parseFloat(block.match(re)[1]);
+    const bands = [];
+    const bandRe = /Band\(([\d.]+)f, ([\d.]+)f, ([\d.]+)f,([^)]*)\)/g;
+    let bm;
+    while ((bm = bandRe.exec(block)) !== null) {
+      bands.push({
+        from: parseFloat(bm[1]), to: parseFloat(bm[2]), rate: parseFloat(bm[3]),
+        pool: [...bm[4].matchAll(/"(\w+)"/g)].map((x) => x[1]),
+      });
+    }
+    csAreas[aid] = {
+      nightLength: num(/nightLength = ([\d.]+)f/),
+      chestKillEvery: parseInt(block.match(/chestKillEvery = (\d+)/)[1], 10),
+      finalWaveCount: parseInt(block.match(/finalWaveCount = (\d+)/)[1], 10),
+      scalingMul: num(/scalingMul = ([\d.]+)f/),
+      bands,
+    };
+  }
+  const webAreas = Array.isArray(AREAS) ? AREAS : Object.values(AREAS);
+  assert.equal(Object.keys(csAreas).length, webAreas.length, 'area roster sizes differ');
+  for (const a of webAreas) {
+    const c = csAreas[a.id];
+    assert.ok(c, `area ${a.id} missing in Unity BalanceFactory`);
+    for (const f of ['nightLength', 'chestKillEvery', 'finalWaveCount', 'scalingMul']) {
+      assert.equal(c[f], a[f], `area ${a.id} ${f}: web=${a[f]} unity=${c[f]}`);
+    }
+    const wb = a.spawnBands || a.bands || [];
+    assert.equal(c.bands.length, wb.length, `area ${a.id} band count differs`);
+    wb.forEach((w1, j) => {
+      const c1 = c.bands[j];
+      for (const f of ['from', 'to', 'rate']) {
+        assert.equal(c1[f], w1[f], `area ${a.id} band${j} ${f}: web=${w1[f]} unity=${c1[f]}`);
+      }
+      assert.deepEqual(c1.pool, w1.pool, `area ${a.id} band${j} pool differs`);
+    });
   }
 });
