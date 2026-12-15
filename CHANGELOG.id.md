@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.15.0
+
+Perbaikan akurasi README dan tes penjaga tag versi, dirilis sebagai versi 1.15.0.
+
+## Peningkatan
+
+- **Akurasi README.** Jumlah dan daftar senjata, rantai unlock empat area, dan baris penyajian kini sama dengan game yang dirilis dalam kedua bahasa.
+- **Penjaga tag versi.** Tes kini gagal jika tag versi menu web meleset lagi dari versi paket.
+
 ## v1.14.0
 
 Perbaikan tag versi web yang usang dan percikan pickup koin, dirilis sebagai versi 1.14.0.

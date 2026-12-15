@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.15.0
+
+README accuracy fixes and a version tag guard test, shipped as version 1.15.0.
+
+## Improvements
+
+- **README accuracy.** Weapon count and list, the four area unlock chain, and the presentation row now match the shipped game in both languages.
+- **Version tag guard.** A test now fails if the web menu version tag drifts from the package version again.
+
 ## v1.14.0
 
 Stale web version tag fix and a coin pickup sparkle, shipped as version 1.14.0.

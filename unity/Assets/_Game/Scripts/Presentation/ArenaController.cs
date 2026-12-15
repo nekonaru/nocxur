@@ -1216,7 +1216,6 @@ namespace Nocxur.Presentation
                 label.text = t.value;
                 label.color = ColorUtility.TryParseHtmlString(t.color, out var c) ? c : Color.white;
                 label.fontSize = t.color == "#ffd84d" ? 38 : 30;
-                label.fontSize = t.color == "#ffd84d" ? 38 : 30;
                 Vector3 screen = cam.WorldToScreenPoint(ToWorld(t.x, t.y));
                 float rise = (0.7f - t.life) * 40f;
                 label.rectTransform.anchoredPosition = new Vector2(
