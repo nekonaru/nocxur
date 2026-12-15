@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.10.0
+
+Explosion embers, chain lightning sparkles, boss and elite death shake, and larger weapon orbit orbs, shipped as version 1.10.0.
+
+## Improvements
+
+- **Explosion embers.** Explosions now throw element colored ember particles on top of the ring flash.
+- **Chain sparkles.** Chain lightning arcs sparkle at each jump point as they strike.
+- **Death shake.** Boss and elite deaths kick the screen on both builds.
+- **Bigger orbit orbs.** Weapon orbit orbs are larger and ride a wider orbit so they read at a glance.
+
 ## v1.9.0
 
 Element hit sparks, bigger elite and boss death bursts, cast flashes with per element shot sounds, orbiting weapon orbs, ambient motes, and native allocation cuts, shipped as version 1.9.0.

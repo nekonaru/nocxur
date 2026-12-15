@@ -110,6 +110,7 @@ namespace Nocxur.Presentation
         private readonly List<int> scratchGone = new List<int>();
         private readonly HashSet<int> castSeen = new HashSet<int>();
         private readonly HashSet<int> scratchCast = new HashSet<int>();
+        private readonly HashSet<object> fxSeen = new HashSet<object>();
         private float lastShootSoundAt = -10f;
         private float ambientAt;
         private readonly List<GameObject> weaponOrbViews = new List<GameObject>();
@@ -872,15 +873,15 @@ namespace Nocxur.Presentation
                     if (wd != null) el = wd.element;
                 }
                 var col = ElementColor(el);
-                float s = w.evolved ? 0.3f : 0.2f;
+                float s = w.evolved ? 0.36f : 0.26f;
                 if (w.evolved) col = Color.Lerp(col, Color.white, 0.35f);
                 sr.sprite = circleSprite;
                 sr.color = col;
                 sr.sortingOrder = 9;
                 go.transform.localScale = new Vector3(s, s, 1f);
                 float a = Time.time * 1.7f + i * Mathf.PI * 2f / Mathf.Max(1, count);
-                float oy = Mathf.Sin(a) * 0.38f + 0.12f;
-                go.transform.position = playerWorld + new Vector3(Mathf.Cos(a) * 0.55f, oy, 0f);
+                float oy = Mathf.Sin(a) * 0.4f + 0.12f;
+                go.transform.position = playerWorld + new Vector3(Mathf.Cos(a) * 0.6f, oy, 0f);
                 go.SetActive(true);
             }
         }
@@ -1004,11 +1005,13 @@ namespace Nocxur.Presentation
                 {
                     SpawnBurst(deathPos, new Color(1f, 0.85f, 0.3f), 26, 4f);
                     SpawnRing(deathPos, new Color(1f, 0.85f, 0.3f));
+                    shakeMag = Mathf.Min(1f, shakeMag + 0.55f);
                 }
                 else if (prev.elite)
                 {
                     SpawnBurst(deathPos, new Color(0.79f, 0.55f, 1f), 18, 3.4f);
                     SpawnRing(deathPos, new Color(0.79f, 0.55f, 1f));
+                    shakeMag = Mathf.Min(1f, shakeMag + 0.4f);
                 }
                 else
                 {
@@ -1076,6 +1079,26 @@ namespace Nocxur.Presentation
             }
             castSeen.Clear();
             foreach (int pid in scratchCast) castSeen.Add(pid);
+            foreach (var fx in sim.ExplosionFxList)
+            {
+                if (fxSeen.Add(fx))
+                {
+                    SpawnBurst(ToWorld(fx.x, fx.y), ElementColor(fx.element), fx.radius > 120f ? 12 : 7, 2.6f);
+                }
+            }
+            foreach (var fx in sim.ChainFxList)
+            {
+                if (fxSeen.Add(fx))
+                {
+                    var col = ElementColor(fx.element);
+                    int step = Mathf.Max(1, fx.points.Count / 6);
+                    for (int pi = 0; pi < fx.points.Count; pi += step)
+                    {
+                        SpawnBurst(ToWorld(fx.points[pi].x, fx.points[pi].y), col, 1, 1f);
+                    }
+                }
+            }
+            if (fxSeen.Count > 256) fxSeen.Clear();
             for (int i = particles.Count - 1; i >= 0; i--)
             {
                 var pt = particles[i];

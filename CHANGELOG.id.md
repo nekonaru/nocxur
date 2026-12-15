@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.10.0
+
+Bara ledakan, percikan chain lightning, guncangan kematian boss dan elite, dan orb orbit senjata lebih besar, dirilis sebagai versi 1.10.0.
+
+## Peningkatan
+
+- **Bara ledakan.** Ledakan kini melempar partikel bara berwarna elemen di atas kilat ringnya.
+- **Percikan chain.** Busur chain lightning memercik di tiap titik loncatan saat menyambar.
+- **Guncangan kematian.** Kematian boss dan elite mengguncang layar pada kedua build.
+- **Orb orbit lebih besar.** Orb orbit senjata lebih besar dan mengorbit lebih lebar agar mudah terbaca sekilas.
+
 ## v1.9.0
 
 Percikan hit elemen, ledakan kematian elite dan boss lebih besar, flash cast dengan suara tembak per elemen, orb senjata pengorbit, mote ambient, dan pengurangan alokasi native, dirilis sebagai versi 1.9.0.
