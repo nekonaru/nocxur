@@ -1299,6 +1299,9 @@ namespace Nocxur.Presentation
         }
 
         private readonly Dictionary<long, GameObject> decorViews = new Dictionary<long, GameObject>();
+        private readonly HashSet<long> decorWanted = new HashSet<long>();
+        private readonly List<long> decorStale = new List<long>();
+        private readonly List<GameObject> decorPool = new List<GameObject>();
         private Sprite grassSprite;
         private Sprite rockSprite;
         private Sprite flowerSprite;
@@ -1327,7 +1330,8 @@ namespace Nocxur.Presentation
             long cx1 = (long)Math.Floor((sim.PlayerX / Scale + 6f) / cell);
             long cy0 = (long)Math.Floor((sim.PlayerY / Scale - 6f) / cell);
             long cy1 = (long)Math.Floor((sim.PlayerY / Scale + 6f) / cell);
-            var wanted = new HashSet<long>();
+            var wanted = decorWanted;
+            wanted.Clear();
             for (long cx = cx0; cx <= cx1; cx++)
             {
                 for (long cy = cy0; cy <= cy1; cy++)
@@ -1339,9 +1343,18 @@ namespace Nocxur.Presentation
                     wanted.Add(key);
                     if (!decorViews.TryGetValue(key, out var go))
                     {
-                        go = new GameObject("Decor");
-                        go.transform.SetParent(viewRoot, false);
-                        var sr = go.AddComponent<SpriteRenderer>();
+                        if (decorPool.Count > 0)
+                        {
+                            go = decorPool[decorPool.Count - 1];
+                            decorPool.RemoveAt(decorPool.Count - 1);
+                        }
+                        else
+                        {
+                            go = new GameObject("Decor");
+                            go.transform.SetParent(viewRoot, false);
+                            go.AddComponent<SpriteRenderer>();
+                        }
+                        var sr = go.GetComponent<SpriteRenderer>();
                         uint variant = h % 9;
                         if (variant == 0) { sr.sprite = rockSprite; sr.color = new Color(0.8f, 0.8f, 0.85f, 0.9f); }
                         else if (variant == 1) { sr.sprite = flowerSprite; sr.color = Color.white; }
@@ -1353,16 +1366,25 @@ namespace Nocxur.Presentation
                         float oy = ((h >> 16) % 100) / 100f - 0.5f;
                         float sc = 0.85f + ((h >> 24) % 40) / 80f;
                         go.transform.position = new Vector3(cx * cell + ox * cell, cy * cell + oy * cell, 0f);
+                        go.transform.rotation = Quaternion.identity;
                         go.transform.localScale = new Vector3(sc, sc, 1f);
                         if (variant == 4) go.transform.localScale = new Vector3(sc * 0.8f, sc * 1.6f, 1f);
                         if (variant == 5) go.transform.localScale = new Vector3(sc * 1.4f, sc * 1.4f, 1f);
+                        go.SetActive(true);
                         decorViews[key] = go;
                     }
                 }
             }
-            var stale = new List<long>();
+            var stale = decorStale;
+            stale.Clear();
             foreach (var kv in decorViews) if (!wanted.Contains(kv.Key)) stale.Add(kv.Key);
-            foreach (long key in stale) { Destroy(decorViews[key]); decorViews.Remove(key); }
+            foreach (long key in stale)
+            {
+                var oldGo = decorViews[key];
+                oldGo.SetActive(false);
+                decorPool.Add(oldGo);
+                decorViews.Remove(key);
+            }
         }
 
         private Image MakeRadialVignette(Transform parent, Color edgeColor)

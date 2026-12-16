@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.28.0
+
+Daur ulang dekor di native, dirilis sebagai versi 1.28.0.
+
+## Peningkatan
+
+- **Dekor didaur ulang (native).** Ubin dekor tanah kini memakai ulang objek pooled dan set scratch saat bergerak, bukan alokasi dan destroy objek tiap frame.
+
 ## v1.27.0
 
 Penjaga paritas area dan cache renderer ring ledakan, dirilis sebagai versi 1.27.0.

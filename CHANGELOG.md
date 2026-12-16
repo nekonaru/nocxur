@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.28.0
+
+Decor recycling on native, shipped as version 1.28.0.
+
+## Improvements
+
+- **Recycled scenery (native).** Ground decor tiles now reuse pooled objects and scratch sets while moving, instead of allocating and destroying objects every frame.
+
 ## v1.27.0
 
 Area parity guard and cached explosion ring renderers, shipped as version 1.27.0.
