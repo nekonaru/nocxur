@@ -276,10 +276,11 @@ function openCharacterPanel() {
     const button = owned
       ? `<button class="btn small" data-action="selectCharacter" data-id="${c.id}">${T('character')}</button>`
       : `<button class="btn small" data-action="unlockCharacter" data-id="${c.id}" ${canAfford ? '' : 'disabled'}>${T('unlock')}</button>`;
-    return `<div class="rowItem${sel}"><div><b style="color:${c.color}">${c.name}</b> <span class="sub">${T(c.titleKey)}</span>
+    return `<div class="rowItem${sel}"><div><b data-color="${c.color}">${c.name}</b> <span class="sub">${T(c.titleKey)}</span>
       <div class="sub">${T('w_' + c.weapon)} · ${T(c.passiveKey)}</div><div class="sub">${costText}</div></div><div>${button} ${pathButton}</div></div>`;
   }).join('');
   showPanel(panelShell(T('character'), rows));
+  $('panel').querySelectorAll('b[data-color]').forEach((el) => { el.style.color = el.dataset.color; });
 }
 
 function openResearchPanel() {
@@ -521,7 +522,7 @@ function showCards(title, cards, footerHtml) {
   const cardHtml = cards.map((card, i) => {
     const elCol = card.weapon && WEAPONS[card.weapon] ? elementColor(WEAPONS[card.weapon].element) : '';
     return `
-    <button class="choiceCard" data-card="${i}"${elCol ? ` style="border-color:${elCol}"` : ''}>
+    <button class="choiceCard" data-card="${i}"${elCol ? ` data-elcol="${elCol}"` : ''}>
       <div class="cardKind">${card.kind}</div>
       <div class="cardIcon">${cardIconSvg(card)}</div>
       <div class="cardTitle">${cardTitle(card)}</div>
@@ -531,6 +532,7 @@ function showCards(title, cards, footerHtml) {
   wrap.innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${title}</h2><div class="cardsRow">${cardHtml}</div>${footerHtml || ''}</div>`;
   wrap.hidden = false;
   wrap.querySelectorAll('[data-card]').forEach((el) => {
+    if (el.dataset.elcol) el.style.borderColor = el.dataset.elcol;
     el.addEventListener('click', () => {
       sound.click();
       sim.applyChoice(cards[Number(el.dataset.card)]);
@@ -783,10 +785,15 @@ function updateHUD() {
   }
   const icons = $('weaponIcons');
   if (icons) {
-    icons.innerHTML = sim.weapons.map((w) => {
-      const col = elementColor((WEAPONS[w.id] && WEAPONS[w.id].element) || 'light');
-      return `<span class="wChip" style="border-color:${col}"><span class="wIcon">${cardIconSvg({ kind: 'weaponNew', weapon: w.id })}</span>${T('w_' + w.id)} Lv${w.level}${w.evolved ? ' +' : ''}</span>`;
-    }).join('');
+    const sig = lang() + '|' + sim.weapons.map((w) => w.id + ':' + w.level + (w.evolved ? '+' : '')).join(',');
+    if (icons.dataset.sig !== sig) {
+      icons.dataset.sig = sig;
+      icons.innerHTML = sim.weapons.map((w) => {
+        const col = elementColor((WEAPONS[w.id] && WEAPONS[w.id].element) || 'light');
+        return `<span class="wChip" data-elcol="${col}"><span class="wIcon">${cardIconSvg({ kind: 'weaponNew', weapon: w.id })}</span>${T('w_' + w.id)} Lv${w.level}${w.evolved ? ' +' : ''}</span>`;
+      }).join('');
+      icons.querySelectorAll('.wChip[data-elcol]').forEach((el) => { el.style.borderColor = el.dataset.elcol; });
+    }
   }
 }
 

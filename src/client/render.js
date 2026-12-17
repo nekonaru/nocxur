@@ -167,6 +167,7 @@ export class Renderer {
     this.hurtFlash = 0;
     this.prevHpRender = 100;
     this.lastDrawT = 0;
+    this.groundCache = null;
     this.loadCc0();
   }
 
@@ -666,6 +667,47 @@ export class Renderer {
   }
 
   drawGround(ctx, sim, view) {
+    const scale = ctx.getTransform().a || 1;
+    const cw = ctx.canvas.width;
+    const ch = ctx.canvas.height;
+    const margin = 192;
+    let cache = this.groundCache;
+    const covered = cache && cache.areaId === sim.area.id && cache.scale === scale && cache.cw === cw && cache.ch === ch &&
+      view.x >= cache.x0 && view.y >= cache.y0 && view.x + view.w <= cache.x1 && view.y + view.h <= cache.y1;
+    if (!covered) {
+      if (!cache || cache.cw !== cw || cache.ch !== ch) {
+        cache = this.groundCache = { canvas: document.createElement('canvas') };
+        cache.canvas.width = cw + margin * 2;
+        cache.canvas.height = ch + margin * 2;
+        cache.ctx = cache.canvas.getContext('2d');
+      }
+      cache.areaId = sim.area.id;
+      cache.scale = scale;
+      cache.cw = cw;
+      cache.ch = ch;
+      cache.x0 = view.x - margin / scale;
+      cache.y0 = view.y - margin / scale;
+      cache.x1 = cache.x0 + cw / scale + (margin * 2) / scale;
+      cache.y1 = cache.y0 + ch / scale + (margin * 2) / scale;
+      const cctx = cache.ctx;
+      cctx.setTransform(1, 0, 0, 1, 0, 0);
+      cctx.clearRect(0, 0, cache.canvas.width, cache.canvas.height);
+      cctx.setTransform(scale, 0, 0, scale, -cache.x0 * scale, -cache.y0 * scale);
+      this.paintGround(cctx, sim, { x: cache.x0, y: cache.y0, w: cache.x1 - cache.x0, h: cache.y1 - cache.y0 });
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(cache.canvas, Math.round((cache.x0 - view.x) * scale), Math.round((cache.y0 - view.y) * scale));
+    ctx.restore();
+    // darkness vignette at world edge of view: night fog ring far from player
+    const grad = ctx.createRadialGradient(sim.player.x, sim.player.y, 260, sim.player.x, sim.player.y, 620);
+    grad.addColorStop(0, 'rgba(5,4,16,0)');
+    grad.addColorStop(1, 'rgba(5,4,16,0.55)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(view.x, view.y, view.w, view.h);
+  }
+
+  paintGround(ctx, sim, view) {
     const tile = 64;
     const x0 = Math.floor(view.x / tile) * tile;
     const y0 = Math.floor(view.y / tile) * tile;
@@ -750,12 +792,6 @@ export class Renderer {
         }
       }
     }
-    // darkness vignette at world edge of view: night fog ring far from player
-    const grad = ctx.createRadialGradient(sim.player.x, sim.player.y, 260, sim.player.x, sim.player.y, 620);
-    grad.addColorStop(0, 'rgba(5,4,16,0)');
-    grad.addColorStop(1, 'rgba(5,4,16,0.55)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(view.x, view.y, view.w, view.h);
   }
 
   drawDrop(ctx, sim, d) {
@@ -836,6 +872,8 @@ export class Renderer {
       eliteTank: ['#c9a06a', 3, 'horns'], eliteBatQueen: ['#e08fff', 1, 'wings'], boss: ['#ffd84d', 3, 'horns'],
     };
     const spec = STICK[e.type] || STICK.shadow;
+    const seenT = this.seenAt.get(e.id) ?? sim.time;
+    const spawnScale = Math.min(1, Math.max(0.05, (sim.time - seenT) * 4));
     const figH = Math.max(26, Math.min(160, (e.type === 'boss' ? 150 : 52 * (e.radius / 13)) * spawnScale * (e.elite ? 1.35 : 1)));
     ctx.fillStyle = 'rgba(0,0,0,0.32)';
     ctx.beginPath();
