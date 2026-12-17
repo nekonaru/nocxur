@@ -242,6 +242,7 @@ namespace Nocxur.Sim
 
         private int idSeq = 1;
         private float spawnTimer;
+        private float xpSpawnTimer = 20f;
         private float statusTick;
         private bool merchantSpawned, blessingSpawned, fogSpawned, meteorRainSpawned;
         public readonly HashSet<string> elitesSpawned = new HashSet<string>();
@@ -262,7 +263,7 @@ namespace Nocxur.Sim
             dashCdMulEffective = Character.dashCdMul * (characterId == "sefa" ? (float)Math.Pow(0.9, classPathTier) : 1f);
             XpNext = StatRules.XpForLevel(1);
             float hpMul = Trial.playerHpMul > 0 ? Trial.playerHpMul : 1f;
-            PlayerHp = (100f + Character.maxHpMod) * hpMul;
+            PlayerHp = (110f + Character.maxHpMod) * hpMul;
             Weapons.Add(new OwnedWeapon { id = Character.weaponId, level = 1, timer = 0.2f });
             foreach (var key in new[] { "maxHp", "damageMul", "magnetMul", "luck", "speedMul", "armor", "regen", "durationMul" })
                 MetaMods[key] = 0f;
@@ -326,7 +327,7 @@ namespace Nocxur.Sim
             if (HasRelic("glassCannon")) hpMul *= Math.Max(0.4f, 1f - 0.1f * RelicMul("glassCannon"));
             return new PlayerStats
             {
-                maxHp = (100f + Character.maxHpMod + maxHpAdd) * hpMul,
+                maxHp = (110f + Character.maxHpMod + maxHpAdd) * hpMul,
                 speed = 168f * Character.speedMul * speedMul * (BuffSpeed > 0 ? 1.25f : 1f),
                 magnet = 72f * magnetMul,
                 damageMul = damageMul * (BuffDamage > 0 ? 1.3f : 1f),
@@ -500,6 +501,19 @@ namespace Nocxur.Sim
                 float rate = band.rate * (Trial.spawnMul > 0 ? Trial.spawnMul : 1f) * (FogTimer > 0f ? 0.85f : 1f);
                 spawnTimer = 1f / Math.Max(0.1f, rate);
                 SpawnEnemy(Rng.Pick(band.pool));
+            }
+
+            // Ambient xp drops so leveling does not depend only on kills
+            xpSpawnTimer -= dt;
+            if (xpSpawnTimer <= 0f)
+            {
+                xpSpawnTimer = Rng.Range(14f, 22f);
+                float ang = Rng.Range(0f, 6.2831853f);
+                float dist = Rng.Range(180f, 360f);
+                float gx = PlayerX + (float)Math.Cos(ang) * dist;
+                float gy = PlayerY + (float)Math.Sin(ang) * dist;
+                Gems.Add(new Gem { id = NextId(), x = gx, y = gy, value = 5, life = 120f });
+                if (Rng.Chance(0.3f)) ManaBalls.Add(new ManaBall { id = NextId(), x = gx + 24f, y = gy + 12f, value = 5f, radius = 14f, life = 120f });
             }
 
             float mx = input.moveX, my = input.moveY;

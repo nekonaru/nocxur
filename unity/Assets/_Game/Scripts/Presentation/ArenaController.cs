@@ -455,24 +455,24 @@ namespace Nocxur.Presentation
                     float top = v00 + (v10 - v00) * fx;
                     float bottom = v01 + (v11 - v01) * fx;
                     float blotch = top + (bottom - top) * fy;
-                    float fine = 0.96f + rng.Next() * 0.08f;
-                    float shade = (0.82f + blotch * 0.36f) * fine;
+                    float fine = 0.98f + rng.Next() * 0.04f;
+                    float shade = (0.88f + blotch * 0.24f) * fine;
                     tex.SetPixel(x, y, new Color(baseColor.r * shade, baseColor.g * shade, baseColor.b * shade, 1f));
                 }
             }
-            for (int i = 0; i < 2600; i++)
+            for (int i = 0; i < 1300; i++)
             {
                 int x = rng.Range(0, 256);
                 int y = rng.Range(0, 256);
                 Color c = tex.GetPixel(x, y);
                 float speck = rng.Next();
                 Color target = speck < 0.5f ? Color.black : new Color(0.75f, 0.7f, 0.58f);
-                Plot(x, y, Color.Lerp(c, target, 0.6f));
-                if (rng.Chance(0.3f)) Plot(x + 1, y, Color.Lerp(c, target, 0.4f));
+                Plot(x, y, Color.Lerp(c, target, 0.35f));
+                if (rng.Chance(0.3f)) Plot(x + 1, y, Color.Lerp(c, target, 0.25f));
             }
             if (!ruin && SessionConfig.AreaId != "kawahBara")
             {
-                for (int i = 0; i < 110; i++)
+                for (int i = 0; i < 60; i++)
                 {
                     int x = rng.Range(1, 254);
                     int y = rng.Range(1, 254);
@@ -482,7 +482,7 @@ namespace Nocxur.Presentation
                     Plot(x + 1, y, grass);
                 }
             }
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < 32; i++)
             {
                 int x = rng.Range(1, 254);
                 int y = rng.Range(1, 254);
@@ -1339,7 +1339,7 @@ namespace Nocxur.Presentation
                     long key = (cx << 32) ^ (cy & 0xffffffffL);
                     uint h = (uint)(cx * 374761393L + cy * 668265263L);
                     h = (h ^ (h >> 13)) * 1274126177u;
-                    if (h % 2 != 0) continue;
+                    if (h % 4 != 0) continue;
                     wanted.Add(key);
                     if (!decorViews.TryGetValue(key, out var go))
                     {
@@ -1360,7 +1360,7 @@ namespace Nocxur.Presentation
                         else if (variant == 1) { sr.sprite = flowerSprite; sr.color = Color.white; }
                         else if (variant == 4) { sr.sprite = lanternSprite; sr.color = Color.white; }
                         else if (variant == 5) { sr.sprite = crystalSprite; sr.color = new Color(0.8f, 1f, 1f, 0.95f); }
-                        else { sr.sprite = grassSprite; sr.color = new Color(0.55f, 0.75f, 0.55f, 0.85f); }
+                        else { sr.sprite = grassSprite; sr.color = new Color(0.55f, 0.75f, 0.55f, 0.6f); }
                         sr.sortingOrder = 0;
                         float ox = ((h >> 8) % 100) / 100f - 0.5f;
                         float oy = ((h >> 16) % 100) / 100f - 0.5f;

@@ -31,14 +31,14 @@ namespace Nocxur.Data
             return new[]
             {
                 E("shadow", 10, 160f, 5f, 1, 13f, EnemyBehavior.Chase),
-                E("bat", 6, 300f, 4f, 1, 11f, EnemyBehavior.Zigzag),
+                E("bat", 6, 260f, 4f, 1, 11f, EnemyBehavior.Zigzag),
                 E("golem", 60, 90f, 12f, 4, 22f, EnemyBehavior.Chase),
                 E("archer", 14, 120f, 6f, 3, 13f, EnemyBehavior.Ranged, 300f, 3f),
                 E("charger", 18, 140f, 15f, 3, 15f, EnemyBehavior.Charger),
-                E("bomber", 14, 220f, 18f, 2, 14f, EnemyBehavior.Chase),
+                E("bomber", 14, 200f, 18f, 2, 14f, EnemyBehavior.Chase),
                 E("brute", 220, 70f, 20f, 6, 26f, EnemyBehavior.Chase, 0f, 0f, false, null, 3f),
                 E("spitter", 20, 110f, 10f, 3, 13f, EnemyBehavior.Ranged, 340f, 3.4f),
-                E("wisp", 10, 250f, 8f, 3, 11f, EnemyBehavior.Weave),
+                E("wisp", 10, 230f, 8f, 3, 11f, EnemyBehavior.Weave),
                 E("splitter", 34, 105f, 10f, 2, 18f, EnemyBehavior.Chase),
                 E("necromancer", 30, 95f, 9f, 5, 15f, EnemyBehavior.Ranged, 320f, 3.2f),
                 E("eliteCharger", 400, 140f, 20f, 0, 30f, EnemyBehavior.Charger, 0f, 0f, true, "elite_ashKnight"),
@@ -51,8 +51,8 @@ namespace Nocxur.Data
 
         public static void ScaleEnemy(EnemyData baseData, float minute, float areaMul, out float hp, out float damage)
         {
-            hp = baseData.hp * (1f + 0.12f * minute) * areaMul;
-            damage = baseData.damage * (1f + 0.08f * minute) * areaMul;
+            hp = baseData.hp * (1f + 0.10f * minute) * areaMul;
+            damage = baseData.damage * (1f + 0.05f * minute) * areaMul;
         }
 
         private static WeaponData W(string id, ElementId element, WeaponForm form, float damage, float cooldown, int count, int pierce, float area, string paired)
@@ -179,11 +179,11 @@ namespace Nocxur.Data
                     groundA = new Color(0.086f, 0.125f, 0.18f), groundB = new Color(0.063f, 0.094f, 0.141f),
                     bands = new[]
                     {
-                        Band(0f, 60f, 2f, "shadow"),
-                        Band(60f, 180f, 4.5f, "shadow", "bat"),
-                        Band(180f, 300f, 7.5f, "shadow", "bat", "golem", "archer"),
-                        Band(300f, 480f, 11f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
-                        Band(480f, 600f, 16f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(0f, 60f, 1.6f, "shadow"),
+                        Band(60f, 180f, 3.6f, "shadow", "bat"),
+                        Band(180f, 300f, 6f, "shadow", "bat", "golem", "archer"),
+                        Band(300f, 480f, 8.8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(480f, 600f, 12.8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                     },
                 },
                 new AreaData
@@ -192,10 +192,10 @@ namespace Nocxur.Data
                     groundA = new Color(0.141f, 0.102f, 0.2f), groundB = new Color(0.102f, 0.071f, 0.149f),
                     bands = new[]
                     {
-                        Band(0f, 120f, 4f, "shadow", "bat", "charger"),
-                        Band(120f, 300f, 8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
-                        Band(300f, 480f, 12f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
-                        Band(480f, 600f, 18f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(0f, 120f, 3.2f, "shadow", "bat", "charger"),
+                        Band(120f, 300f, 6.4f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(300f, 480f, 9.6f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(480f, 600f, 14.4f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                     },
                 },
                 new AreaData
@@ -204,10 +204,10 @@ namespace Nocxur.Data
                     groundA = new Color(0.07f, 0.14f, 0.17f), groundB = new Color(0.05f, 0.1f, 0.125f),
                     bands = new[]
                     {
-                        Band(0f, 120f, 5f, "shadow", "bat", "splitter", "necromancer"),
-                        Band(120f, 300f, 9f, "shadow", "bat", "splitter", "golem", "archer", "charger"),
-                        Band(300f, 480f, 13f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
-                        Band(480f, 600f, 19f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
+                        Band(0f, 120f, 4f, "shadow", "bat", "splitter", "necromancer"),
+                        Band(120f, 300f, 7.2f, "shadow", "bat", "splitter", "golem", "archer", "charger"),
+                        Band(300f, 480f, 10.4f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
+                        Band(480f, 600f, 15.2f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
                     },
                 },
                 new AreaData
@@ -216,10 +216,10 @@ namespace Nocxur.Data
                     groundA = new Color(0.17f, 0.09f, 0.06f), groundB = new Color(0.11f, 0.06f, 0.04f),
                     bands = new[]
                     {
-                        Band(0f, 120f, 6f, "shadow", "bat", "charger", "bomber"),
-                        Band(120f, 300f, 10f, "shadow", "golem", "charger", "bomber", "splitter", "necromancer"),
-                        Band(300f, 480f, 14f, "shadow", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
-                        Band(480f, 600f, 21f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(0f, 120f, 4.8f, "shadow", "bat", "charger", "bomber"),
+                        Band(120f, 300f, 8f, "shadow", "golem", "charger", "bomber", "splitter", "necromancer"),
+                        Band(300f, 480f, 11.2f, "shadow", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
+                        Band(480f, 600f, 16.8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                     },
                 },
             };
