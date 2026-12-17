@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v1.30.0
+
+XP ambient, kurva kesulitan yang lebih ramah dan tekstur tanah yang lebih tenang, dirilis sebagai versi 1.30.0.
+
+## Fitur baru
+
+- **XP ambient (web dan native).** Gem, dan sesekali bola mana, kini muncul sendiri di dekat player setiap beberapa detik, jadi naik level tidak lagi hanya bergantung pada kill.
+
+## Peningkatan
+
+- **Kurva kesulitan lebih ramah.** Damage musuh tumbuh 0.05 per menit, bukan 0.08, dan HP musuh tumbuh 0.10, bukan 0.12, jadi gelombang akhir tidak terlalu brutal.
+- **Spawn lebih ringan.** Setiap area memunculkan 20% lebih sedikit musuh per detik, layar tetap terbaca.
+- **Musuh cepat lebih tenang.** Bat, wisp dan bomber bergerak lebih lambat, lebih mudah dihindari.
+- **Awal lebih kuat.** Base HP player naik dari 100 ke 110.
+- **Tekstur tanah lebih tenang (web dan native).** Lebih sedikit speckle, titik dan dekorasi dengan kontras lebih rendah, player dan musuh menonjol jelas.
+
 ## v1.29.0
 
 Cache render ground dan dua perbaikan render web, dirilis sebagai versi 1.29.0.

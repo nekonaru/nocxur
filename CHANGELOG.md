@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v1.30.0
+
+Ambient xp drops, a friendlier difficulty curve and a calmer ground texture, shipped as version 1.30.0.
+
+## New features
+
+- **Ambient xp drops (web and native).** Gems, and sometimes a mana orb, now appear near the player every few seconds on their own, so leveling no longer depends only on kills.
+
+## Improvements
+
+- **Friendlier difficulty curve.** Enemy damage grows 0.05 per minute instead of 0.08 and enemy hp grows 0.10 instead of 0.12, so late waves hit less brutally.
+- **Lighter spawns.** Every area spawns 20% fewer enemies per second, so the screen stays readable.
+- **Calmer fast enemies.** Bat, wisp and bomber move slower, making them easier to dodge.
+- **Tougher start.** Base player hp rises from 100 to 110.
+- **Calmer ground texture (web and native).** Fewer speckles, dots and decorations with lower contrast, so the player and enemies stand out clearly.
+
 ## v1.29.0
 
 Cached ground rendering and two web render fixes, shipped as version 1.29.0.
