@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.29.0
+
+Cache render ground dan dua perbaikan render web, dirilis sebagai versi 1.29.0.
+
+## Peningkatan
+
+- **Layer ground ter-cache (web).** Ground prosedural kini digambar sekali ke layer offscreen lalu di-blit tiap frame, bukan menggambar ulang setiap tile, titik dan dekorasi tiap frame. Repaint hanya terjadi saat view keluar dari area cache atau area berganti.
+- **HUD chip senjata stabil (web).** Baris chip senjata hanya dibangun ulang saat senjata bertambah, naik level atau berevolusi, bukan tiap frame.
+
+## Perbaikan bug
+
+- **Crash render musuh (web).** Menggambar musuh melempar `spawnScale is not defined`, sehingga canvas arena kosong. Skala pop-in spawn dipulihkan, musuh kembali tampil.
+- **Inline style diblokir (web).** Warna dinamis pada chip senjata, kartu pilihan dan baris karakter dipasang sebagai inline style yang diblokir Content Security Policy halaman. Kini dipasang lewat CSSOM, warna tampil dan console bersih.
+
 ## v1.28.0
 
 Daur ulang dekor di native, dirilis sebagai versi 1.28.0.

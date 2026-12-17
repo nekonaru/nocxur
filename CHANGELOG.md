@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.29.0
+
+Cached ground rendering and two web render fixes, shipped as version 1.29.0.
+
+## Improvements
+
+- **Cached ground layer (web).** The procedural ground is now painted once into an offscreen layer and blitted each frame, instead of redrawing every tile, dot and decoration every frame. Repaints only happen when the view leaves the cached region or the area changes.
+- **Stable weapon chip HUD (web).** The weapon chip row is only rebuilt when a weapon is added, levels up or evolves, instead of every frame.
+
+## Bug fixes
+
+- **Enemy rendering crash (web).** Drawing an enemy threw `spawnScale is not defined`, which left the arena canvas blank. The spawn pop-in scale is back, so enemies render again.
+- **Blocked inline styles (web).** Dynamic colors on weapon chips, choice cards and character rows were set as inline styles, which the page Content Security Policy blocks. They are now applied through the CSSOM, so the colors show and the console stays clean.
+
 ## v1.28.0
 
 Decor recycling on native, shipped as version 1.28.0.
