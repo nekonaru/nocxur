@@ -72,8 +72,8 @@ export class Sim {
     const mods = this.character.mods;
     this.player = {
       x: 0, y: 0, vx: 0, vy: 0, radius: 16,
-      maxHp: 100 + (mods.maxHp || 0),
-      hp: 100 + (mods.maxHp || 0),
+      maxHp: 110 + (mods.maxHp || 0),
+      hp: 110 + (mods.maxHp || 0),
       baseSpeed: 168 * (this.trial.playerHpMul ? 1 : 1) * (mods.speed || 1),
       armorBase: mods.armor || 0,
       dashCdMul: (mods.dashCdMul || 1) * (characterId === 'sefa' ? Math.pow(0.9, this.classPathTier) : 1),
@@ -105,6 +105,7 @@ export class Sim {
     this.texts = [];
     this.hazards = []; // boss meteor telegraph zones
     this.spawnTimer = 0;
+    this.xpSpawnTimer = 20;
     this.statusTick = 0;
     this.idSeq = 1;
     this.bookSeen = new Set(['lightArrow']);
@@ -317,6 +318,18 @@ export class Sim {
       const rate = band.rate * (this.trial.spawnMul || 1) * (this.fogTimer > 0 ? 0.85 : 1);
       this.spawnTimer = 1 / Math.max(0.1, rate);
       this.spawnEnemy(this.rng.pick(band.pool));
+    }
+
+    // Ambient xp drops so leveling does not depend only on kills
+    this.xpSpawnTimer -= dt;
+    if (this.xpSpawnTimer <= 0) {
+      this.xpSpawnTimer = this.rng.range(14, 22);
+      const ang = this.rng.range(0, Math.PI * 2);
+      const dist = this.rng.range(180, 360);
+      const gx = p.x + Math.cos(ang) * dist;
+      const gy = p.y + Math.sin(ang) * dist;
+      this.gems.push({ id: this.nextId(), x: gx, y: gy, value: 5, radius: 10, life: 120 });
+      if (this.rng.chance(0.3)) this.manaBalls.push({ id: this.nextId(), x: gx + 24, y: gy + 12, value: 5, radius: 14, life: 120 });
     }
 
     // Player movement

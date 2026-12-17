@@ -716,24 +716,24 @@ export class Renderer {
         const h = hash2(x / tile, y / tile);
         ctx.fillStyle = h % 3 === 0 ? sim.area.groundB : sim.area.groundA;
         ctx.fillRect(x, y, tile, tile);
-        if (h % 4 === 1) { ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(x, y, tile, tile); }
-        else if (h % 9 === 0) { ctx.fillStyle = 'rgba(255,230,180,0.07)'; ctx.fillRect(x, y, tile, tile); }
-        for (let dot = 0; dot < 4; dot++) {
+        if (h % 6 === 1) { ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(x, y, tile, tile); }
+        else if (h % 13 === 0) { ctx.fillStyle = 'rgba(255,230,180,0.04)'; ctx.fillRect(x, y, tile, tile); }
+        for (let dot = 0; dot < 2; dot++) {
           const dx = x + ((h >> (dot * 3)) % 52) + 6;
           const dy = y + ((h >> (dot * 5 + 1)) % 52) + 6;
-          ctx.fillStyle = dot % 2 === 0 ? 'rgba(0,0,0,0.20)' : 'rgba(255,235,190,0.13)';
+          ctx.fillStyle = dot % 2 === 0 ? 'rgba(0,0,0,0.10)' : 'rgba(255,235,190,0.07)';
           ctx.fillRect(dx, dy, 3, 3);
         }
-        if (h % 11 === 0) {
-          ctx.fillStyle = 'rgba(94,230,230,0.25)';
+        if (h % 19 === 0) {
+          ctx.fillStyle = 'rgba(94,230,230,0.15)';
           ctx.fillRect(x + 18, y + 22, 5, 5);
         }
-        if (h % 7 === 0) {
-          ctx.fillStyle = 'rgba(246,196,83,0.20)';
+        if (h % 11 === 0) {
+          ctx.fillStyle = 'rgba(246,196,83,0.12)';
           ctx.fillRect(x + 40, y + 44, 4, 4);
         }
-        if (h % 5 === 0 && sim.area.id !== 'kawahBara') {
-          ctx.fillStyle = 'rgba(74,140,84,0.8)';
+        if (h % 8 === 0 && sim.area.id !== 'kawahBara') {
+          ctx.fillStyle = 'rgba(74,140,84,0.55)';
           const gx = x + 14 + (h % 29);
           const gy = y + 30 + (h % 23);
           for (let blade = -1; blade <= 1; blade++) {
@@ -744,7 +744,7 @@ export class Renderer {
             ctx.fill();
           }
         }
-        if (h % 6 === 2) {
+        if (h % 10 === 2) {
           const rx = x + 12 + (h % 30);
           const ry = y + 36 + (h % 18);
           ctx.fillStyle = '#8a8fa3';
@@ -753,7 +753,7 @@ export class Renderer {
           ctx.fillStyle = 'rgba(255,255,255,0.35)';
           ctx.fillRect(rx + 3, ry - 4, 9, 2);
         }
-        if (h % 8 === 3) {
+        if (h % 14 === 3) {
           const fx3 = x + 16 + (h % 26);
           const fy3 = y + 34 + (h % 16);
           ctx.strokeStyle = '#3d7a44'; ctx.lineWidth = 2;
@@ -764,7 +764,7 @@ export class Renderer {
           ctx.fillStyle = '#ffd84d';
           ctx.fillRect(fx3 - 1, fy3 - 11, 3, 3);
         }
-        if (h % 9 === 4) {
+        if (h % 16 === 4) {
           const lx = x + 20 + (h % 24);
           const ly = y + 40 + (h % 14);
           ctx.fillStyle = 'rgba(255,190,80,0.16)';
@@ -775,7 +775,7 @@ export class Renderer {
           ctx.fillStyle = '#ffd84d';
           ctx.fillRect(lx - 4, ly - 27, 8, 4);
         }
-        if (h % 7 === 5) {
+        if (h % 13 === 5) {
           const cx3 = x + 18 + (h % 26);
           const cy3 = y + 38 + (h % 16);
           ctx.fillStyle = '#5ee6e6';

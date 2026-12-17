@@ -35,8 +35,20 @@ test('armor damage formula floors at 1', () => {
 test('enemy stats scale with time', () => {
   const at0 = scaledEnemyStats('shadow', 0, 1);
   const at5 = scaledEnemyStats('shadow', 5, 1);
-  assert.ok(Math.abs(at5.hp - at0.hp * 1.6) < 0.001);
-  assert.ok(Math.abs(at5.damage - at0.damage * 1.4) < 0.001);
+  assert.ok(Math.abs(at5.hp - at0.hp * 1.5) < 0.001);
+  assert.ok(Math.abs(at5.damage - at0.damage * 1.25) < 0.001);
+});
+
+test('ambient xp gems spawn over time without kills', () => {
+  const sim = new Sim({ seed: 3 });
+  sim.enemies.length = 0;
+  for (const w of sim.weapons) w.timer = 999;
+  sim.xpSpawnTimer = 0.01;
+  const before = sim.gems.length;
+  sim.update(1 / 60, {});
+  assert.equal(sim.gems.length, before + 1);
+  assert.equal(sim.gems[sim.gems.length - 1].value, 5);
+  assert.ok(sim.xpSpawnTimer > 10);
 });
 
 test('simulation spawns enemies and respects the enemy cap', () => {

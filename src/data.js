@@ -75,14 +75,14 @@ export const CHARACTERS = {
 
 export const ENEMIES = {
   shadow: { id: 'shadow', hp: 10, speed: 160, damage: 5, xp: 1, radius: 13, behavior: 'chase' },
-  bat: { id: 'bat', hp: 6, speed: 300, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
+  bat: { id: 'bat', hp: 6, speed: 260, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
   golem: { id: 'golem', hp: 60, speed: 90, damage: 12, xp: 4, radius: 22, behavior: 'chase' },
   archer: { id: 'archer', hp: 14, speed: 120, damage: 6, xp: 3, radius: 13, behavior: 'ranged', range: 300, shootCd: 3 },
   charger: { id: 'charger', hp: 18, speed: 140, damage: 15, xp: 3, radius: 15, behavior: 'charger' },
-  bomber: { id: 'bomber', hp: 14, speed: 220, damage: 18, xp: 2, radius: 14, behavior: 'chase' },
+  bomber: { id: 'bomber', hp: 14, speed: 200, damage: 18, xp: 2, radius: 14, behavior: 'chase' },
   brute: { id: 'brute', hp: 220, speed: 70, damage: 20, xp: 6, radius: 26, behavior: 'chase', armor: 3 },
   spitter: { id: 'spitter', hp: 20, speed: 110, damage: 10, xp: 3, radius: 13, behavior: 'ranged', range: 340, shootCd: 3.4 },
-  wisp: { id: 'wisp', hp: 10, speed: 250, damage: 8, xp: 3, radius: 11, behavior: 'weave' },
+  wisp: { id: 'wisp', hp: 10, speed: 230, damage: 8, xp: 3, radius: 11, behavior: 'weave' },
   splitter: { id: 'splitter', hp: 34, speed: 105, damage: 10, xp: 2, radius: 18, behavior: 'chase' },
   necromancer: { id: 'necromancer', hp: 30, speed: 95, damage: 9, xp: 5, radius: 15, behavior: 'ranged', range: 320, shootCd: 3.2, summonEvery: 7 },
   eliteCharger: { id: 'eliteCharger', hp: 400, speed: 140, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },
@@ -96,8 +96,8 @@ export function scaledEnemyStats(typeId, minute, areaMul = 1) {
   const base = ENEMIES[typeId];
   return {
     ...base,
-    hp: base.hp * (1 + 0.12 * minute) * areaMul,
-    damage: base.damage * (1 + 0.08 * minute) * areaMul,
+    hp: base.hp * (1 + 0.10 * minute) * areaMul,
+    damage: base.damage * (1 + 0.05 * minute) * areaMul,
   };
 }
 
@@ -281,11 +281,11 @@ export const AREAS = {
     groundA: '#16202e',
     groundB: '#101826',
     spawnBands: [
-      { from: 0, to: 60, rate: 2, pool: ['shadow'] },
-      { from: 60, to: 180, rate: 4.5, pool: ['shadow', 'bat'] },
-      { from: 180, to: 300, rate: 7.5, pool: ['shadow', 'bat', 'golem', 'archer'] },
-      { from: 300, to: 480, rate: 11, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
-      { from: 480, to: 600, rate: 16, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 0, to: 60, rate: 1.6, pool: ['shadow'] },
+      { from: 60, to: 180, rate: 3.6, pool: ['shadow', 'bat'] },
+      { from: 180, to: 300, rate: 6, pool: ['shadow', 'bat', 'golem', 'archer'] },
+      { from: 300, to: 480, rate: 8.8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 480, to: 600, rate: 12.8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
     ],
   },
   reruntuhanKristal: {
@@ -298,10 +298,10 @@ export const AREAS = {
     groundA: '#241a33',
     groundB: '#1a1226',
     spawnBands: [
-      { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'charger'] },
-      { from: 120, to: 300, rate: 8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
-      { from: 300, to: 480, rate: 12, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
-      { from: 480, to: 600, rate: 18, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 0, to: 120, rate: 3.2, pool: ['shadow', 'bat', 'charger'] },
+      { from: 120, to: 300, rate: 6.4, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 300, to: 480, rate: 9.6, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 480, to: 600, rate: 14.4, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
     ],
   },
   danauCermin: {
@@ -314,10 +314,10 @@ export const AREAS = {
     groundA: '#12242c',
     groundB: '#0d1a20',
     spawnBands: [
-      { from: 0, to: 120, rate: 5, pool: ['shadow', 'bat', 'splitter', 'necromancer'] },
-      { from: 120, to: 300, rate: 9, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger'] },
-      { from: 300, to: 480, rate: 13, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
-      { from: 480, to: 600, rate: 19, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
+      { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'splitter', 'necromancer'] },
+      { from: 120, to: 300, rate: 7.2, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger'] },
+      { from: 300, to: 480, rate: 10.4, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
+      { from: 480, to: 600, rate: 15.2, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
     ],
   },
   kawahBara: {
@@ -330,10 +330,10 @@ export const AREAS = {
     groundA: '#2b1610',
     groundB: '#1d0f0b',
     spawnBands: [
-      { from: 0, to: 120, rate: 6, pool: ['shadow', 'bat', 'charger', 'bomber'] },
-      { from: 120, to: 300, rate: 10, pool: ['shadow', 'golem', 'charger', 'bomber', 'splitter', 'necromancer'] },
-      { from: 300, to: 480, rate: 14, pool: ['shadow', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
-      { from: 480, to: 600, rate: 21, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 0, to: 120, rate: 4.8, pool: ['shadow', 'bat', 'charger', 'bomber'] },
+      { from: 120, to: 300, rate: 8, pool: ['shadow', 'golem', 'charger', 'bomber', 'splitter', 'necromancer'] },
+      { from: 300, to: 480, rate: 11.2, pool: ['shadow', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
+      { from: 480, to: 600, rate: 16.8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
     ],
   },
 };
