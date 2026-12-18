@@ -75,7 +75,7 @@ MonoBehaviour:
     nameKey: 
   - id: bomber
     hp: 14
-    speed: 220
+    speed: 200
     damage: 18
     xp: 2
     radius: 14
@@ -772,18 +772,18 @@ MonoBehaviour:
     bands:
     - from: 0
       to: 60
-      rate: 2
+      rate: 1.6
       pool:
       - shadow
     - from: 60
       to: 180
-      rate: 4.5
+      rate: 3.6
       pool:
       - shadow
       - bat
     - from: 180
       to: 300
-      rate: 7.5
+      rate: 6
       pool:
       - shadow
       - bat
@@ -791,7 +791,7 @@ MonoBehaviour:
       - archer
     - from: 300
       to: 480
-      rate: 11
+      rate: 8.8
       pool:
       - shadow
       - bat
@@ -806,7 +806,7 @@ MonoBehaviour:
       - necromancer
     - from: 480
       to: 600
-      rate: 16
+      rate: 12.8
       pool:
       - shadow
       - bat
@@ -830,14 +830,14 @@ MonoBehaviour:
     bands:
     - from: 0
       to: 120
-      rate: 4
+      rate: 3.2
       pool:
       - shadow
       - bat
       - charger
     - from: 120
       to: 300
-      rate: 8
+      rate: 6.4
       pool:
       - shadow
       - bat
@@ -852,7 +852,7 @@ MonoBehaviour:
       - necromancer
     - from: 300
       to: 480
-      rate: 12
+      rate: 9.6
       pool:
       - shadow
       - bat
@@ -867,7 +867,7 @@ MonoBehaviour:
       - necromancer
     - from: 480
       to: 600
-      rate: 18
+      rate: 14.4
       pool:
       - shadow
       - bat
@@ -891,7 +891,7 @@ MonoBehaviour:
     bands:
     - from: 0
       to: 120
-      rate: 5
+      rate: 4
       pool:
       - shadow
       - bat
@@ -899,7 +899,7 @@ MonoBehaviour:
       - necromancer
     - from: 120
       to: 300
-      rate: 9
+      rate: 7.2
       pool:
       - shadow
       - bat
@@ -909,7 +909,7 @@ MonoBehaviour:
       - charger
     - from: 300
       to: 480
-      rate: 13
+      rate: 10.4
       pool:
       - shadow
       - bat
@@ -923,7 +923,7 @@ MonoBehaviour:
       - wisp
     - from: 480
       to: 600
-      rate: 19
+      rate: 15.2
       pool:
       - shadow
       - bat
@@ -946,7 +946,7 @@ MonoBehaviour:
     bands:
     - from: 0
       to: 120
-      rate: 6
+      rate: 4.8
       pool:
       - shadow
       - bat
@@ -954,7 +954,7 @@ MonoBehaviour:
       - bomber
     - from: 120
       to: 300
-      rate: 10
+      rate: 8
       pool:
       - shadow
       - golem
@@ -964,7 +964,7 @@ MonoBehaviour:
       - necromancer
     - from: 300
       to: 480
-      rate: 14
+      rate: 11.2
       pool:
       - shadow
       - golem
@@ -978,7 +978,7 @@ MonoBehaviour:
       - necromancer
     - from: 480
       to: 600
-      rate: 21
+      rate: 16.8
       pool:
       - shadow
       - bat
