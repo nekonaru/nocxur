@@ -143,6 +143,16 @@ function hash2(x, y) {
   return h;
 }
 
+const STICK_FIG = {
+  shadow: ['#b8a6ff', 1, ''], bat: ['#9a7bff', 1, 'wings'], wisp: ['#7ad7ff', 1, 'wings'],
+  golem: ['#c9a06a', 2, 'horns'], splitter: ['#8fe08f', 2, 'horns'], brute: ['#d8b06a', 2, 'horns'],
+  archer: ['#8fd8a6', 1, 'bow'], charger: ['#ff9a7a', 1, 'horns'], bomber: ['#ffb35e', 1, 'belly'],
+  spitter: ['#a6e08f', 1, 'longneck'], necromancer: ['#b78cff', 1, 'orb'], eliteCharger: ['#ff9a7a', 1, 'horns'], eliteSummoner: ['#8fd8a6', 1, 'orb'],
+  eliteTank: ['#c9a06a', 3, 'horns'], eliteBatQueen: ['#e08fff', 1, 'wings'], boss: ['#ffd84d', 3, 'horns'],
+};
+const AREA_NAMES = { hutanSenja: 'Hutan Senja', reruntuhanKristal: 'Reruntuhan Kristal', danauCermin: 'Danau Cermin', kawahBara: 'Kawah Bara' };
+const CHAR_GHOST_COLORS = { lira: ['#7ae6e6', '#ffd84d', 'staff'], brann: ['#ffd84d', '#8fb8ff', 'shield'], sefa: ['#c99aff', '#e6d9ff', 'daggers'] };
+
 export class Renderer {
   constructor() {
     this.sprites = {};
@@ -153,6 +163,8 @@ export class Renderer {
     this.loadSheets();
     this.particles = [];
     this.prevEnemies = new Map();
+    this.enemyScratch = new Set();
+    this.vignetteGrad = null;
     this.seenAt = new Map();
     this.lastSpark = new Map();
     this.castSeen = new Set();
@@ -248,7 +260,8 @@ export class Renderer {
 
   updateParticles(dt, sim) {
     // Spawn scale-in and death bursts are view-only juice keyed by enemy id.
-    const current = new Set();
+    const current = this.enemyScratch;
+    current.clear();
     for (const e of sim.enemies) {
       current.add(e.id);
       if (!this.seenAt.has(e.id)) {
@@ -280,9 +293,14 @@ export class Renderer {
         }
         this.seenAt.delete(id);
         this.lastSpark.delete(id);
+        this.prevEnemies.delete(id);
       }
     }
-    this.prevEnemies = new Map(sim.enemies.map((e) => [e.id, { x: e.x, y: e.y, type: e.type, elite: !!e.elite }]));
+    for (const e of sim.enemies) {
+      const prev = this.prevEnemies.get(e.id);
+      if (prev) { prev.x = e.x; prev.y = e.y; prev.type = e.type; prev.elite = !!e.elite; }
+      else this.prevEnemies.set(e.id, { x: e.x, y: e.y, type: e.type, elite: !!e.elite });
+    }
     if (sim.level !== this.lastLevel) {
       this.lastLevel = sim.level;
       this.spawnRing(sim.player.x, sim.player.y, '#5ee6e6');
@@ -309,8 +327,7 @@ export class Renderer {
       });
       if (sim.time - this.ghostAt > 0.05 && this.particles.length < 150) {
         this.ghostAt = sim.time;
-        const charColors = { lira: ['#7ae6e6', '#ffd84d', 'staff'], brann: ['#ffd84d', '#8fb8ff', 'shield'], sefa: ['#c99aff', '#e6d9ff', 'daggers'] };
-        const pcc = charColors[sim.character.id] || charColors.lira;
+        const pcc = CHAR_GHOST_COLORS[sim.character.id] || CHAR_GHOST_COLORS.lira;
         this.particles.push({
           kind: 'ghost', x: sim.player.x, y: sim.player.y + 18, h: 74,
           color: pcc[0], accent: pcc[1], phase: sim.time * 11, bulk: sim.character.id === 'brann' ? 2 : 1, prop: pcc[2],
@@ -660,8 +677,7 @@ export class Renderer {
       ctx.fillStyle = '#f6c453';
       ctx.font = 'bold 13px monospace';
       ctx.textAlign = 'center';
-      const areaNames = { hutanSenja: 'Hutan Senja', reruntuhanKristal: 'Reruntuhan Kristal', danauCermin: 'Danau Cermin', kawahBara: 'Kawah Bara' };
-      ctx.fillText(`BOSS · ${areaNames[sim.area.id] || sim.area.id}`, viewW / 2, barY - 8);
+      ctx.fillText(`BOSS · ${AREA_NAMES[sim.area.id] || sim.area.id}`, viewW / 2, barY - 8);
     }
     return view;
   }
@@ -700,11 +716,17 @@ export class Renderer {
     ctx.drawImage(cache.canvas, Math.round((cache.x0 - view.x) * scale), Math.round((cache.y0 - view.y) * scale));
     ctx.restore();
     // darkness vignette at world edge of view: night fog ring far from player
-    const grad = ctx.createRadialGradient(sim.player.x, sim.player.y, 260, sim.player.x, sim.player.y, 620);
-    grad.addColorStop(0, 'rgba(5,4,16,0)');
-    grad.addColorStop(1, 'rgba(5,4,16,0.55)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(view.x, view.y, view.w, view.h);
+    if (!this.vignetteGrad) {
+      const grad = ctx.createRadialGradient(0, 0, 260, 0, 0, 620);
+      grad.addColorStop(0, 'rgba(5,4,16,0)');
+      grad.addColorStop(1, 'rgba(5,4,16,0.55)');
+      this.vignetteGrad = grad;
+    }
+    ctx.save();
+    ctx.translate(sim.player.x, sim.player.y);
+    ctx.fillStyle = this.vignetteGrad;
+    ctx.fillRect(view.x - sim.player.x, view.y - sim.player.y, view.w, view.h);
+    ctx.restore();
   }
 
   paintGround(ctx, sim, view) {
@@ -864,14 +886,7 @@ export class Renderer {
       ctx.arc(e.x, e.y, e.radius + 10 + pulse * 5, 0, Math.PI * 2);
       ctx.fill();
     }
-    const STICK = {
-      shadow: ['#b8a6ff', 1, ''], bat: ['#9a7bff', 1, 'wings'], wisp: ['#7ad7ff', 1, 'wings'],
-      golem: ['#c9a06a', 2, 'horns'], splitter: ['#8fe08f', 2, 'horns'], brute: ['#d8b06a', 2, 'horns'],
-      archer: ['#8fd8a6', 1, 'bow'], charger: ['#ff9a7a', 1, 'horns'], bomber: ['#ffb35e', 1, 'belly'],
-      spitter: ['#a6e08f', 1, 'longneck'], necromancer: ['#b78cff', 1, 'orb'], eliteCharger: ['#ff9a7a', 1, 'horns'], eliteSummoner: ['#8fd8a6', 1, 'orb'],
-      eliteTank: ['#c9a06a', 3, 'horns'], eliteBatQueen: ['#e08fff', 1, 'wings'], boss: ['#ffd84d', 3, 'horns'],
-    };
-    const spec = STICK[e.type] || STICK.shadow;
+    const spec = STICK_FIG[e.type] || STICK_FIG.shadow;
     const seenT = this.seenAt.get(e.id) ?? sim.time;
     const spawnScale = Math.min(1, Math.max(0.05, (sim.time - seenT) * 4));
     const figH = Math.max(26, Math.min(160, (e.type === 'boss' ? 150 : 52 * (e.radius / 13)) * spawnScale * (e.elite ? 1.35 : 1)));
@@ -1121,8 +1136,7 @@ export class Renderer {
 
   drawPlayer(ctx, sim) {
     const p = sim.player;
-    const charColors = { lira: ['#7ae6e6', '#ffd84d', 'staff'], brann: ['#ffd84d', '#8fb8ff', 'shield'], sefa: ['#c99aff', '#e6d9ff', 'daggers'] };
-    const pcc = charColors[sim.character.id] || charColors.lira;
+    const pcc = CHAR_GHOST_COLORS[sim.character.id] || CHAR_GHOST_COLORS.lira;
     const moving = Math.hypot(p.vx, p.vy) > 5;
     const bob = Math.sin(sim.time * 11) * (moving ? 2.5 : 0.8);
     const tilt = Math.max(-0.14, Math.min(0.14, p.vx * 0.0007));
