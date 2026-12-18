@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.34.0
+
+HUD hanya ditulis saat nilai berubah, dirilis sebagai versi 1.34.0.
+
+## Peningkatan
+
+- **Update HUD lebih murah (web dan native).** Bar HP, XP dan mana, timer, penghitung kill dan koin kini hanya diperbarui saat nilainya benar-benar berubah, bukan menulis ulang DOM atau membangun string baru tiap frame.
+
+## Perbaikan bug
+
+- **Tampilan HP tidak cocok (web).** Run dimulai dengan 110 HP tapi batas stat masih 100, tampil "110 / 100". Keduanya kini memakai basis yang sama.
+
 ## v1.33.0
 
 Kecepatan musuh yang bisa dikejar, dirilis sebagai versi 1.33.0.

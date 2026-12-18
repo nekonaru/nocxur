@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.34.0
+
+HUD writes only when values change, shipped as version 1.34.0.
+
+## Improvements
+
+- **Cheaper HUD updates (web and native).** The HP, XP and mana bars, timer, kill and coin counters now update only when their value actually changes, instead of rewriting the DOM or building new strings every frame.
+
+## Bug fixes
+
+- **HP display mismatch (web).** A run started with 110 HP while the stat cap still read 100, showing "110 / 100". Both now use the same base.
+
 ## v1.33.0
 
 Escapable enemy speeds, shipped as version 1.33.0.
