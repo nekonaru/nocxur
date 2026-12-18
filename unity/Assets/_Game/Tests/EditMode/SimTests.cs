@@ -54,8 +54,23 @@ namespace Nocxur.Tests
             var db = NewDb();
             var shadow = db.Enemy("shadow");
             BalanceFactory.ScaleEnemy(shadow, 5f, 1f, out float hp5, out float dmg5);
-            Assert.AreEqual(shadow.hp * 1.6f, hp5, 0.001f);
-            Assert.AreEqual(shadow.damage * 1.4f, dmg5, 0.001f);
+            Assert.AreEqual(shadow.hp * 1.5f, hp5, 0.001f);
+            Assert.AreEqual(shadow.damage * 1.25f, dmg5, 0.001f);
+        }
+
+        [Test]
+        public void AmbientXpSpawnsOverTime()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 7);
+            Assert.AreEqual(0, sim.Gems.Count);
+            for (int i = 0; i < 30 * 60; i++)
+            {
+                sim.Enemies.Clear();
+                if (sim.State == SimState.LevelUp) sim.ApplyChoice(sim.PendingChoices[0]);
+                sim.Update(1f / 60f, InputFrame.None);
+            }
+            Assert.Greater(sim.Gems.Count, 0);
+            Assert.AreEqual(5, sim.Gems[0].value);
         }
 
         [Test]
