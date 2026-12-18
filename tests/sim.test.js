@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CAPS, STAT_LIMITS, damageAfterArmor, resolveStat, scaledEnemyStats, xpForLevel,
+  CAPS, ENEMIES, PLAYER_BASE_SPEED, STAT_LIMITS, damageAfterArmor, resolveStat, scaledEnemyStats, xpForLevel,
 } from '../src/data.js';
 import { Sim, bossPhase, makeRng } from '../src/sim.js';
 
@@ -37,6 +37,13 @@ test('enemy stats scale with time', () => {
   const at5 = scaledEnemyStats('shadow', 5, 1);
   assert.ok(Math.abs(at5.hp - at0.hp * 1.5) < 0.001);
   assert.ok(Math.abs(at5.damage - at0.damage * 1.25) < 0.001);
+});
+
+test('regular enemies cannot drastically outrun the player', () => {
+  for (const [id, e] of Object.entries(ENEMIES)) {
+    if (e.elite || e.behavior === 'boss' || e.behavior === 'charger') continue;
+    assert.ok(e.speed <= PLAYER_BASE_SPEED * 1.12, `${id} speed ${e.speed} exceeds the escapable cap`);
+  }
 });
 
 test('ambient xp gems spawn over time without kills', () => {

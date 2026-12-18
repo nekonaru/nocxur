@@ -30,15 +30,15 @@ namespace Nocxur.Data
         {
             return new[]
             {
-                E("shadow", 10, 160f, 5f, 1, 13f, EnemyBehavior.Chase),
-                E("bat", 6, 260f, 4f, 1, 11f, EnemyBehavior.Zigzag),
+                E("shadow", 10, 145f, 5f, 1, 13f, EnemyBehavior.Chase),
+                E("bat", 6, 185f, 4f, 1, 11f, EnemyBehavior.Zigzag),
                 E("golem", 60, 90f, 12f, 4, 22f, EnemyBehavior.Chase),
                 E("archer", 14, 120f, 6f, 3, 13f, EnemyBehavior.Ranged, 300f, 3f),
                 E("charger", 18, 140f, 15f, 3, 15f, EnemyBehavior.Charger),
-                E("bomber", 14, 200f, 18f, 2, 14f, EnemyBehavior.Chase),
+                E("bomber", 14, 165f, 18f, 2, 14f, EnemyBehavior.Chase),
                 E("brute", 220, 70f, 20f, 6, 26f, EnemyBehavior.Chase, 0f, 0f, false, null, 3f),
                 E("spitter", 20, 110f, 10f, 3, 13f, EnemyBehavior.Ranged, 340f, 3.4f),
-                E("wisp", 10, 230f, 8f, 3, 11f, EnemyBehavior.Weave),
+                E("wisp", 10, 170f, 8f, 3, 11f, EnemyBehavior.Weave),
                 E("splitter", 34, 105f, 10f, 2, 18f, EnemyBehavior.Chase),
                 E("necromancer", 30, 95f, 9f, 5, 15f, EnemyBehavior.Ranged, 320f, 3.2f),
                 E("eliteCharger", 400, 140f, 20f, 0, 30f, EnemyBehavior.Charger, 0f, 0f, true, "elite_ashKnight"),
@@ -48,6 +48,8 @@ namespace Nocxur.Data
                 E("boss", 4000, 100f, 25f, 0, 46f, EnemyBehavior.Boss),
             };
         }
+
+        public const float PlayerBaseSpeed = 168f;
 
         public static void ScaleEnemy(EnemyData baseData, float minute, float areaMul, out float hp, out float damage)
         {

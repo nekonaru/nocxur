@@ -59,6 +59,16 @@ namespace Nocxur.Tests
         }
 
         [Test]
+        public void RegularEnemiesCannotDrasticallyOutrunThePlayer()
+        {
+            foreach (var e in BalanceFactory.Enemies())
+            {
+                if (e.elite || e.behavior == EnemyBehavior.Boss || e.behavior == EnemyBehavior.Charger) continue;
+                Assert.LessOrEqual(e.speed, BalanceFactory.PlayerBaseSpeed * 1.12f, e.id);
+            }
+        }
+
+        [Test]
         public void AmbientXpSpawnsOverTime()
         {
             var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 7);

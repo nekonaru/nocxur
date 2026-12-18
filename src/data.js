@@ -22,6 +22,9 @@ export const STAT_LIMITS = {
   armor: [0, 15],
 };
 
+// Base player movement speed before character and passive modifiers.
+export const PLAYER_BASE_SPEED = 168;
+
 export function resolveStat(id, base, add, mul) {
   const lim = STAT_LIMITS[id];
   const value = (base + add) * mul;
@@ -74,15 +77,15 @@ export const CHARACTERS = {
 };
 
 export const ENEMIES = {
-  shadow: { id: 'shadow', hp: 10, speed: 160, damage: 5, xp: 1, radius: 13, behavior: 'chase' },
-  bat: { id: 'bat', hp: 6, speed: 260, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
+  shadow: { id: 'shadow', hp: 10, speed: 145, damage: 5, xp: 1, radius: 13, behavior: 'chase' },
+  bat: { id: 'bat', hp: 6, speed: 185, damage: 4, xp: 1, radius: 11, behavior: 'zigzag' },
   golem: { id: 'golem', hp: 60, speed: 90, damage: 12, xp: 4, radius: 22, behavior: 'chase' },
   archer: { id: 'archer', hp: 14, speed: 120, damage: 6, xp: 3, radius: 13, behavior: 'ranged', range: 300, shootCd: 3 },
   charger: { id: 'charger', hp: 18, speed: 140, damage: 15, xp: 3, radius: 15, behavior: 'charger' },
-  bomber: { id: 'bomber', hp: 14, speed: 200, damage: 18, xp: 2, radius: 14, behavior: 'chase' },
+  bomber: { id: 'bomber', hp: 14, speed: 165, damage: 18, xp: 2, radius: 14, behavior: 'chase' },
   brute: { id: 'brute', hp: 220, speed: 70, damage: 20, xp: 6, radius: 26, behavior: 'chase', armor: 3 },
   spitter: { id: 'spitter', hp: 20, speed: 110, damage: 10, xp: 3, radius: 13, behavior: 'ranged', range: 340, shootCd: 3.4 },
-  wisp: { id: 'wisp', hp: 10, speed: 230, damage: 8, xp: 3, radius: 11, behavior: 'weave' },
+  wisp: { id: 'wisp', hp: 10, speed: 170, damage: 8, xp: 3, radius: 11, behavior: 'weave' },
   splitter: { id: 'splitter', hp: 34, speed: 105, damage: 10, xp: 2, radius: 18, behavior: 'chase' },
   necromancer: { id: 'necromancer', hp: 30, speed: 95, damage: 9, xp: 5, radius: 15, behavior: 'ranged', range: 320, shootCd: 3.2, summonEvery: 7 },
   eliteCharger: { id: 'eliteCharger', hp: 400, speed: 140, damage: 20, xp: 0, radius: 30, behavior: 'charger', elite: true },

@@ -329,7 +329,7 @@ namespace Nocxur.Sim
             return new PlayerStats
             {
                 maxHp = (110f + Character.maxHpMod + maxHpAdd) * hpMul,
-                speed = 168f * Character.speedMul * speedMul * (BuffSpeed > 0 ? 1.25f : 1f),
+                speed = BalanceFactory.PlayerBaseSpeed * Character.speedMul * speedMul * (BuffSpeed > 0 ? 1.25f : 1f),
                 magnet = 72f * magnetMul,
                 damageMul = damageMul * (BuffDamage > 0 ? 1.3f : 1f),
                 cooldownMul = StatRules.Resolve("cooldownMul", 1f, cooldownAdd, 1f),

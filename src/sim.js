@@ -3,7 +3,7 @@
 
 import {
   AREAS, BLESSINGS, CAPS, CHARACTERS, ELEMENT_STATUS, ELITE_SCHEDULE, ENEMIES, FUSIONS, MERCHANT_ITEMS,
-  PASSIVES, RELIC_GRADES, RELIC_GRADE_MUL, RELICS, STAT_LIMITS, TRIALS, WEAPONS,
+  PASSIVES, PLAYER_BASE_SPEED, RELIC_GRADES, RELIC_GRADE_MUL, RELICS, STAT_LIMITS, TRIALS, WEAPONS,
   damageAfterArmor, fusionKey, resolveStat, scaledEnemyStats, spawnBandFor,
   weaponLevelStats, xpForLevel,
 } from './data.js';
@@ -74,7 +74,7 @@ export class Sim {
       x: 0, y: 0, vx: 0, vy: 0, radius: 16,
       maxHp: 110 + (mods.maxHp || 0),
       hp: 110 + (mods.maxHp || 0),
-      baseSpeed: 168 * (this.trial.playerHpMul ? 1 : 1) * (mods.speed || 1),
+      baseSpeed: PLAYER_BASE_SPEED * (this.trial.playerHpMul ? 1 : 1) * (mods.speed || 1),
       armorBase: mods.armor || 0,
       dashCdMul: (mods.dashCdMul || 1) * (characterId === 'sefa' ? Math.pow(0.9, this.classPathTier) : 1),
       dashTimer: 0, dashCd: 0, invuln: 0, hitInvulnTimer: 0,
