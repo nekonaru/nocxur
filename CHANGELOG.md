@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.36.0
+
+A renderer smoke test, shipped as version 1.36.0.
+
+## Improvements
+
+- **Renderer smoke test (web).** The test suite now draws every area for 12 simulated seconds with a stub canvas, so a runtime error in the view code fails the build instead of shipping a blank arena.
+
 ## v1.35.0
 
 Less per-frame garbage, part two, shipped as version 1.35.0.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.36.0
+
+Smoke test renderer, dirilis sebagai versi 1.36.0.
+
+## Peningkatan
+
+- **Smoke test renderer (web).** Suite tes kini menggambar setiap area selama 12 detik simulasi dengan canvas stub, jadi error runtime di kode view menggagalkan build, bukan mengirim arena kosong.
+
 ## v1.35.0
 
 Lebih sedikit garbage per-frame, bagian dua, dirilis sebagai versi 1.35.0.
