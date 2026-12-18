@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CAPS, ENEMIES, PLAYER_BASE_SPEED, STAT_LIMITS, damageAfterArmor, resolveStat, scaledEnemyStats, xpForLevel,
+  CAPS, ENEMIES, EVOLUTIONS, PLAYER_BASE_SPEED, STAT_LIMITS, WEAPONS, damageAfterArmor, resolveStat, scaledEnemyStats, xpForLevel,
 } from '../src/data.js';
 import { Sim, bossPhase, makeRng } from '../src/sim.js';
+import { t } from '../src/client/strings.js';
 
 test('seeded rng is deterministic', () => {
   const a = makeRng(42);
@@ -68,6 +69,33 @@ test('ambient mana balls spawn over time without kills', () => {
   assert.equal(sim.manaBalls.length, before + 1);
   assert.equal(sim.manaBalls[sim.manaBalls.length - 1].value, 5);
   assert.ok(sim.manaSpawnTimer > 20);
+});
+
+test('restore at boss time can still win', () => {
+  const sim = new Sim({ seed: 9 });
+  sim.applyRestore({ time: 600, level: 5, hp: 100, bossSpawned: true });
+  assert.equal(sim.xpNext, xpForLevel(5));
+  assert.equal(sim.bossSpawned, false);
+  sim.update(1 / 60, {});
+  assert.ok(sim.enemies.some((e) => e.type === 'boss'));
+});
+
+test('restore keeps a defeated boss from respawning', () => {
+  const sim = new Sim({ seed: 9 });
+  sim.applyRestore({ time: 700, level: 9, hp: 100, bossSpawned: true, bossDefeated: true, finalWaveSpawned: true });
+  assert.equal(sim.bossSpawned, true);
+  sim.update(1 / 60, {});
+  assert.ok(!sim.enemies.some((e) => e.type === 'boss'));
+});
+
+test('every weapon has an evolution with dictionary entries', () => {
+  for (const wid of Object.keys(WEAPONS)) assert.ok(EVOLUTIONS[wid], `missing evolution for ${wid}`);
+  for (const [wid, evo] of Object.entries(EVOLUTIONS)) {
+    assert.ok(WEAPONS[wid], `evolution for unknown weapon ${wid}`);
+    for (const lang of ['en', 'id']) {
+      assert.notEqual(t(lang, evo.nameKey), evo.nameKey, `${lang} dictionary missing ${evo.nameKey}`);
+    }
+  }
 });
 
 test('simulation spawns enemies and respects the enemy cap', () => {

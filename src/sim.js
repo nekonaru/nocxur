@@ -2,7 +2,7 @@
 // directly and the renderer stays a thin view over this state.
 
 import {
-  AREAS, BLESSINGS, CAPS, CHARACTERS, ELEMENT_STATUS, ELITE_SCHEDULE, ENEMIES, FUSIONS, MERCHANT_ITEMS,
+  AREAS, BLESSINGS, CAPS, CHARACTERS, ELEMENT_STATUS, ELITE_SCHEDULE, ENEMIES, EVOLUTIONS, FUSIONS, MERCHANT_ITEMS,
   PASSIVES, PLAYER_BASE_SPEED, RELIC_GRADES, RELIC_GRADE_MUL, RELICS, STAT_LIMITS, TRIALS, WEAPONS,
   damageAfterArmor, fusionKey, resolveStat, scaledEnemyStats, spawnBandFor,
   weaponLevelStats, xpForLevel,
@@ -479,7 +479,7 @@ export class Sim {
       count = resolveStat('projectileCount', count + stats.projectileAdd, 0, 1);
     }
     if (owned.evolved) {
-      const evo = WEAPON_EVOLUTION(owned.id);
+      const evo = EVOLUTIONS[owned.id] || {};
       damage *= evo.damageMul || 1;
       cooldown *= evo.cooldownMul || 1;
       area *= evo.areaMul || 1;
@@ -559,8 +559,8 @@ export class Sim {
           for (const e of this.enemiesWithin(p.x, p.y, radius)) {
             this.damageEnemy(e, w.damage, w.element, stats);
           }
-          if (owned.evolved && WEAPON_EVOLUTION(owned.id).healOnTick) {
-            p.hp = Math.min(stats.maxHp, p.hp + w.damage * WEAPON_EVOLUTION(owned.id).healOnTick);
+          if (owned.evolved && EVOLUTIONS[owned.id]?.healOnTick) {
+            p.hp = Math.min(stats.maxHp, p.hp + w.damage * EVOLUTIONS[owned.id].healOnTick);
           }
           this.zones.push({ id: this.nextId(), kind: 'aura', x: p.x, y: p.y, radius, life: w.cooldown, tick: 0, element: w.element });
         }
@@ -628,7 +628,7 @@ export class Sim {
           for (const e of this.enemiesWithin(mine.x, mine.y, mine.radius)) {
             this.damageEnemy(e, mine.damage, mine.element, stats);
           }
-          if (mine.evolved && WEAPON_EVOLUTION('runeMine').chainExplode) {
+          if (mine.evolved && EVOLUTIONS.runeMine.chainExplode) {
             for (const other of [...this.mines]) {
               if (Math.hypot(other.x - mine.x, other.y - mine.y) < 190) {
                 this.mines = this.mines.filter((m) => m !== other);
@@ -1507,28 +1507,34 @@ export class Sim {
       relicCount: this.relics.length,
     };
   }
-}
 
-function WEAPON_EVOLUTION(id) {
-  const table = {
-    lightArrow: { damageMul: 2.0, countAdd: 2 },
-    flameBolt: { damageMul: 2.0, countAdd: 2 },
-    earthOrbit: { damageMul: 1.8, areaMul: 1.5 },
-    chainLightning: { damageMul: 1.7, cooldownMul: 0.6 },
-    dewAura: { damageMul: 2.2, healOnTick: 0.03 },
-    runeMine: { damageMul: 1.8, chainExplode: true },
-    zephyrBlade: { damageMul: 1.9, countAdd: 1 },
-    tidalBolt: { damageMul: 2.0, countAdd: 1 },
-    stormOrbit: { damageMul: 1.9, areaMul: 1.4 },
-    stoneChain: { damageMul: 1.8, cooldownMul: 0.7 },
-    galeAura: { damageMul: 2.1, areaMul: 1.5 },
-    dawnChain: { damageMul: 1.8, cooldownMul: 0.65 },
-    emberMine: { damageMul: 1.9 },
-    cometMortar: { damageMul: 1.9, areaMul: 1.3 },
-    galeBoomer: { damageMul: 1.9, countAdd: 1 },
-    frostFan: { damageMul: 1.9, countAdd: 1 },
-  };
-  return table[id] || {};
+  // Applies a saved restore point. Enemies are not saved, so a boss that was
+  // spawned but not defeated must be allowed to spawn again, otherwise the
+  // run can never be won after restoring at the boss.
+  applyRestore(snap) {
+    this.time = snap.time || 0;
+    this.level = snap.level || 1;
+    this.xp = snap.xp || 0;
+    this.xpNext = xpForLevel(this.level);
+    this.kills = snap.kills || 0;
+    this.mana = snap.mana || 0;
+    this.runCoins = snap.runCoins || 0;
+    this.player.hp = Math.min(this.playerStats().maxHp, snap.hp || this.player.hp);
+    this.player.x = snap.x || 0;
+    this.player.y = snap.y || 0;
+    if (Array.isArray(snap.weapons) && snap.weapons.length > 0) {
+      this.weapons = snap.weapons
+        .filter((w) => WEAPONS[w.id])
+        .map((w) => ({ id: w.id, level: w.level || 1, timer: 0.3, evolved: !!w.evolved }));
+    }
+    this.passives = snap.passives || {};
+    this.relics = Array.isArray(snap.relics) ? snap.relics : [];
+    this.elitesSpawned = new Set(snap.elitesSpawned || []);
+    this.bossDefeated = !!snap.bossDefeated;
+    this.finalWaveSpawned = !!snap.finalWaveSpawned;
+    this.bossSpawned = !!snap.bossSpawned && this.bossDefeated;
+    this.nextEvent.merchant = this.time >= 300;
+    this.nextEvent.blessing = this.time >= 420;
+    this.chestKillsMark = Math.floor(this.kills / this.area.chestKillEvery) * this.area.chestKillEvery;
+  }
 }
-
-export { WEAPON_EVOLUTION };

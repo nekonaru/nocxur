@@ -108,76 +108,76 @@ export const WEAPONS = {
   lightArrow: {
     id: 'lightArrow', element: 'light', form: 'projectile',
     damage: 12, cooldown: 0.8, count: 1, pierce: 0, area: 1, speed: 520, life: 1.2, bounce: 0,
-    pairedPassive: 'twinEcho', evolutionNameKey: 'evo_holyRain',
+    pairedPassive: 'twinEcho',
   },
   flameBolt: {
     id: 'flameBolt', element: 'fire', form: 'projectile',
     damage: 18, cooldown: 1.4, count: 1, pierce: 0, area: 1.1, speed: 440, life: 1.4, bounce: 0,
-    pairedPassive: 'fireGauntlet', evolutionNameKey: 'evo_rainOfLight',
+    pairedPassive: 'fireGauntlet',
   },
   earthOrbit: {
     id: 'earthOrbit', element: 'earth', form: 'orbit',
     damage: 9, cooldown: 0.5, count: 2, pierce: 99, area: 1.5, orbitRadius: 66, orbitSpeed: 2.4,
-    pairedPassive: 'runeMirror', evolutionNameKey: 'evo_eclipseRing',
+    pairedPassive: 'runeMirror',
   },
   chainLightning: {
     id: 'chainLightning', element: 'lightning', form: 'chain',
     damage: 14, cooldown: 1.6, count: 3, pierce: 0, area: 1, range: 340, jumps: 3,
-    pairedPassive: 'hourglass', evolutionNameKey: 'evo_endlessStorm',
+    pairedPassive: 'hourglass',
   },
   dewAura: {
     id: 'dewAura', element: 'water', form: 'aura',
     damage: 5, cooldown: 0.8, count: 1, pierce: 99, area: 1.6, radius: 88,
-    pairedPassive: 'dawnLeaf', evolutionNameKey: 'evo_smallSun',
+    pairedPassive: 'dawnLeaf',
   },
   runeMine: {
     id: 'runeMine', element: 'earth', form: 'mine',
     damage: 24, cooldown: 2.2, count: 1, pierce: 0, area: 1.3, radius: 62, trigger: 44, life: 14,
-    pairedPassive: 'oldCrystal', evolutionNameKey: 'evo_runeField',
+    pairedPassive: 'oldCrystal',
   },
   zephyrBlade: {
     id: 'zephyrBlade', element: 'wind', form: 'projectile',
     damage: 9, cooldown: 0.5, count: 1, pierce: 1, area: 1, speed: 640, life: 0.9, bounce: 0,
-    pairedPassive: 'windBoots', evolutionNameKey: 'evo_tempestFan',
+    pairedPassive: 'windBoots',
   },
   tidalBolt: {
     id: 'tidalBolt', element: 'water', form: 'projectile',
     damage: 10, cooldown: 0.9, count: 1, pierce: 0, area: 1, speed: 480, life: 1.1, bounce: 0,
-    pairedPassive: 'magnetStone', evolutionNameKey: 'evo_tidalLance',
+    pairedPassive: 'magnetStone',
   },
   stormOrbit: {
     id: 'stormOrbit', element: 'lightning', form: 'orbit',
     damage: 7, cooldown: 0.5, count: 2, pierce: 99, area: 1.4, orbitRadius: 72, orbitSpeed: 2.6,
-    pairedPassive: 'hourglass', evolutionNameKey: 'evo_tempestCrown',
+    pairedPassive: 'hourglass',
   },
   stoneChain: {
     id: 'stoneChain', element: 'earth', form: 'chain',
     damage: 16, cooldown: 1.8, count: 3, pierce: 0, area: 1, range: 330, jumps: 3,
-    pairedPassive: 'moonArmor', evolutionNameKey: 'evo_mountainChain',
+    pairedPassive: 'moonArmor',
   },
   galeAura: {
     id: 'galeAura', element: 'wind', form: 'aura',
     damage: 6, cooldown: 0.7, count: 1, pierce: 99, area: 1.5, radius: 95,
-    pairedPassive: 'windBoots', evolutionNameKey: 'evo_skyCyclone',
+    pairedPassive: 'windBoots',
   },
   dawnChain: {
     id: 'dawnChain', element: 'light', form: 'chain',
     damage: 11, cooldown: 1.5, count: 4, pierce: 0, area: 1, range: 360, jumps: 4,
-    pairedPassive: 'dawnLeaf', evolutionNameKey: 'evo_dawnVerdict',
+    pairedPassive: 'dawnLeaf',
   },
   emberMine: {
     id: 'emberMine', element: 'fire', form: 'mine',
     damage: 26, cooldown: 2.4, count: 1, pierce: 0, area: 1.4, radius: 66, trigger: 46, life: 14,
-    pairedPassive: 'oldCrystal', evolutionNameKey: 'evo_hellforgeField',
+    pairedPassive: 'oldCrystal',
   },
   cometMortar: {
-    id: 'cometMortar', element: 'fire', form: 'mortar', damage: 30, cooldown: 2.6, count: 1, pierce: 0, area: 1.2, speed: 430, life: 1.6, radius: 80, pairedPassive: 'fireGauntlet', evolutionNameKey: 'evo_cometFall',
+    id: 'cometMortar', element: 'fire', form: 'mortar', damage: 30, cooldown: 2.6, count: 1, pierce: 0, area: 1.2, speed: 430, life: 1.6, radius: 80, pairedPassive: 'fireGauntlet',
   },
   galeBoomer: {
-    id: 'galeBoomer', element: 'wind', form: 'boomerang', damage: 15, cooldown: 1.15, count: 1, pierce: 99, area: 1.1, speed: 560, life: 1.5, pairedPassive: 'windBoots', evolutionNameKey: 'evo_returningGale',
+    id: 'galeBoomer', element: 'wind', form: 'boomerang', damage: 15, cooldown: 1.15, count: 1, pierce: 99, area: 1.1, speed: 560, life: 1.5, pairedPassive: 'windBoots',
   },
   frostFan: {
-    id: 'frostFan', element: 'ice', form: 'projectile', damage: 8, cooldown: 0.45, count: 1, pierce: 1, area: 1, speed: 600, life: 0.9, pairedPassive: 'critStone', evolutionNameKey: 'evo_frostTempest',
+    id: 'frostFan', element: 'ice', form: 'projectile', damage: 8, cooldown: 0.45, count: 1, pierce: 1, area: 1, speed: 600, life: 0.9, pairedPassive: 'critStone',
   },
 };
 
@@ -230,6 +230,9 @@ export const EVOLUTIONS = {
   galeAura: { nameKey: 'evo_skyCyclone', damageMul: 2.1, areaMul: 1.5, descKey: 'evo_skyCyclone_desc' },
   dawnChain: { nameKey: 'evo_dawnVerdict', damageMul: 1.8, cooldownMul: 0.65, descKey: 'evo_dawnVerdict_desc' },
   emberMine: { nameKey: 'evo_hellforgeField', damageMul: 1.9, descKey: 'evo_hellforgeField_desc' },
+  cometMortar: { nameKey: 'evo_cometFall', damageMul: 1.9, areaMul: 1.3, descKey: 'evo_cometFall_desc' },
+  galeBoomer: { nameKey: 'evo_returningGale', damageMul: 1.9, countAdd: 1, descKey: 'evo_returningGale_desc' },
+  frostFan: { nameKey: 'evo_frostTempest', damageMul: 1.9, countAdd: 1, descKey: 'evo_frostTempest_desc' },
 };
 
 export const FUSIONS = {

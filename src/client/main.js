@@ -3,7 +3,7 @@
 // input into sim calls and sim state into DOM and canvas.
 
 import {
-  AREAS, CHARACTERS, FUSIONS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS, dailySeed,
+  AREAS, CHARACTERS, EVOLUTIONS, FUSIONS, MERCHANT_ITEMS, PASSIVES, RELICS, RESEARCH_NODES, TRIALS, WEAPONS, dailySeed,
 } from '../data.js';
 import { Sim } from '../sim.js';
 import { browserStorage, loadSave, persistSave } from '../save.js';
@@ -115,6 +115,8 @@ function writeRestorePoint() {
     relics: sim.relics.map((r) => ({ ...r })),
     elitesSpawned: [...sim.elitesSpawned],
     bossSpawned: sim.bossSpawned,
+    bossDefeated: sim.bossDefeated,
+    finalWaveSpawned: sim.finalWaveSpawned,
   };
   try { storage.setItem(RESTORE_KEY, JSON.stringify(snap)); } catch { /* storage full or blocked */ }
 }
@@ -140,27 +142,7 @@ function startRun(restoreSnap = null, seedOverride = null) {
   if (save.settings.music !== false) sound.startMusic();
   if (restoreSnap) {
     sim = newSim(restoreSnap.seed, restoreSnap.character, restoreSnap.area, restoreSnap.trial);
-    sim.time = restoreSnap.time || 0;
-    sim.level = restoreSnap.level || 1;
-    sim.xp = restoreSnap.xp || 0;
-    sim.kills = restoreSnap.kills || 0;
-    sim.mana = restoreSnap.mana || 0;
-    sim.runCoins = restoreSnap.runCoins || 0;
-    sim.player.hp = Math.min(sim.playerStats().maxHp, restoreSnap.hp || sim.player.hp);
-    sim.player.x = restoreSnap.x || 0;
-    sim.player.y = restoreSnap.y || 0;
-    if (Array.isArray(restoreSnap.weapons) && restoreSnap.weapons.length > 0) {
-      sim.weapons = restoreSnap.weapons
-        .filter((w) => WEAPONS[w.id])
-        .map((w) => ({ id: w.id, level: w.level || 1, timer: 0.3, evolved: !!w.evolved }));
-    }
-    sim.passives = restoreSnap.passives || {};
-    sim.relics = Array.isArray(restoreSnap.relics) ? restoreSnap.relics : [];
-    sim.elitesSpawned = new Set(restoreSnap.elitesSpawned || []);
-    sim.bossSpawned = !!restoreSnap.bossSpawned;
-    sim.nextEvent.merchant = sim.time >= 300;
-    sim.nextEvent.blessing = sim.time >= 420;
-    sim.chestKillsMark = Math.floor(sim.kills / sim.area.chestKillEvery) * sim.area.chestKillEvery;
+    sim.applyRestore(restoreSnap);
   } else {
     const seed = seedOverride || ((Date.now() % 100000000) + 1);
     sim = newSim(seed, selectedCharacter, selectedArea, selectedTrial);
@@ -447,7 +429,7 @@ function cardTitle(card) {
   if (card.kind === 'weaponNew') return `${T('weaponNew')}: ${T('w_' + card.weapon)}`;
   if (card.kind === 'weaponUp') return `${T('weaponUp')}: ${T('w_' + card.weapon)}`;
   if (card.kind === 'passive') return `${T('passive')}: ${T('p_' + card.passive)}`;
-  if (card.kind === 'evolution') return `${T('evolution')}: ${T('evo_' + WEAPONS[card.weapon].evolutionNameKey.replace('evo_', 'evo_').replace(/^evo_/, 'evo_'))}`;
+  if (card.kind === 'evolution') return `${T('evolution')}: ${T(EVOLUTIONS[card.weapon].nameKey)}`;
   if (card.kind === 'fusion') return `${T('fusion')}: ${T(card.fusion.nameKey)}`;
   if (card.kind === 'heal') return T('healCard');
   if (card.kind === 'blessing') return BLESS_TXT[lang()][card.id] || card.id;
@@ -465,7 +447,7 @@ function cardDesc(card) {
   }
   if (card.kind === 'passive') return (PASSIVE_DESC[lang()] || PASSIVE_DESC.en)[card.passive] || '';
   if (card.kind === 'heal') return T('healCardDesc');
-  if (card.kind === 'evolution') return `${T('w_' + card.weapon)} -> ${T(WEAPONS[card.weapon].evolutionNameKey)}`;
+  if (card.kind === 'evolution') return `${T('w_' + card.weapon)} -> ${T(EVOLUTIONS[card.weapon].nameKey)}`;
   if (card.kind === 'fusion') return `${T('w_' + card.aId)} + ${T('w_' + card.bId)} -> <b>${T(card.fusion.nameKey)}</b> (${T('el_' + card.fusion.element)})`;
   if (card.kind === 'blessing') return BLESS_TXT[lang()].desc.trim();
   if (card.kind === 'kurniaCharge') return T('kurniaChargeDesc');
