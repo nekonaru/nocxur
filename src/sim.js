@@ -106,6 +106,7 @@ export class Sim {
     this.hazards = []; // boss meteor telegraph zones
     this.spawnTimer = 0;
     this.xpSpawnTimer = 20;
+    this.manaSpawnTimer = 30;
     this.statusTick = 0;
     this.idSeq = 1;
     this.bookSeen = new Set(['lightArrow']);
@@ -326,10 +327,16 @@ export class Sim {
       this.xpSpawnTimer = this.rng.range(14, 22);
       const ang = this.rng.range(0, Math.PI * 2);
       const dist = this.rng.range(180, 360);
-      const gx = p.x + Math.cos(ang) * dist;
-      const gy = p.y + Math.sin(ang) * dist;
-      this.gems.push({ id: this.nextId(), x: gx, y: gy, value: 5, radius: 10, life: 120 });
-      if (this.rng.chance(0.3)) this.manaBalls.push({ id: this.nextId(), x: gx + 24, y: gy + 12, value: 5, radius: 14, life: 120 });
+      this.gems.push({ id: this.nextId(), x: p.x + Math.cos(ang) * dist, y: p.y + Math.sin(ang) * dist, value: 5, radius: 10, life: 120 });
+    }
+
+    // Ambient mana drops so mana does not depend only on kills
+    this.manaSpawnTimer -= dt;
+    if (this.manaSpawnTimer <= 0) {
+      this.manaSpawnTimer = this.rng.range(24, 40);
+      const mang = this.rng.range(0, Math.PI * 2);
+      const mdist = this.rng.range(160, 340);
+      this.manaBalls.push({ id: this.nextId(), x: p.x + Math.cos(mang) * mdist, y: p.y + Math.sin(mang) * mdist, value: 5, radius: 14, life: 120 });
     }
 
     // Player movement

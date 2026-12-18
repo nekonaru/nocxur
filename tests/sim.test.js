@@ -51,6 +51,18 @@ test('ambient xp gems spawn over time without kills', () => {
   assert.ok(sim.xpSpawnTimer > 10);
 });
 
+test('ambient mana balls spawn over time without kills', () => {
+  const sim = new Sim({ seed: 5 });
+  sim.enemies.length = 0;
+  for (const w of sim.weapons) w.timer = 999;
+  sim.manaSpawnTimer = 0.01;
+  const before = sim.manaBalls.length;
+  sim.update(1 / 60, {});
+  assert.equal(sim.manaBalls.length, before + 1);
+  assert.equal(sim.manaBalls[sim.manaBalls.length - 1].value, 5);
+  assert.ok(sim.manaSpawnTimer > 20);
+});
+
 test('simulation spawns enemies and respects the enemy cap', () => {
   const sim = new Sim({ seed: 7 });
   sim.player.hp = 999999; // stationary dummy: measure spawning, not player death

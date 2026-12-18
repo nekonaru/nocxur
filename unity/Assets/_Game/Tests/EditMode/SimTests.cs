@@ -74,6 +74,21 @@ namespace Nocxur.Tests
         }
 
         [Test]
+        public void AmbientManaSpawnsOverTime()
+        {
+            var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 9);
+            Assert.AreEqual(0, sim.ManaBalls.Count);
+            for (int i = 0; i < 45 * 60; i++)
+            {
+                sim.Enemies.Clear();
+                if (sim.State == SimState.LevelUp) sim.ApplyChoice(sim.PendingChoices[0]);
+                sim.Update(1f / 60f, InputFrame.None);
+            }
+            Assert.Greater(sim.ManaBalls.Count, 0);
+            Assert.AreEqual(5f, sim.ManaBalls[0].value);
+        }
+
+        [Test]
         public void SimulationSpawnsAndLevelsUp()
         {
             var sim = new GameSim(NewDb(), "lira", "hutanSenja", "none", 11);
