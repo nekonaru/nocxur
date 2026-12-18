@@ -164,6 +164,8 @@ export class Renderer {
     this.particles = [];
     this.prevEnemies = new Map();
     this.enemyScratch = new Set();
+    this.gemScratch = new Set();
+    this.castScratch = new Set();
     this.vignetteGrad = null;
     this.seenAt = new Map();
     this.lastSpark = new Map();
@@ -364,11 +366,16 @@ export class Renderer {
         if (dx * dx + dy * dy > 9 && this.particles.length < 150) {
           this.particles.push({ kind: 'dot', x: g.x, y: g.y, vx: -dx * 1.5, vy: -dy * 1.5, life: 0.25, maxLife: 0.25, color: '#bffcff', size: 2.5, grav: 0 });
         }
+        prev.x = g.x;
+        prev.y = g.y;
+      } else {
+        this.prevGemPos.set(g, { x: g.x, y: g.y });
       }
-      this.prevGemPos.set(g, { x: g.x, y: g.y });
     }
     if (this.prevGemPos.size > sim.gems.length + 64) {
-      const alive = new Set(sim.gems);
+      const alive = this.gemScratch;
+      alive.clear();
+      for (const g of sim.gems) alive.add(g);
       for (const key of this.prevGemPos.keys()) if (!alive.has(key)) this.prevGemPos.delete(key);
     }
     if (sim.time - this.orbTrailAt > 0.07) {
@@ -384,10 +391,12 @@ export class Renderer {
         });
       }
     }
-    const nowCastIds = new Set();
+    const prevCast = this.castSeen;
+    const nowCastIds = this.castScratch;
+    nowCastIds.clear();
     for (const pr of sim.projectiles) {
       nowCastIds.add(pr.id);
-      if (!this.castSeen.has(pr.id)) this.spawnBurst(pr.x, pr.y, elementColor(pr.element), 2, 60);
+      if (!prevCast.has(pr.id)) this.spawnBurst(pr.x, pr.y, elementColor(pr.element), 2, 60);
       if (Math.random() < 0.4 && this.particles.length < 150) {
         this.particles.push({
           kind: 'dot', x: pr.x, y: pr.y,
@@ -397,6 +406,7 @@ export class Renderer {
       }
     }
     this.castSeen = nowCastIds;
+    this.castScratch = prevCast;
     for (const fx of sim.explosions || []) {
       if (!this.fxSeen.has(fx)) {
         this.fxSeen.add(fx);
