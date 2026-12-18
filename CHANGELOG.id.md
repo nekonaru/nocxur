@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.32.0
+
+Lebih sedikit garbage per-frame di renderer web, dirilis sebagai versi 1.32.0.
+
+## Peningkatan
+
+- **Garbage per-frame lebih sedikit (web).** Renderer kini memakai ulang map pelacak musuh dan set scratch serta meng-cache gradient vignette dan tabel lookup bersama, bukan mengalokasikan objek baru tiap frame.
+
 ## v1.31.0
 
 Mana ambient, dirilis sebagai versi 1.31.0.

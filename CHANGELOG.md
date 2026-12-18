@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.32.0
+
+Less per-frame garbage in the web renderer, shipped as version 1.32.0.
+
+## Improvements
+
+- **Lower per-frame garbage (web).** The renderer now reuses its enemy tracking map and scratch set and caches the vignette gradient and shared lookup tables, instead of allocating new objects every frame.
+
 ## v1.31.0
 
 Ambient mana drops, shipped as version 1.31.0.
