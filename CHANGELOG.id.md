@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.31.0
+
+Mana ambient, dirilis sebagai versi 1.31.0.
+
+## Fitur baru
+
+- **Mana ambient (web dan native).** Bola mana kini juga muncul sendiri di dekat player sesekali, jadi mana tidak hanya bergantung pada kill.
+
 ## v1.30.0
 
 XP ambient, kurva kesulitan yang lebih ramah dan tekstur tanah yang lebih tenang, dirilis sebagai versi 1.30.0.

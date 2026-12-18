@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.31.0
+
+Ambient mana drops, shipped as version 1.31.0.
+
+## New features
+
+- **Ambient mana drops (web and native).** Mana orbs now also appear near the player on their own every so often, so mana does not depend only on kills.
+
 ## v1.30.0
 
 Ambient xp drops, a friendlier difficulty curve and a calmer ground texture, shipped as version 1.30.0.
