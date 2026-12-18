@@ -32,6 +32,8 @@ namespace Nocxur.Presentation
         public RestoreRelic[] relics;
         public string[] elitesSpawned;
         public bool bossSpawned;
+        public bool bossDefeated;
+        public bool finalWaveSpawned;
     }
 
     // Arena scene controller: owns the sim, syncs pooled sprite views to it,
@@ -275,7 +277,11 @@ namespace Nocxur.Presentation
                 s.Relics.Clear();
                 if (restore.relics != null)
                     foreach (var r in restore.relics) s.Relics.Add(new RelicInstance { id = r.id, grade = r.grade });
-                s.BossSpawned = restore.bossSpawned;
+                // Enemies are not saved: a boss that spawned but was not defeated must
+                // be able to spawn again, or the restored run can never be won.
+                s.BossDefeated = restore.bossDefeated;
+                s.FinalWaveSpawned = restore.finalWaveSpawned;
+                s.BossSpawned = restore.bossSpawned && restore.bossDefeated;
                 if (restore.elitesSpawned != null)
                     foreach (string eliteId in restore.elitesSpawned) s.elitesSpawned.Add(eliteId);
             }
@@ -2430,6 +2436,8 @@ namespace Nocxur.Presentation
                 x = sim.PlayerX,
                 y = sim.PlayerY,
                 bossSpawned = sim.BossSpawned,
+                bossDefeated = sim.BossDefeated,
+                finalWaveSpawned = sim.FinalWaveSpawned,
                 elitesSpawned = new List<string>(sim.elitesSpawned).ToArray(),
             };
             var weapons = new List<RestoreWeapon>();
