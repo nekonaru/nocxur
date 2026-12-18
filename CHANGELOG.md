@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.35.0
+
+Less per-frame garbage, part two, shipped as version 1.35.0.
+
+## Improvements
+
+- **Lower per-frame garbage (web).** Gem trail positions update in place and the cast-tracking sets are reused, instead of allocating a new object per gem and a new set per frame.
+
 ## v1.34.0
 
 HUD writes only when values change, shipped as version 1.34.0.

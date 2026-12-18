@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.35.0
+
+Lebih sedikit garbage per-frame, bagian dua, dirilis sebagai versi 1.35.0.
+
+## Peningkatan
+
+- **Garbage per-frame lebih sedikit (web).** Posisi jejak gem diperbarui di tempat dan set pelacak cast dipakai ulang, bukan mengalokasikan objek baru per gem dan set baru tiap frame.
+
 ## v1.34.0
 
 HUD hanya ditulis saat nilai berubah, dirilis sebagai versi 1.34.0.
