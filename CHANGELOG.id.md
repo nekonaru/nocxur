@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.33.0
+
+Kecepatan musuh yang bisa dikejar, dirilis sebagai versi 1.33.0.
+
+## Peningkatan
+
+- **Musuh bisa dijauhi.** Shadow, bat, bomber dan wisp bergerak lebih lambat, musuh reguler tidak lagi menempel ke player. Elite dan charger tetap menekan.
+- **Konstanta kecepatan player bersama.** Base speed player ada di satu tempat di tiap build, jadi tuning berikutnya tidak bisa melenceng antara web dan native.
+
+## Penjaga keseimbangan
+
+- Kedua suite tes kini memeriksa tidak ada musuh reguler yang lebih cepat dari 112% base speed player.
+
 ## v1.32.0
 
 Lebih sedikit garbage per-frame di renderer web, dirilis sebagai versi 1.32.0.

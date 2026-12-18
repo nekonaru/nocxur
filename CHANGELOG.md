@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v1.33.0
+
+Escapable enemy speeds, shipped as version 1.33.0.
+
+## Improvements
+
+- **Enemies you can outrun.** Shadow, bat, bomber and wisp move slower, so regular enemies no longer glue themselves to the player. Elites and chargers keep their pressure.
+- **Shared player speed constant.** The base player speed lives in one place on each build, so future tuning cannot drift between web and native.
+
+## Balance guards
+
+- Both test suites now check that no regular enemy is faster than 112% of the player base speed.
+
 ## v1.32.0
 
 Less per-frame garbage in the web renderer, shipped as version 1.32.0.
