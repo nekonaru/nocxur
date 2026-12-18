@@ -75,7 +75,7 @@ MonoBehaviour:
     nameKey: 
   - id: bomber
     hp: 14
-    speed: 200
+    speed: 165
     damage: 18
     xp: 2
     radius: 14
