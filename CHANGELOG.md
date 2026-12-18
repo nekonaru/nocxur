@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## v1.37.0
+
+Restore fixes and one evolution table, shipped as version 1.37.0.
+
+## Bug fixes
+
+- **Restored runs at the boss can be won again (web and native).** Continuing a run saved at minute 10 kept the boss marked as spawned even though enemies are not saved, so the boss never appeared and the run could never be won. A boss that spawned but was not defeated now spawns again; a defeated boss stays defeated.
+- **Evolution card titles (web).** The card showed a raw key like `evo_holyRain` because the key prefix was applied twice. It now shows the real evolution name.
+- **Restored xp bar (web).** The xp needed for the next level is recomputed on restore instead of keeping the level 1 value.
+
+## Improvements
+
+- **One evolution table (web).** `EVOLUTIONS` in the balance data is now the only source, complete for all 16 weapons. The duplicate table in the simulation code is gone.
+- **Restore lives in the simulation (web).** Applying a restore point is a simulation method now, covered by unit tests.
+
 ## v1.36.0
 
 A renderer smoke test, shipped as version 1.36.0.

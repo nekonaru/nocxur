@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## v1.37.0
+
+Perbaikan restore dan satu tabel evolusi, dirilis sebagai versi 1.37.0.
+
+## Perbaikan bug
+
+- **Run hasil restore di boss bisa dimenangkan lagi (web dan native).** Melanjutkan run yang tersimpan di menit 10 membuat boss tetap ditandai sudah muncul padahal musuh tidak disimpan, jadi boss tidak pernah muncul dan run tidak bisa dimenangkan. Boss yang muncul tapi belum dikalahkan kini muncul lagi; boss yang sudah dikalahkan tetap kalah.
+- **Judul kartu evolusi (web).** Kartu menampilkan kunci mentah seperti `evo_holyRain` karena prefiks kunci diterapkan dua kali. Kini menampilkan nama evolusi yang benar.
+- **Bar XP hasil restore (web).** XP yang dibutuhkan untuk level berikutnya dihitung ulang saat restore, bukan tetap nilai level 1.
+
+## Peningkatan
+
+- **Satu tabel evolusi (web).** `EVOLUTIONS` di data balance kini satu-satunya sumber, lengkap untuk 16 senjata. Tabel duplikat di kode simulasi dihapus.
+- **Restore ada di simulasi (web).** Menerapkan titik restore kini method simulasi, tercakup unit test.
+
 ## v1.36.0
 
 Smoke test renderer, dirilis sebagai versi 1.36.0.
