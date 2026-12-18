@@ -193,7 +193,7 @@ export class Sim {
     const buffSpeed = this.buffs.speed > 0 ? 1.25 : 1;
     const buffRegen = this.buffs.regen > 0 ? 1.5 : 0;
     return {
-      maxHp: Math.round((100 + (this.character.mods.maxHp || 0) + maxHpAdd) * (this.trial.playerHpMul || 1) * (this.hasRelic('glassCannon') ? Math.max(0.4, 1 - 0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'glassCannon').grade]) : 1)),
+      maxHp: Math.round((110 + (this.character.mods.maxHp || 0) + maxHpAdd) * (this.trial.playerHpMul || 1) * (this.hasRelic('glassCannon') ? Math.max(0.4, 1 - 0.1 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'glassCannon').grade]) : 1)),
       speed: p.baseSpeed * speedMul * buffSpeed,
       magnet: 72 * magnetMul,
       damageMul: damageMul * buffDamage,

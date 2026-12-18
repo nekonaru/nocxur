@@ -1312,6 +1312,14 @@ namespace Nocxur.Presentation
         private float fpsAccum;
         private int fpsFrames;
         private int lastKillHundred;
+        private int hudHpShown = int.MinValue;
+        private int hudHpMaxShown = int.MinValue;
+        private int hudLevelShown = int.MinValue;
+        private int hudTimeShown = int.MinValue;
+        private string hudEventSuffix = "";
+        private int hudKillsShown = int.MinValue;
+        private int hudCoinsShown = int.MinValue;
+        private int hudManaShown = int.MinValue;
 
         private void SyncDecor()
         {
@@ -1811,12 +1819,29 @@ namespace Nocxur.Presentation
         {
             var stats = sim.PlayerStats();
             hpBar.fillAmount = Mathf.Clamp01(sim.PlayerHp / stats.maxHp);
-            hpText.text = $"{Mathf.Max(0, Mathf.CeilToInt(sim.PlayerHp))} / {stats.maxHp:0}";
+            int hpShown = Mathf.Max(0, Mathf.CeilToInt(sim.PlayerHp));
+            int hpMax = Mathf.RoundToInt(stats.maxHp);
+            if (hpShown != hudHpShown || hpMax != hudHpMaxShown)
+            {
+                hudHpShown = hpShown;
+                hudHpMaxShown = hpMax;
+                hpText.text = hpShown + " / " + hpMax;
+            }
             xpBar.fillAmount = Mathf.Clamp01((float)sim.Xp / Math.Max(1, sim.XpNext));
-            levelText.text = $"{T("level")} {sim.Level}";
+            if (hudLevelShown != sim.Level)
+            {
+                hudLevelShown = sim.Level;
+                levelText.text = T("level") + " " + sim.Level;
+            }
             float remain = sim.Infinite ? sim.Time : Mathf.Max(0f, sim.Area.nightLength - sim.Time);
             string eventSuffix = sim.FogTimer > 0f ? " · " + T("eventFog") : sim.MeteorTimer > 0f ? " · " + T("eventMeteor") : "";
-            timerText.text = FormatTime((int)remain) + eventSuffix;
+            int timeShown = (int)remain;
+            if (timeShown != hudTimeShown || eventSuffix != hudEventSuffix)
+            {
+                hudTimeShown = timeShown;
+                hudEventSuffix = eventSuffix;
+                timerText.text = FormatTime(timeShown) + eventSuffix;
+            }
             Enemy boss = null;
             foreach (var e in sim.Enemies) if (e.type == "boss") { boss = e; break; }
             if (bossBarRoot != null)
@@ -1845,10 +1870,18 @@ namespace Nocxur.Presentation
                 fpsFrames = 0;
                 fpsAccum = 0f;
             }
-            killText.text = $"{T("kills")}: {sim.Kills}";
+            if (hudKillsShown != sim.Kills)
+            {
+                hudKillsShown = sim.Kills;
+                killText.text = T("kills") + ": " + sim.Kills;
+            }
             int hundreds = sim.Kills / 100;
             if (hundreds > lastKillHundred) { lastKillHundred = hundreds; ShowBossBanner($"{hundreds * 100} {T("kills")}", new Color(0.49f, 0.90f, 0.53f)); }
-            coinText.text = $"{sim.RunCoins}";
+            if (hudCoinsShown != sim.RunCoins)
+            {
+                hudCoinsShown = sim.RunCoins;
+                coinText.text = sim.RunCoins.ToString();
+            }
             if (sim.RunCoins > lastCoinsView)
             {
                 lastCoinsView = sim.RunCoins;
@@ -1857,7 +1890,12 @@ namespace Nocxur.Presentation
             }
             else if (sim.RunCoins < lastCoinsView) lastCoinsView = sim.RunCoins;
             manaBar.fillAmount = sim.Mana / 100f;
-            manaText.text = sim.Mana >= 100f ? T("ultimateReady") : $"{T("mana")} {Mathf.Floor(sim.Mana)}%";
+            int manaShown = Mathf.FloorToInt(sim.Mana);
+            if (hudManaShown != manaShown)
+            {
+                hudManaShown = manaShown;
+                manaText.text = sim.Mana >= 100f ? T("ultimateReady") : T("mana") + " " + manaShown + "%";
+            }
             if (sim.PlayerHp > 0f && sim.PlayerHp < stats.maxHp * 0.25f && Time.time - lastBeatAt > 0.95f)
             {
                 lastBeatAt = Time.time;

@@ -749,37 +749,65 @@ function finishRunToMenu() {
   showMenu();
 }
 
+const hudCache = {};
+
+function hudText(id, value) {
+  const el = $(id);
+  if (!el || hudCache[id] === value) return;
+  hudCache[id] = value;
+  el.textContent = value;
+}
+
+function hudHtml(id, value) {
+  const el = $(id);
+  if (!el || hudCache[id] === value) return;
+  hudCache[id] = value;
+  el.innerHTML = value;
+}
+
+function hudWidth(id, pct) {
+  const value = Math.round(Math.max(0, pct) * 10) / 10;
+  if (hudCache[id] === value) return;
+  hudCache[id] = value;
+  $(id).style.width = value + '%';
+}
+
 function updateHUD() {
   if (!sim) return;
+  if (hudCache.lang !== lang()) {
+    for (const key of Object.keys(hudCache)) delete hudCache[key];
+    hudCache.lang = lang();
+  }
   const stats = sim.playerStats();
   const hpRatio = Math.max(0, Math.min(1, sim.player.hp / stats.maxHp));
-  $('hpBar').style.width = `${hpRatio * 100}%`;
-  $('hpText').textContent = `${Math.max(0, Math.ceil(sim.player.hp))} / ${stats.maxHp}`;
-  $('xpBar').style.width = `${Math.min(100, (sim.xp / sim.xpNext) * 100)}%`;
-  $('levelText').textContent = `${T('level')} ${sim.level}`;
+  hudWidth('hpBar', hpRatio * 100);
+  hudText('hpText', `${Math.max(0, Math.ceil(sim.player.hp))} / ${stats.maxHp}`);
+  hudWidth('xpBar', Math.min(100, (sim.xp / sim.xpNext) * 100));
+  hudText('levelText', `${T('level')} ${sim.level}`);
   const remain = sim.infinite ? sim.time : Math.max(0, sim.area.nightLength - sim.time);
   const eventSuffix = sim.fogTimer > 0 ? ` · ${T('eventFog')}` : sim.meteorTimer > 0 ? ` · ${T('eventMeteor')}` : '';
-  $('timerText').textContent = (sim.infinite ? fmtTime(sim.time) : fmtTime(remain)) + eventSuffix;
-  $('killText').innerHTML = `<svg class="hudIconSvg" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 4-2 6H7c0-2-2-3-2-6a7 7 0 0 1 7-7z" fill="#e8ecff"/><rect x="8" y="15" width="8" height="4" fill="#e8ecff"/><circle cx="9.5" cy="10" r="1.6" fill="#14101f"/><circle cx="14.5" cy="10" r="1.6" fill="#14101f"/></svg>${T('kills')}: ${sim.kills}`;
-  $('coinText').innerHTML = `<svg class="hudIconSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f6c453"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8a5a24" stroke-width="2"/></svg>${T('runCoins')}: ${sim.runCoins}`;
+  hudText('timerText', (sim.infinite ? fmtTime(sim.time) : fmtTime(remain)) + eventSuffix);
+  hudHtml('killText', `<svg class="hudIconSvg" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 4-2 6H7c0-2-2-3-2-6a7 7 0 0 1 7-7z" fill="#e8ecff"/><rect x="8" y="15" width="8" height="4" fill="#e8ecff"/><circle cx="9.5" cy="10" r="1.6" fill="#14101f"/><circle cx="14.5" cy="10" r="1.6" fill="#14101f"/></svg>${T('kills')}: ${sim.kills}`);
+  hudHtml('coinText', `<svg class="hudIconSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f6c453"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8a5a24" stroke-width="2"/></svg>${T('runCoins')}: ${sim.runCoins}`);
   const hundreds = Math.floor(sim.kills / 100);
   if (hundreds > lastKillHundred) { lastKillHundred = hundreds; showBossBanner(`${hundreds * 100} ${T('kills')}`, false); }
-  $('manaBar').style.width = `${sim.mana}%`;
-  $('manaText').textContent = sim.mana >= 100 ? T('ultimateReady') : `${T('mana')} ${Math.floor(sim.mana)}%`;
+  hudWidth('manaBar', sim.mana);
+  hudText('manaText', sim.mana >= 100 ? T('ultimateReady') : `${T('mana')} ${Math.floor(sim.mana)}%`);
   const dashBtn = $('dashBtn');
   if (dashBtn) {
-    dashBtn.disabled = sim.player.dashCd > 0 || save.settings.dashEnabled === false;
-    dashBtn.textContent = sim.player.dashCd > 0 ? `${T('dash')} ${sim.player.dashCd.toFixed(1)}` : T('dash');
+    const dashDisabled = sim.player.dashCd > 0 || save.settings.dashEnabled === false;
+    if (dashBtn.disabled !== dashDisabled) dashBtn.disabled = dashDisabled;
+    hudText('dashBtn', sim.player.dashCd > 0 ? `${T('dash')} ${sim.player.dashCd.toFixed(1)}` : T('dash'));
     const readyNow = sim.player.dashCd <= 0 && save.settings.dashEnabled !== false;
     if (readyNow && !dashWasReady) sound.click();
     dashWasReady = readyNow;
   }
   const ultBtn = $('ultBtn');
   if (ultBtn) {
-    ultBtn.disabled = sim.mana < 100;
-    ultBtn.classList.toggle('ready', sim.mana >= 100);
-    ultBtn.textContent = sim.mana >= 100 ? T('ultimate') : `${T('ultimate')} ${Math.floor(sim.mana)}%`;
     const ultReadyNow = sim.mana >= 100;
+    if (ultBtn.disabled !== !ultReadyNow) ultBtn.disabled = !ultReadyNow;
+    if (hudCache.ultReady !== ultReadyNow) { hudCache.ultReady = ultReadyNow; ultBtn.classList.toggle('ready', ultReadyNow); }
+    hudText('ultBtn', ultReadyNow ? T('ultimate') : `${T('ultimate')} ${Math.floor(sim.mana)}%`);
     if (ultReadyNow && !ultWasReady) sound.pickup();
     ultWasReady = ultReadyNow;
   }
