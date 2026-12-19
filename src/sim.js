@@ -252,6 +252,8 @@ export class Sim {
   }
 
   update(dt, input = {}) {
+    // Keep the event log bounded; long runs would otherwise grow it without limit.
+    if (this.log.length > 400) this.log.splice(0, this.log.length - 200);
     if (this.state !== 'running') return;
     dt = Math.min(dt, 0.05);
     this.time += dt;

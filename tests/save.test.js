@@ -30,3 +30,8 @@ test('garbage input yields null, missing key yields defaults', () => {
   assert.equal(loaded.version, 1);
   assert.equal(loaded.coins, 0);
 });
+
+test('persist save tolerates storage failures', () => {
+  const storage = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
+  assert.doesNotThrow(() => persistSave(storage, defaultSave()));
+});

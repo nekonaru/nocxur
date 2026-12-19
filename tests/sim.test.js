@@ -88,6 +88,13 @@ test('restore keeps a defeated boss from respawning', () => {
   assert.ok(!sim.enemies.some((e) => e.type === 'boss'));
 });
 
+test('event log stays bounded', () => {
+  const sim = new Sim({ seed: 1 });
+  for (let i = 0; i < 500; i++) sim.log.push('entry:' + i);
+  sim.update(1 / 60, {});
+  assert.ok(sim.log.length <= 400);
+});
+
 test('every weapon has an evolution with dictionary entries', () => {
   for (const wid of Object.keys(WEAPONS)) assert.ok(EVOLUTIONS[wid], `missing evolution for ${wid}`);
   for (const [wid, evo] of Object.entries(EVOLUTIONS)) {

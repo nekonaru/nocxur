@@ -7,6 +7,14 @@ export class SoundBank {
     this.enabled = true;
     this.active = 0;
     this.maxConcurrent = 8;
+    this.musicVol = 0.7;
+    this.sfxVol = 0.8;
+  }
+
+  setVolumes(musicVol, sfxVol) {
+    if (typeof musicVol === 'number') this.musicVol = Math.max(0, Math.min(1, musicVol));
+    if (typeof sfxVol === 'number') this.sfxVol = Math.max(0, Math.min(1, sfxVol));
+    if (this.music) this.music.gain.gain.value = 0.05 * this.musicVol;
   }
 
   ensure() {
@@ -28,7 +36,7 @@ export class SoundBank {
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    g.gain.setValueAtTime(gain, ctx.currentTime);
+    g.gain.setValueAtTime(gain * this.sfxVol, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
     osc.connect(g).connect(ctx.destination);
     osc.start();
@@ -56,7 +64,7 @@ export class SoundBank {
     const ctx = this.ensure();
     if (!ctx || this.music) return;
     const gain = ctx.createGain();
-    gain.gain.value = 0.05;
+    gain.gain.value = 0.05 * this.musicVol;
     gain.connect(ctx.destination);
     const chords = [
       [220.0, 261.6, 329.6],

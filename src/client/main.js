@@ -27,6 +27,7 @@ const renderer = new Renderer();
 const input = new InputState(canvas);
 const sound = new SoundBank();
 sound.enabled = save.settings.sound !== false;
+sound.setVolumes(save.settings.musicVol ?? 0.7, save.settings.sfxVol ?? 0.8);
 input.stickSize = save.settings.joystickSize || 1;
 input.onPause = () => togglePause();
 
@@ -57,15 +58,24 @@ let snapshotMark = 0;
 let resultShown = false;
 
 const RESTORE_KEY = 'nocxur_restore_v1';
+let rotateDismissed = false;
 
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   canvas.style.width = `${window.innerWidth}px`;
   canvas.style.height = `${window.innerHeight}px`;
+  updateRotateHint();
 }
 window.addEventListener('resize', resize);
 resize();
+
+function updateRotateHint() {
+  const el = $('rotateHint');
+  if (!el) return;
+  el.hidden = rotateDismissed || window.innerWidth >= window.innerHeight;
+}
+$('rotateContinue').addEventListener('click', () => { rotateDismissed = true; updateRotateHint(); });
 
 function applyTextScale() {
   document.documentElement.style.setProperty('--textscale', String(save.settings.textScale || 1));
@@ -310,6 +320,10 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setDamage">${s.showDamage === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsMusic')}</span>
       <button class="btn small" data-action="setMusic">${s.music === false ? T('off') : T('on')}</button></div>
+    <div class="setRow"><span>${T('settingsMusicVol')}</span>
+      <input type="range" min="0" max="1" step="0.1" value="${s.musicVol ?? 0.7}" data-setting="musicVol"></div>
+    <div class="setRow"><span>${T('settingsSfxVol')}</span>
+      <input type="range" min="0" max="1" step="0.1" value="${s.sfxVol ?? 0.8}" data-setting="sfxVol"></div>
     <div class="setRow"><span>${T('settingsDash')}</span>
       <button class="btn small" data-action="setDash">${s.dashEnabled === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsJoystick')}</span>
@@ -323,14 +337,15 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setQuality" data-id="full" ${s.effectQuality === 'full' ? 'disabled' : ''}>${T('qualityFull')}</button>
       <button class="btn small" data-action="setQuality" data-id="minimal" ${s.effectQuality === 'minimal' ? 'disabled' : ''}>${T('qualityMinimal')}</button></div>`;
   showPanel(panelShell(T('settings'), body));
-  $('panel').addEventListener('input', (e) => {
+  $('panel').querySelector('.panelCard').addEventListener('input', (e) => {
     const key = e.target.dataset && e.target.dataset.setting;
     if (!key) return;
     save.settings[key] = Number(e.target.value);
     if (key === 'joystickSize') input.stickSize = save.settings.joystickSize;
     if (key === 'textScale') applyTextScale();
+    if (key === 'musicVol' || key === 'sfxVol') sound.setVolumes(save.settings.musicVol ?? 0.7, save.settings.sfxVol ?? 0.8);
     persist();
-  }, { once: true });
+  });
 }
 
 const PASSIVE_DESC = {
@@ -443,7 +458,8 @@ function cardDesc(card) {
   if (card.kind === 'weaponNew' || card.kind === 'weaponUp') {
     const w = WEAPONS[card.weapon];
     const nextLv = card.kind === 'weaponUp' ? Math.min(8, lv + 1) : 1;
-    return `${T('el_' + w.element)} · Lv ${lv} -> ${nextLv} · DMG ${Math.round(w.damage * (1 + 0.24 * (nextLv - 1)))} · CD ${w.cooldown.toFixed(1)}s`;
+    const pair = w.pairedPassive ? ` · ${T('pairHint')}: ${T('p_' + w.pairedPassive)}` : '';
+    return `${T('el_' + w.element)} · Lv ${lv} -> ${nextLv} · DMG ${Math.round(w.damage * (1 + 0.24 * (nextLv - 1)))} · CD ${w.cooldown.toFixed(1)}s${pair}`;
   }
   if (card.kind === 'passive') return (PASSIVE_DESC[lang()] || PASSIVE_DESC.en)[card.passive] || '';
   if (card.kind === 'heal') return T('healCardDesc');
@@ -1051,6 +1067,8 @@ function refreshStaticTexts() {
   $('pauseBtn').textContent = T('pause');
   $('dashBtn').textContent = T('dash');
   $('ultBtn').textContent = T('ultimate');
+  if ($('rotateText')) $('rotateText').textContent = T('rotateHint');
+  if ($('rotateContinue')) $('rotateContinue').textContent = T('rotateContinue');
   const touchHint = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   $('controlsHint').textContent = touchHint ? T('menuHintTouch') : `${T('menuHintTouch')} ${T('menuHintKeys')}`;
   if (save.settings.dashEnabled === false && $('touchBtns')) $('touchBtns').style.display = '';

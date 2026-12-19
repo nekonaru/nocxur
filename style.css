@@ -254,3 +254,8 @@ html, body {
 #fpsText { margin-top: 2px; font-size: 11px; color: #7787ad; min-height: 1em; }
 
 .rowItem .wIcon svg { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
+
+#rotateHint { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(8, 6, 18, 0.94); text-align: center; padding: 24px; }
+#rotateHint[hidden] { display: none; }
+#rotateHint .rotateCard { max-width: 340px; display: grid; gap: 16px; }
+@media (orientation: landscape) { #rotateHint { display: none; } }

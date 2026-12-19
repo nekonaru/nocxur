@@ -22,6 +22,8 @@ export function defaultSave() {
       sound: true,
       dashEnabled: true,
       vibration: true,
+      musicVol: 0.7,
+      sfxVol: 0.8,
       shake: true,
       showDamage: true,
       music: true,
@@ -90,7 +92,11 @@ export function loadSave(storage) {
 }
 
 export function persistSave(storage, save) {
-  const current = storage.getItem(SAVE_KEY);
-  if (current && deserializeSave(current)) storage.setItem(SAVE_KEY_BACKUP, current);
-  storage.setItem(SAVE_KEY, serializeSave(save));
+  try {
+    const current = storage.getItem(SAVE_KEY);
+    if (current && deserializeSave(current)) storage.setItem(SAVE_KEY_BACKUP, current);
+    storage.setItem(SAVE_KEY, serializeSave(save));
+  } catch {
+    // storage full or blocked: the run continues without persisting
+  }
 }
