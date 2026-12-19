@@ -33,6 +33,7 @@ export function defaultSave() {
       effectQuality: 'full',
     },
     stats: { runs: 0, kills: 0, wins: 0 },
+    deaths: [],
     tutorialDone: false,
   };
 }

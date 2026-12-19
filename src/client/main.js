@@ -319,6 +319,34 @@ function openTrialPanel() {
   showPanel(panelShell(T('trial'), rows));
 }
 
+function feedbackSummary() {
+  const version = (document.querySelector('.versionTag') || {}).textContent || '';
+  const lines = [`Nocxur ${version}`, navigator.userAgent, `${T('feedbackRuns')}: ${save.stats.runs}`];
+  for (const d of save.deaths) {
+    lines.push(`- ${d.area} / ${d.character} / ${fmtTime(d.time)} / ${T('level')} ${d.level} / ${T('deadBy_' + d.cause)}`);
+  }
+  if (!save.deaths.length) lines.push(T('feedbackEmpty'));
+  return lines.join('\n');
+}
+
+function openFeedbackPanel() {
+  const text = feedbackSummary();
+  const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  showPanel(panelShell(T('feedbackTitle'), `<p class="sub">${T('feedbackHint')}</p>
+    <textarea class="feedbackText" readonly rows="10">${safe}</textarea>
+    <button class="btn" id="copyFeedback">${T('feedbackCopy')}</button>`));
+  const btn = $('copyFeedback');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = T('copied');
+    } catch {
+      $('panel').querySelector('textarea').select();
+      btn.textContent = T('feedbackSelect');
+    }
+  });
+}
+
 function openSettingsPanel() {
   const s = save.settings;
   const body = `
@@ -724,6 +752,9 @@ function showResult() {
   resultShown = true;
   applyResultsDelta(sim.results());
   save.stats.runs += 1;
+  const lastResult = sim.results();
+  save.deaths.unshift({ area: lastResult.area, character: lastResult.character, time: lastResult.timeSurvived, level: lastResult.level, cause: lastResult.deathCause || 'unknown' });
+  if (save.deaths.length > 10) save.deaths.length = 10;
   persist();
   clearRestore();
   const r = sim.results();
@@ -996,6 +1027,7 @@ document.querySelectorAll('[data-menu]').forEach((btn) => {
     else if (action === 'trial') openTrialPanel();
     else if (action === 'book') openBookPanel();
     else if (action === 'journal') openJournalPanel();
+    else if (action === 'feedback') openFeedbackPanel();
     else if (action === 'settings') openSettingsPanel();
   });
 });
