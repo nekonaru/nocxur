@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.40.0
+
+Pelonggaran kesulitan dan data playtest, dirilis sebagai versi 1.40.0.
+
+## Fitur baru
+
+- **Log kematian dan ringkasan feedback (web).** 10 run terakhir disimpan, dan panel Feedback menyalin ringkasan (versi, perangkat, run terakhir beserta penyebab mati) agar pemain bisa melaporkan bug atau masalah keseimbangan.
+
+## Peningkatan
+
+- **Pemanasan area.** 30 detik pertama setiap area spawn 60% rate dengan musuh dasar saja, jadi run baru tidak langsung terkubur musuh berat.
+- **Area 3 dan 4 lebih ringan.** Danau Cermin tidak lagi mengirim necromancer di band pertama, Kawah Bara dibuka dengan musuh dasar, dan skala area kini mengalikan damage musuh dengan akar kuadrat pengali area, sementara HP tetap penuh.
+- **Diukur, bukan ditebak.** Bot lokal yang menghindar, men-dash dan mengambil gem menjadi dasar angka keseimbangan; ini alat analisis, bukan bagian game.
+
 ## v1.39.0
 
 Onboarding dan umpan balik run, dirilis sebagai versi 1.39.0.

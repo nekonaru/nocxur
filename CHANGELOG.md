@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.40.0
+
+Difficulty easing and playtest data, shipped as version 1.40.0.
+
+## New features
+
+- **Death log and feedback summary (web).** The last 10 runs are saved, and a Feedback panel copies a summary (version, device, recent runs with cause of death) so players can report bugs or balance issues.
+
+## Improvements
+
+- **Area warm-up.** The first 30 seconds of every area spawn at 60% rate with basic enemies only, so a fresh run is not buried in heavies.
+- **Areas 3 and 4 eased.** Mirror Lake no longer sends necromancers in its first band, Ember Crater opens with basic enemies, and area scaling now multiplies enemy damage by the square root of the area multiplier while hp keeps the full value.
+- **Measured, not guessed.** A local bot that dodges, dashes and collects gems drives the balance numbers; it is analysis tooling and not shipped.
+
 ## v1.39.0
 
 Onboarding and run feedback, shipped as version 1.39.0.
