@@ -156,6 +156,7 @@ function startRun(restoreSnap = null, seedOverride = null) {
   } else {
     const seed = seedOverride || ((Date.now() % 100000000) + 1);
     sim = newSim(seed, selectedCharacter, selectedArea, selectedTrial);
+    if (!save.tutorialDone) sim.player.invuln = 10;
   }
   const xpNext = sim.xpNext;
   void xpNext;
@@ -205,9 +206,23 @@ function updateMenuWallet() {
   $('wallet').textContent = `${T('coins')}: ${save.coins} · ${T('points') === 'poin' ? 'Poin Research' : 'Research points'}: ${save.researchPoints} · ${T('classPoints')}: ${save.classPoints}`;
 }
 
+function nextGoalText() {
+  for (const c of Object.values(CHARACTERS)) {
+    if (save.unlockedCharacters.includes(c.id)) continue;
+    const cost = characterCost(c.id);
+    if (cost) return `${T('nextGoal')}: ${c.name} (${cost.coins} ${T('coins')} + ${cost.classPoints} ${T('classPoints')})`;
+  }
+  for (const a of Object.values(AREAS)) {
+    if (areaUnlocked(a.id)) continue;
+    return `${T('nextGoal')}: ${T(a.nameKey)} (${T('clearPrev')})`;
+  }
+  return '';
+}
+
 function renderMenuInfo() {
+  const goal = nextGoalText();
   $('menuSelection').textContent =
-    `${T('area')}: ${T(AREAS[selectedArea].nameKey)} · ${T('character')}: ${CHARACTERS[selectedCharacter].name}`;
+    `${T('area')}: ${T(AREAS[selectedArea].nameKey)} · ${T('character')}: ${CHARACTERS[selectedCharacter].name}${goal ? ` · ${goal}` : ''}`;
 }
 
 function showPanel(html) {
@@ -527,7 +542,7 @@ function showCards(title, cards, footerHtml) {
       <div class="cardDesc">${cardDesc(card)}</div>
     </button>`;
   }).join('');
-  wrap.innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${title}</h2><div class="cardsRow">${cardHtml}</div>${footerHtml || ''}</div>`;
+  wrap.innerHTML = `<div class="cardsBox"><h2 class="cardsTitle">${title}</h2>${save.tutorialDone ? '' : `<p class="sub">${T('tutCard')}</p>`}<div class="cardsRow">${cardHtml}</div>${footerHtml || ''}</div>`;
   wrap.hidden = false;
   wrap.querySelectorAll('[data-card]').forEach((el) => {
     if (el.dataset.elcol) el.style.borderColor = el.dataset.elcol;
@@ -714,6 +729,7 @@ function showResult() {
   const r = sim.results();
   $('result').innerHTML = `<div class="cardsBox resultBox">
     <h2 class="cardsTitle">${r.won ? T('victory') : T('defeat')}</h2>
+    ${r.won ? '' : `<p class="sub resultCause">${T('deadBy_' + (r.deathCause || 'unknown'))}</p>`}
     <div class="resultGrid">
       <span>${T('level')}</span><b>${r.level}</b>
       <span>${T('kills')}</span><b>${r.kills}</b>
@@ -748,6 +764,26 @@ function finishRunToMenu() {
 }
 
 const hudCache = {};
+
+let tutorialDoneMarked = false;
+function updateTutorial() {
+  const el = $('tutorialHint');
+  if (!el) return;
+  if (!sim || save.tutorialDone || sim.state === 'won' || sim.state === 'lost') { el.hidden = true; return; }
+  const t = sim.time;
+  const step = t < 4 ? 'tutMove' : t < 8 ? 'tutAuto' : t < 12 ? 'tutGem' : null;
+  if (step) {
+    el.textContent = T(step);
+    el.hidden = false;
+  } else {
+    el.hidden = true;
+  }
+  if (!tutorialDoneMarked && sim.level > 1) {
+    tutorialDoneMarked = true;
+    save.tutorialDone = true;
+    persist();
+  }
+}
 
 function hudText(id, value) {
   const el = $(id);
@@ -939,6 +975,7 @@ function loop(ts) {
   shakeImpulse = 0;
   input.drawStick(ctx);
   updateHUD();
+  updateTutorial();
   if (sim.state === 'levelup') showLevelUp();
   else if (sim.state === 'chest') showRelicSheet();
   else if (sim.state === 'kurnia') showKurnia();

@@ -88,6 +88,15 @@ test('restore keeps a defeated boss from respawning', () => {
   assert.ok(!sim.enemies.some((e) => e.type === 'boss'));
 });
 
+test('death cause is recorded when the player falls', () => {
+  const sim = new Sim({ seed: 13 });
+  sim.player.hp = 1;
+  sim.spawnEnemy('shadow', { pos: { x: sim.player.x, y: sim.player.y } });
+  for (let i = 0; i < 240 && sim.state !== 'lost'; i++) sim.update(1 / 60, {});
+  assert.equal(sim.state, 'lost');
+  assert.equal(sim.deathCause, 'enemy');
+});
+
 test('event log stays bounded', () => {
   const sim = new Sim({ seed: 1 });
   for (let i = 0; i < 500; i++) sim.log.push('entry:' + i);

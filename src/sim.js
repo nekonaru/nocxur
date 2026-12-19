@@ -50,6 +50,8 @@ export class Sim {
     this.xpNext = xpForLevel(1);
     this.won = false;
     this.lost = false;
+    this.deathCause = null;
+    this.lastDamageBy = null;
     this.finalWaveSpawned = false;
     this.bossSpawned = false;
     this.bossDefeated = false;
@@ -400,6 +402,7 @@ export class Sim {
         this.log.push('phoenix');
       } else {
         this.lost = true;
+        this.deathCause = this.lastDamageBy || 'unknown';
         this.state = 'lost';
         this.log.push('lost');
       }
@@ -760,6 +763,7 @@ export class Sim {
               const boomRadius = 130;
               if (p.invuln <= 0 && dist < boomRadius + p.radius) {
                 const dmg = damageAfterArmor(e.damage, stats.armor);
+                this.lastDamageBy = 'enemy';
                 p.hp -= dmg;
                 this.addText(p.x, p.y - 26, dmg, '#ff7a7a');
               }
@@ -783,6 +787,7 @@ export class Sim {
       // Contact damage with i-frames
       if (!e.dead && dist < e.radius + p.radius && p.invuln <= 0 && p.hitInvulnTimer <= 0) {
         const dmg = damageAfterArmor(e.damage, stats.armor);
+        this.lastDamageBy = 'enemy';
         p.hp -= dmg;
         this.addText(p.x, p.y - 26, dmg, '#ff7a7a');
         p.hitInvulnTimer = this.character.mods.hitInvuln || 0.35;
@@ -811,6 +816,7 @@ export class Sim {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (p.invuln <= 0 && Math.hypot(b.x - p.x, b.y - p.y) < b.radius + p.radius) {
         b.life = 0;
+        this.lastDamageBy = 'bullet';
         p.hp -= damageAfterArmor(b.damage, stats.armor);
         this.addText(p.x, p.y - 26, b.damage, '#ff7a7a');
       }
@@ -828,6 +834,7 @@ export class Sim {
       if (hz.timer <= 0 && !hz.done) {
         hz.done = true;
         if (p.invuln <= 0 && Math.hypot(hz.x - p.x, hz.y - p.y) < hz.radius) {
+          this.lastDamageBy = 'meteor';
           p.hp -= damageAfterArmor(hz.damage, stats.armor);
         }
         for (const e of this.enemiesWithin(hz.x, hz.y, hz.radius)) {
@@ -1501,6 +1508,7 @@ export class Sim {
       researchPoints: Math.round((Math.floor(this.level / 2) + this.elitesSpawned.size + clearBonus / 5) * trialMul),
       classPoints: this.bossDefeated ? 3 : (this.time >= 300 ? 1 : 0),
       seed: this.seed,
+      deathCause: this.deathCause,
       character: this.character.id,
       area: this.area.id,
       trial: this.trial.id,
