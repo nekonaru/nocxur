@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## v1.38.0
+
+Poles pengaturan, audio dan perangkat, dirilis sebagai versi 1.38.0.
+
+## Peningkatan
+
+- **Haptic pendek (native).** Getaran saat kena hit kini 35 ms dengan jeda 150 ms, bukan getaran panjang tetap Android, jadi kerumunan musuh tidak lagi mengguncang ponsel.
+- **Volume musik dan efek suara (web dan native).** Kontrol volume terpisah untuk musik dan efek, tersimpan bersama pengaturan lain.
+- **Petunjuk landscape (web).** Overlay yang bisa ditutup menyarankan memutar perangkat ke posisi mendatar saat portrait.
+- **Petunjuk pasangan evolusi (web).** Kartu senjata menampilkan passive pasangan yang membuka evolusi.
+- **Log event terbatas.** Log event simulasi menyimpan maksimal 400 entri, jadi run panjang tidak menumbuhkannya tanpa batas.
+- **Kontrol pengaturan berlaku setiap perubahan (web).** Listener pengaturan hanya terpasang sekali, jadi hanya geseran slider pertama yang berlaku. Kini setiap perubahan berlaku dan tersimpan.
+
+## Perbaikan bug
+
+- **Penulisan save bertahan saat storage gagal.** Storage penuh atau diblokir tidak lagi melempar error saat persist; run tetap lanjut tanpa menyimpan.
+
+## Dokumen
+
+- Versi didukung di `SECURITY.md` diperbarui ke lini rilis saat ini.
+- Disclaimer README kini sesuai lisensi aset yang dibundel, dan checksum save dijelaskan sebagai deteksi korupsi.
+
 ## v1.37.0
 
 Perbaikan restore dan satu tabel evolusi, dirilis sebagai versi 1.37.0.

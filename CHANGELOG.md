@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## v1.38.0
+
+Settings, audio and device polish, shipped as version 1.38.0.
+
+## Improvements
+
+- **Short haptics (native).** Hit vibration is now a 35 ms tick with a 150 ms cooldown instead of Android's fixed long buzz, so crowds no longer rattle the phone.
+- **Music and sound volume (web and native).** Separate volume controls for music and effects, saved with the rest of the settings.
+- **Landscape hint (web).** A dismissible overlay suggests rotating to landscape in portrait.
+- **Evolution pairing hint (web).** Weapon cards show the paired passive that unlocks the evolution.
+- **Bounded event log.** The simulation event log keeps at most 400 entries, so long runs cannot grow it without limit.
+- **Settings controls apply every change (web).** The settings listener was attached once, so only the first slider move applied. Every change now applies and persists.
+
+## Bug fixes
+
+- **Save writes survive storage failures.** A full or blocked storage no longer throws during persist; the run continues without saving.
+
+## Docs
+
+- `SECURITY.md` supported versions updated to the current release line.
+- README disclaimer now matches the bundled asset licenses, and the save checksum is described as corruption detection.
+
 ## v1.37.0
 
 Restore fixes and one evolution table, shipped as version 1.37.0.
