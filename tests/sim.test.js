@@ -571,12 +571,12 @@ test('phoenix feather revives once at half health', () => {
   assert.equal(sim.state, 'lost');
 });
 
-test('ember crater area exists with bomber bands', async () => {
+test('ember crater area exists with eased early bands', async () => {
   const { AREAS } = await import('../src/data.js');
   const area = AREAS.kawahBara;
   assert.ok(area);
-  assert.equal(area.scalingMul, 1.9);
-  assert.ok(area.spawnBands[0].pool.includes('bomber'));
+  assert.equal(area.scalingMul, 1.6);
+  assert.deepEqual(area.spawnBands[0].pool, ['shadow', 'bat']);
 });
 
 

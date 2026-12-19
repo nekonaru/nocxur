@@ -100,7 +100,7 @@ export function scaledEnemyStats(typeId, minute, areaMul = 1) {
   return {
     ...base,
     hp: base.hp * (1 + 0.10 * minute) * areaMul,
-    damage: base.damage * (1 + 0.05 * minute) * areaMul,
+    damage: base.damage * (1 + 0.05 * minute) * Math.sqrt(areaMul),
   };
 }
 
@@ -320,7 +320,7 @@ export const AREAS = {
     groundA: '#12242c',
     groundB: '#0d1a20',
     spawnBands: [
-      { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'splitter', 'necromancer'] },
+      { from: 0, to: 120, rate: 4, pool: ['shadow', 'bat', 'splitter'] },
       { from: 120, to: 300, rate: 7.2, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger'] },
       { from: 300, to: 480, rate: 10.4, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
       { from: 480, to: 600, rate: 15.2, pool: ['shadow', 'bat', 'splitter', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp'] },
@@ -332,11 +332,11 @@ export const AREAS = {
     nightLength: 600,
     chestKillEvery: 140,
     finalWaveCount: 48,
-    scalingMul: 1.9,
+    scalingMul: 1.6,
     groundA: '#2b1610',
     groundB: '#1d0f0b',
     spawnBands: [
-      { from: 0, to: 120, rate: 4.8, pool: ['shadow', 'bat', 'charger', 'bomber'] },
+      { from: 0, to: 120, rate: 4.8, pool: ['shadow', 'bat'] },
       { from: 120, to: 300, rate: 8, pool: ['shadow', 'golem', 'charger', 'bomber', 'splitter', 'necromancer'] },
       { from: 300, to: 480, rate: 11.2, pool: ['shadow', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },
       { from: 480, to: 600, rate: 16.8, pool: ['shadow', 'bat', 'golem', 'archer', 'charger', 'bomber', 'brute', 'spitter', 'wisp', 'splitter', 'necromancer'] },

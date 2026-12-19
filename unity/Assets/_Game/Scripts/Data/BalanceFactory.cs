@@ -54,7 +54,7 @@ namespace Nocxur.Data
         public static void ScaleEnemy(EnemyData baseData, float minute, float areaMul, out float hp, out float damage)
         {
             hp = baseData.hp * (1f + 0.10f * minute) * areaMul;
-            damage = baseData.damage * (1f + 0.05f * minute) * areaMul;
+            damage = baseData.damage * (1f + 0.05f * minute) * Mathf.Sqrt(areaMul);
         }
 
         private static WeaponData W(string id, ElementId element, WeaponForm form, float damage, float cooldown, int count, int pierce, float area, string paired)
@@ -206,7 +206,7 @@ namespace Nocxur.Data
                     groundA = new Color(0.07f, 0.14f, 0.17f), groundB = new Color(0.05f, 0.1f, 0.125f),
                     bands = new[]
                     {
-                        Band(0f, 120f, 4f, "shadow", "bat", "splitter", "necromancer"),
+                        Band(0f, 120f, 4f, "shadow", "bat", "splitter"),
                         Band(120f, 300f, 7.2f, "shadow", "bat", "splitter", "golem", "archer", "charger"),
                         Band(300f, 480f, 10.4f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
                         Band(480f, 600f, 15.2f, "shadow", "bat", "splitter", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp"),
@@ -214,11 +214,11 @@ namespace Nocxur.Data
                 },
                 new AreaData
                 {
-                    id = "kawahBara", nameKey = "area_kawahBara", nightLength = 600f, chestKillEvery = 140, finalWaveCount = 48, scalingMul = 1.9f,
+                    id = "kawahBara", nameKey = "area_kawahBara", nightLength = 600f, chestKillEvery = 140, finalWaveCount = 48, scalingMul = 1.6f,
                     groundA = new Color(0.17f, 0.09f, 0.06f), groundB = new Color(0.11f, 0.06f, 0.04f),
                     bands = new[]
                     {
-                        Band(0f, 120f, 4.8f, "shadow", "bat", "charger", "bomber"),
+                        Band(0f, 120f, 4.8f, "shadow", "bat"),
                         Band(120f, 300f, 8f, "shadow", "golem", "charger", "bomber", "splitter", "necromancer"),
                         Band(300f, 480f, 11.2f, "shadow", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),
                         Band(480f, 600f, 16.8f, "shadow", "bat", "golem", "archer", "charger", "bomber", "brute", "spitter", "wisp", "splitter", "necromancer"),

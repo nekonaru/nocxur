@@ -320,9 +320,12 @@ export class Sim {
     const band = spawnBandFor(this.area.id, Math.min(this.time, this.area.nightLength - 1));
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < CAPS.enemies) {
-      const rate = band.rate * (this.trial.spawnMul || 1) * (this.fogTimer > 0 ? 0.85 : 1);
+      const warmup = this.time < 30;
+      const rate = band.rate * (warmup ? 0.6 : 1) * (this.trial.spawnMul || 1) * (this.fogTimer > 0 ? 0.85 : 1);
       this.spawnTimer = 1 / Math.max(0.1, rate);
-      this.spawnEnemy(this.rng.pick(band.pool));
+      let pick = this.rng.pick(band.pool);
+      if (warmup && pick !== 'shadow' && pick !== 'bat') pick = this.rng.chance(0.7) ? 'shadow' : 'bat';
+      this.spawnEnemy(pick);
     }
 
     // Ambient xp drops so leveling does not depend only on kills

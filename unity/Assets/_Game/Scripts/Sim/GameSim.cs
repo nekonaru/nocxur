@@ -500,9 +500,12 @@ namespace Nocxur.Sim
             spawnTimer -= dt;
             if (band != null && spawnTimer <= 0f && Enemies.Count < CapEnemies)
             {
-                float rate = band.rate * (Trial.spawnMul > 0 ? Trial.spawnMul : 1f) * (FogTimer > 0f ? 0.85f : 1f);
+                bool warmup = Time < 30f;
+                float rate = band.rate * (warmup ? 0.6f : 1f) * (Trial.spawnMul > 0 ? Trial.spawnMul : 1f) * (FogTimer > 0f ? 0.85f : 1f);
                 spawnTimer = 1f / Math.Max(0.1f, rate);
-                SpawnEnemy(Rng.Pick(band.pool));
+                string pick = Rng.Pick(band.pool);
+                if (warmup && pick != "shadow" && pick != "bat") pick = Rng.Chance(0.7f) ? "shadow" : "bat";
+                SpawnEnemy(pick);
             }
 
             // Ambient xp drops so leveling does not depend only on kills
