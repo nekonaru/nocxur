@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.41.0
+
+Impact feedback and cleanup, shipped as version 1.41.0.
+
+## Improvements
+
+- **Hit-stop on big kills (web and native).** Killing an elite or the boss freezes the action for 45 to 60 ms with a stronger shake, so the moment lands.
+- **Level-up flash (web).** A short screen flash marks every level-up.
+- **Version in settings (web and native).** The settings panel shows the running build version.
+
+## Cleanup
+
+- **Dead code removed (web).** The empty meta-bonus stub and a no-op time assignment are gone; the meta modifiers keep their zero initialization.
+
 ## v1.40.0
 
 Difficulty easing and playtest data, shipped as version 1.40.0.

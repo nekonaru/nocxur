@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.41.0
+
+Umpan balik dampak dan pembersihan, dirilis sebagai versi 1.41.0.
+
+## Peningkatan
+
+- **Hit-stop saat kill besar (web dan native).** Membunuh elite atau boss membekukan aksi 45 sampai 60 ms dengan guncangan lebih kuat, jadi momennya terasa.
+- **Flash level-up (web).** Kilatan layar singkat menandai setiap level-up.
+- **Versi di pengaturan (web dan native).** Panel pengaturan menampilkan versi build yang berjalan.
+
+## Pembersihan
+
+- **Kode mati dihapus (web).** Stub meta bonus yang kosong dan baris time tanpa efek dihilangkan; modifier meta tetap diinisialisasi nol.
+
 ## v1.40.0
 
 Pelonggaran kesulitan dan data playtest, dirilis sebagai versi 1.40.0.
