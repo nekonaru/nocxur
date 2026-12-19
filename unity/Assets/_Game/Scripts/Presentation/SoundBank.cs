@@ -7,6 +7,7 @@ namespace Nocxur.Presentation
     // build. Tones are generated AudioClips, pooled across a few sources.
     public sealed class SoundBank
     {
+        public float Volume = 1f;
         private readonly List<AudioSource> sources = new List<AudioSource>();
         private readonly GameObject host;
         private int cursor;
@@ -56,7 +57,7 @@ namespace Nocxur.Presentation
             var src = sources[cursor % sources.Count];
             cursor++;
             src.clip = Tone(freq, seconds, slideTo, wave);
-            src.volume = volume;
+            src.volume = volume * Volume;
             src.Play();
         }
 

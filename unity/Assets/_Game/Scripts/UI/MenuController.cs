@@ -603,6 +603,18 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsMusicVol")}: {Mathf.RoundToInt(save.settings.musicVol * 100)}%", () =>
+                {
+                    save.settings.musicVol = save.settings.musicVol >= 1f ? 0f : Mathf.Min(1f, save.settings.musicVol + 0.2f);
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsSfxVol")}: {Mathf.RoundToInt(save.settings.sfxVol * 100)}%", () =>
+                {
+                    save.settings.sfxVol = save.settings.sfxVol >= 1f ? 0f : Mathf.Min(1f, save.settings.sfxVol + 0.2f);
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
                 UiFactory.MakeButton(list, $"{T("settingsDash")}: {(save.settings.dashEnabled ? T("on") : T("off"))}", () =>
                 {
                     save.settings.dashEnabled = !save.settings.dashEnabled;

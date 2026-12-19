@@ -159,6 +159,7 @@ namespace Nocxur.Presentation
             QualitySettings.vSyncCount = 0;
             sprites = SpriteFactory.BuildAll();
             sound = new SoundBank(gameObject);
+            sound.Volume = save.settings.sfxVol;
             chainLines = new LineRenderer[4];
             var teleGo = new GameObject("Telegraph");
             teleGo.transform.SetParent(transform, false);
@@ -308,7 +309,7 @@ namespace Nocxur.Presentation
             musicSourceA = gameObject.AddComponent<AudioSource>();
             musicSourceA.clip = musicClip;
             musicSourceA.loop = true;
-            musicSourceA.volume = 0.10f;
+            musicSourceA.volume = 0.10f * save.settings.musicVol;
             musicSourceA.Play();
             musicSourceB = gameObject.AddComponent<AudioSource>();
             musicSourceB.clip = musicClip;
@@ -792,7 +793,7 @@ namespace Nocxur.Presentation
                 }
             }
 
-            if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? 0.07f : 0f;
+            if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? 0.07f * save.settings.musicVol : 0f;
             SyncViews();
             UpdateDamageTexts();
             UpdateHud();
@@ -1318,6 +1319,7 @@ namespace Nocxur.Presentation
         private float fpsAccum;
         private int fpsFrames;
         private int lastKillHundred;
+        private float lastVibrateAt = -1f;
         private int hudHpShown = int.MinValue;
         private int hudHpMaxShown = int.MinValue;
         private int hudLevelShown = int.MinValue;
@@ -1821,6 +1823,44 @@ namespace Nocxur.Presentation
             }
         }
 
+        // Short haptic tick with a cooldown. Handheld.Vibrate() is a fixed long buzz
+        // on Android, which feels punishing in a crowd, so use a 35 ms one-shot.
+        private void Vibrate()
+        {
+            if (Time.time - lastVibrateAt < 0.15f) return;
+            lastVibrateAt = Time.time;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+                using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var service = activity.Call<AndroidJavaObject>("getSystemService", "vibrator"))
+                {
+                    if (service == null) { Handheld.Vibrate(); return; }
+                    if (version.GetStatic<int>("SDK_INT") >= 26)
+                    {
+                        using (var effect = new AndroidJavaClass("android.os.VibrationEffect"))
+                        using (var oneShot = effect.CallStatic<AndroidJavaObject>("createOneShot", 35L, -1))
+                        {
+                            service.Call("vibrate", oneShot);
+                        }
+                    }
+                    else
+                    {
+                        service.Call("vibrate", 35L);
+                    }
+                }
+            }
+            catch
+            {
+                Handheld.Vibrate();
+            }
+#else
+            Handheld.Vibrate();
+#endif
+        }
+
         private void UpdateHud()
         {
             var stats = sim.PlayerStats();
@@ -1916,7 +1956,7 @@ namespace Nocxur.Presentation
             if (sim.PlayerHp < lastHpView - 0.5f)
             {
                 hurtFlash = Mathf.Min(1f, hurtFlash + 0.55f);
-                if (save.settings.vibration) Handheld.Vibrate();
+                if (save.settings.vibration) Vibrate();
                 shakeMag = Mathf.Max(shakeMag, 0.3f);
             }
             else if (sim.PlayerHp > lastHpView + 4f)
