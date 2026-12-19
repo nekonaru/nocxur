@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.1.x   | Yes       |
-| < 0.1.0 | No        |
+| 1.x     | Yes       |
+| < 1.0   | No        |
 
 ## Reporting a vulnerability
 
@@ -16,5 +16,5 @@ Include what you found, where it lives (file and function), and how to reproduce
 ## Scope notes for reporters
 
 - Nocxur makes no network calls from game code and has no accounts, backend, or analytics.
-- Save data lives in the player's own browser local storage. A checksum rejects tampered payloads; it is an integrity check, not encryption, and tampering with your own local save only affects your own progress.
+- Save data lives in the player's own browser local storage. A checksum detects corrupted saves; it is an integrity check, not encryption, and tampering with your own local save only affects your own progress.
 - The repository has zero runtime dependencies. Reports about third party dependencies are out of scope.

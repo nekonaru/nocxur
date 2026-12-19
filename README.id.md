@@ -303,7 +303,7 @@ CI juga memeriksa sintaks setiap file JavaScript dengan `node --check` sebelum m
 
 ## Keamanan
 
-Nocxur tidak punya akun, tidak punya backend, dan tidak membuat panggilan jaringan dari kode game. Daftar dependensinya kosong, jadi tidak ada yang perlu diaudit selain standard library. Save hanya hidup di local storage browser kamu dengan checksum yang menolak payload yang diubah, dan CI menjalankan suite tes serta gerbang tanda baca di setiap push.
+Nocxur tidak punya akun, tidak punya backend, dan tidak membuat panggilan jaringan dari kode game. Daftar dependensinya kosong, jadi tidak ada yang perlu diaudit selain standard library. Save hanya hidup di local storage browser kamu dengan checksum yang mendeteksi save rusak, dan CI menjalankan suite tes serta gerbang tanda baca di setiap push.
 
 > [!NOTE]
 > Menemukan masalah keamanan? Laporkan secara privat lewat GitHub Security Advisories seperti dijelaskan di [`SECURITY.md`](SECURITY.md). Jangan membuka issue publik dengan detail eksploitasi.
@@ -367,7 +367,7 @@ Bertahan sampai menit 10, kalahkan bos akhir (Penjaga Kegelapan), lalu clear fin
 
 ## Sangkalan
 
-Nocxur adalah proyek independen yang orisinal. Seluruh kode, seni, teks, nama, dan angka di repo ini dibuat untuk Nocxur.
+Nocxur adalah proyek independen yang orisinal. Seluruh kode, teks, nama, dan angka di repo ini dibuat untuk Nocxur. Seni sprite CC0 pihak ketiga yang dibundel dikreditkan di [`assets/ASSET_LICENSES.md`](assets/ASSET_LICENSES.md).
 
 ---
 

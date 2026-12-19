@@ -303,7 +303,7 @@ CI also syntax checks every JavaScript file with `node --check` before running t
 
 ## Security
 
-Nocxur has no accounts, no backend, and makes no network calls from game code. Its dependency list is empty, so there is nothing to audit beyond the standard library. Saves live only in your browser local storage with a checksum that rejects tampered payloads, and CI runs the test suite and the punctuation gate on every push.
+Nocxur has no accounts, no backend, and makes no network calls from game code. Its dependency list is empty, so there is nothing to audit beyond the standard library. Saves live only in your browser local storage with a checksum that detects corrupted saves, and CI runs the test suite and the punctuation gate on every push.
 
 > [!NOTE]
 > Found a security issue? Please report it privately through GitHub Security Advisories as described in [`SECURITY.md`](SECURITY.md). Do not open a public issue with exploit details.
@@ -367,7 +367,7 @@ Survive to minute 10, defeat the final boss (Penjaga Kegelapan), then clear the 
 
 ## Disclaimer
 
-Nocxur is an independent original project. All code, art, text, names, and numbers in this repository were created for Nocxur.
+Nocxur is an independent original project. All code, text, names, and numbers in this repository were created for Nocxur. Bundled third party CC0 sprite art is credited in [`assets/ASSET_LICENSES.md`](assets/ASSET_LICENSES.md).
 
 ---
 
