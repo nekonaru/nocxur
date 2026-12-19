@@ -286,6 +286,7 @@ namespace Nocxur.Presentation
                 if (restore.elitesSpawned != null)
                     foreach (string eliteId in restore.elitesSpawned) s.elitesSpawned.Add(eliteId);
             }
+            if (restore == null && !save.tutorialDone) s.invuln = 10f;
             return s;
         }
 
@@ -2052,7 +2053,15 @@ namespace Nocxur.Presentation
 
         private void HandleStateOverlays()
         {
-            if (sim.State == SimState.LevelUp) ShowLevelUp();
+            if (sim.State == SimState.LevelUp)
+            {
+                if (!save.tutorialDone)
+                {
+                    save.tutorialDone = true;
+                    SaveSystem.Persist(save);
+                }
+                ShowLevelUp();
+            }
             else if (sim.State == SimState.Chest) ShowRelicSheet();
             else if (sim.State == SimState.Blessing) ShowBlessing();
             else if (sim.State == SimState.Kurnia) ShowKurnia();
@@ -2424,6 +2433,12 @@ namespace Nocxur.Presentation
             portraitImg.raycastTarget = false;
             var title = UiFactory.MakeText(list.transform, results.won ? T("victory") : T("defeat"), 38, results.won ? UiFactory.Gold : new Color(0.95f, 0.45f, 0.45f));
             title.GetComponent<LayoutElement>().preferredHeight = 64f;
+            if (!results.won)
+            {
+                string cause = string.IsNullOrEmpty(sim.DeathCause) ? "unknown" : sim.DeathCause;
+                var causeText = UiFactory.MakeText(list.transform, T("deadBy_" + cause), 26, new Color(0.85f, 0.75f, 0.85f), TextAnchor.MiddleCenter);
+                causeText.GetComponent<LayoutElement>().preferredHeight = 40f;
+            }
             foreach (var pair in new[]
             {
                 (T("level"), results.level.ToString()),

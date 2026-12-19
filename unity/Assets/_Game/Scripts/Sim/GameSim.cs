@@ -201,6 +201,7 @@ namespace Nocxur.Sim
         public bool SecondWindUsed;
         public int ManaBallsTotal;
         public List<string> Log = new List<string>();
+        public string DeathCause, LastDamageBy;
 
         public float PlayerX, PlayerY, PlayerHp;
         public float FaceAngle;
@@ -587,6 +588,7 @@ namespace Nocxur.Sim
                 else
                 {
                     Lost = true;
+                    DeathCause = string.IsNullOrEmpty(LastDamageBy) ? "unknown" : LastDamageBy;
                     State = SimState.Lost;
                     Log.Add("lost");
                 }
@@ -1048,6 +1050,7 @@ namespace Nocxur.Sim
                                 if (invuln <= 0f && dist < boomRadius + 16f)
                                 {
                                     float dmg = StatRules.DamageAfterArmor(e.damage, stats.armor);
+                                    LastDamageBy = "enemy";
                                     PlayerHp -= dmg;
                                     AddText(PlayerX, PlayerY - 26f, dmg, "#ff7a7a");
                                 }
@@ -1075,6 +1078,7 @@ namespace Nocxur.Sim
                 if (!e.dead && dist < e.radius + 16f && invuln <= 0f && hitInvulnTimer <= 0f)
                 {
                     float dmg = StatRules.DamageAfterArmor(e.damage, stats.armor);
+                    LastDamageBy = "enemy";
                     PlayerHp -= dmg;
                     AddText(PlayerX, PlayerY - 26f, dmg, "#ff7a7a");
                     hitInvulnTimer = Character.hitInvuln > 0f ? Character.hitInvuln : 0.35f;
@@ -1103,6 +1107,7 @@ namespace Nocxur.Sim
                     (b.x - PlayerX) * (b.x - PlayerX) + (b.y - PlayerY) * (b.y - PlayerY) < (b.radius + 16f) * (b.radius + 16f))
                 {
                     b.life = 0f;
+                    LastDamageBy = "bullet";
                     PlayerHp -= StatRules.DamageAfterArmor(b.damage, stats.armor);
                     AddText(PlayerX, PlayerY - 26f, b.damage, "#ff7a7a");
                 }
@@ -1121,7 +1126,10 @@ namespace Nocxur.Sim
                 {
                     hz.done = true;
                     if (invuln <= 0f && (hz.x - PlayerX) * (hz.x - PlayerX) + (hz.y - PlayerY) * (hz.y - PlayerY) < hz.radius * hz.radius)
+                    {
+                        LastDamageBy = "meteor";
                         PlayerHp -= StatRules.DamageAfterArmor(hz.damage, stats.armor);
+                    }
                     foreach (var e in EnemiesWithin(hz.x, hz.y, hz.radius))
                         if (e.type != "boss") DamageEnemy(e, hz.damage * 2f, ElementId.Fire, stats, true);
                 }
@@ -1500,6 +1508,7 @@ namespace Nocxur.Sim
                         if (dx * dx + dy * dy < (z.radius + 16f) * (z.radius + 16f))
                         {
                             float dmgTick = StatRules.DamageAfterArmor(6f, stats.armor);
+                            LastDamageBy = "poison";
                             PlayerHp -= dmgTick;
                             AddText(PlayerX, PlayerY - 26f, dmgTick, "#9fe388");
                         }

@@ -40,6 +40,7 @@ namespace Nocxur.Save
         public List<string> bookmarksFusion = new List<string>();
         public SettingsData settings = new SettingsData();
         public int totalRuns;
+        public bool tutorialDone;
         public int totalKills;
         public int totalWins;
         public string selectedCharacter = "lira";
