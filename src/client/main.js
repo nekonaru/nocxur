@@ -56,6 +56,7 @@ let lastKillHundred = 0;
 let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
+let hitStopUntil = 0;
 
 const RESTORE_KEY = 'nocxur_restore_v1';
 let rotateDismissed = false;
@@ -378,7 +379,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setFps" data-id="60" ${s.fpsCap === 60 ? 'disabled' : ''}>60</button></div>
     <div class="setRow"><span>${T('settingsQuality')}</span>
       <button class="btn small" data-action="setQuality" data-id="full" ${s.effectQuality === 'full' ? 'disabled' : ''}>${T('qualityFull')}</button>
-      <button class="btn small" data-action="setQuality" data-id="minimal" ${s.effectQuality === 'minimal' ? 'disabled' : ''}>${T('qualityMinimal')}</button></div>`;
+      <button class="btn small" data-action="setQuality" data-id="minimal" ${s.effectQuality === 'minimal' ? 'disabled' : ''}>${T('qualityMinimal')}</button></div>
+    <div class="setRow"><span>${T('version')}</span><span class="sub">${(document.querySelector('.versionTag') || {}).textContent || ''}</span></div>`;
   showPanel(panelShell(T('settings'), body));
   $('panel').querySelector('.panelCard').addEventListener('input', (e) => {
     const key = e.target.dataset && e.target.dataset.setting;
@@ -891,6 +893,13 @@ function updateHUD() {
 }
 
 let bossBannerTimer = null;
+function flashScreen() {
+  const el = $('flash');
+  if (!el) return;
+  el.classList.remove('flashOn');
+  void el.offsetWidth;
+  el.classList.add('flashOn');
+}
 function showBossBanner(text, elite) {
   const el = $('bossBanner');
   if (!el) return;
@@ -917,7 +926,9 @@ function handleLogSounds() {
   for (const entry of fresh) {
     if (entry === 'dash') sound.dash();
     else if (entry === 'ultimate') sound.ultimate();
-    else if (entry === 'levelup') sound.levelup();
+    else if (entry === 'levelup') { sound.levelup(); flashScreen(); }
+    else if (entry === 'bossDown') { hitStopUntil = performance.now() + 60; shakeImpulse = Math.max(shakeImpulse, 0.7); }
+    else if (entry === 'eliteDown') { hitStopUntil = performance.now() + 45; shakeImpulse = Math.max(shakeImpulse, 0.45); }
     else if (entry === 'boss:spawn') { sound.boss(); showBossBanner('BOSS\n' + T(sim.area.nameKey || sim.area.id), false); shakeImpulse = Math.max(shakeImpulse, 0.6); }
     else if (entry.startsWith('elite:')) { sound.boss(); const eliteNames = { eliteCharger: 'elite_ashKnight', eliteSummoner: 'elite_mistWitch', eliteTank: 'elite_crackedGolem', eliteBatQueen: 'elite_batQueen' }; showBossBanner(T(eliteNames[entry.slice(6)] || entry.slice(6)), true); }
     else if (entry === 'finalWave:spawn') sound.boss();
@@ -986,6 +997,7 @@ function loop(ts) {
   acc += dtReal;
   let guard = 0;
   while (acc >= step && guard++ < 4) {
+    if (performance.now() < hitStopUntil) { acc = 0; break; }
     acc -= step;
     if (sim.state === 'running') {
       sim.update(step, input.poll());

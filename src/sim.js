@@ -114,18 +114,8 @@ export class Sim {
     this.bookSeen = new Set(['lightArrow']);
     this.journal = new Set();
     this.conditions = { manaBallsTotal: 0, hasLightWeapon: false, hasOrbitWeapon: false, hasChainWeapon: false };
-    this.applyMetaBonuses();
-    this.syncConditions();
-  }
-
-  applyMetaBonuses() {
     this.metaMods = { maxHp: 0, damageMul: 0, magnetMul: 0, luck: 0, speedMul: 0, armor: 0, regen: 0, durationMul: 0 };
-    if (!this.meta || !this.meta.researchOwned) return;
-    for (const [nodeId, tier] of Object.entries(this.meta.researchOwned)) {
-      // node shape is resolved by the caller through data RESEARCH_NODES keys
-      const stat = nodeId.split('_')[0];
-      void stat; void tier;
-    }
+    this.syncConditions();
   }
 
   applyResearchEffects(effects) {
@@ -259,7 +249,6 @@ export class Sim {
     if (this.state !== 'running') return;
     dt = Math.min(dt, 0.05);
     this.time += dt;
-    if (this.infinite) this.time = this.time; // night continues past 600 in infinite mode
     const stats = this.playerStats();
     const p = this.player;
 
@@ -980,10 +969,12 @@ export class Sim {
       this.manaBalls.push({ id: this.nextId(), x: enemy.x, y: enemy.y, value: 25, radius: 16, life: 60 });
       this.drops.push({ id: this.nextId(), kind: 'chest', x: enemy.x, y: enemy.y, radius: 26, life: 9999 });
       this.journal.add(`elite_${enemy.type}_kill`);
+      this.log.push('eliteDown');
     }
     if (enemy.type === 'boss') {
       this.explosions.push({ x: enemy.x, y: enemy.y, radius: 170, life: 0.5, maxLife: 0.5, element: 'fire' });
       this.bossDefeated = true;
+      this.log.push('bossDown');
       this.manaBalls.push({ id: this.nextId(), x: enemy.x, y: enemy.y, value: 50, radius: 18, life: 9999 });
       this.drops.push({ id: this.nextId(), kind: 'chest', bossChest: true, x: enemy.x + 40, y: enemy.y, radius: 28, life: 9999 });
       this.journal.add('boss_kill');

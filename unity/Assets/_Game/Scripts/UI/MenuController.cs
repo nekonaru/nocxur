@@ -647,6 +647,7 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
+                UiFactory.MakeText(list.transform, T("version") + ": " + Application.version, 24, UiFactory.TextWhite, TextAnchor.MiddleCenter);
             });
         }
     }
