@@ -701,8 +701,10 @@ namespace Nocxur.Tests
             var db = NewDb();
             var area = db.Area("kawahBara");
             Assert.IsNotNull(area);
-            Assert.AreEqual(1.9f, area.scalingMul, 0.001f);
-            Assert.GreaterOrEqual(System.Array.IndexOf(area.bands[0].pool, "bomber"), 0);
+            Assert.AreEqual(1.6f, area.scalingMul, 0.001f);
+            Assert.AreEqual(2, area.bands[0].pool.Length);
+            Assert.AreEqual("shadow", area.bands[0].pool[0]);
+            Assert.AreEqual("bat", area.bands[0].pool[1]);
         }
 
         [Test]
