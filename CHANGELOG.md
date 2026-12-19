@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.39.0
+
+Onboarding and run feedback, shipped as version 1.39.0.
+
+## New features
+
+- **First-run tutorial (web).** The first run shows contextual hints for moving, auto-fire, collecting gems and picking a card, with a 10 second grace period before enemies can hurt you. The grace period also applies on native, which marks the tutorial as done at the first level-up.
+- **Death summary (web and native).** The result screen now names what ended the run: the horde, enemy shots, a meteor or poison.
+- **Next goal in the menu (web).** The menu shows the next target: the next character to unlock with its cost, or the area to clear.
+
 ## v1.38.0
 
 Settings, audio and device polish, shipped as version 1.38.0.

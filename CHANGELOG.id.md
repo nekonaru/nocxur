@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.39.0
+
+Onboarding dan umpan balik run, dirilis sebagai versi 1.39.0.
+
+## Fitur baru
+
+- **Tutorial run pertama (web).** Run pertama menampilkan petunjuk kontekstual untuk bergerak, tembakan otomatis, mengambil permata dan memilih kartu, dengan masa tenggang 10 detik sebelum musuh bisa melukai. Masa tenggang juga berlaku di native, yang menandai tutorial selesai saat level-up pertama.
+- **Ringkasan kematian (web dan native).** Layar hasil kini menyebut penyebab run berakhir: kawanan musuh, tembakan musuh, meteor atau racun.
+- **Target berikutnya di menu (web).** Menu menampilkan target berikutnya: karakter selanjutnya yang bisa dibuka beserta biayanya, atau area yang harus diselesaikan.
+
 ## v1.38.0
 
 Poles pengaturan, audio dan perangkat, dirilis sebagai versi 1.38.0.
