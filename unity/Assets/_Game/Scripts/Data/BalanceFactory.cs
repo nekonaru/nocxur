@@ -51,6 +51,18 @@ namespace Nocxur.Data
 
         public const float PlayerBaseSpeed = 168f;
 
+        // Shared run timing and event thresholds, mirroring the web TIMING data.
+        public const float DashCooldown = 6f;
+        public const float DashDuration = 0.18f;
+        public const float FogAt = 180f;
+        public const float MerchantAt = 300f;
+        public const float MeteorAt = 360f;
+        public const float BlessingAt = 420f;
+        public const float DawnAt = 480f;
+        public const float MeteorDamageBase = 18f;
+        public const float MeteorDamagePerMinute = 2f;
+        public const float ClassPointAt = 300f;
+
         public static void ScaleEnemy(EnemyData baseData, float minute, float areaMul, out float hp, out float damage)
         {
             hp = baseData.hp * (1f + 0.10f * minute) * areaMul;

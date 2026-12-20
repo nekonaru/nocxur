@@ -440,13 +440,13 @@ namespace Nocxur.Sim
                     Log.Add("elite:" + EliteTypes[i]);
                 }
             }
-            if (Time >= 180f && !fogSpawned)
+            if (Time >= BalanceFactory.FogAt && !fogSpawned)
             {
                 fogSpawned = true;
                 FogTimer = 45f;
                 Log.Add("fog:start");
             }
-            if (Time >= 360f && !meteorRainSpawned)
+            if (Time >= BalanceFactory.MeteorAt && !meteorRainSpawned)
             {
                 meteorRainSpawned = true;
                 MeteorTimer = 20f;
@@ -460,10 +460,10 @@ namespace Nocxur.Sim
                 if (meteorSpawnTimer <= 0f)
                 {
                     meteorSpawnTimer = 0.8f;
-                    Hazards.Add(new Hazard { id = NextId(), x = PlayerX + Rng.Range(-320f, 320f), y = PlayerY + Rng.Range(-320f, 320f), radius = 70f, timer = 0.9f, damage = 18f + Minute * 2f });
+                    Hazards.Add(new Hazard { id = NextId(), x = PlayerX + Rng.Range(-320f, 320f), y = PlayerY + Rng.Range(-320f, 320f), radius = 70f, timer = 0.9f, damage = BalanceFactory.MeteorDamageBase + Minute * BalanceFactory.MeteorDamagePerMinute });
                 }
             }
-            if (Time >= 480f && !DawnUsed && HasRelic("runeOfDawn"))
+            if (Time >= BalanceFactory.DawnAt && !DawnUsed && HasRelic("runeOfDawn"))
             {
                 DawnUsed = true;
                 var stNow = PlayerStats();
@@ -471,13 +471,13 @@ namespace Nocxur.Sim
                 invuln = Math.Max(invuln, 2f);
                 Log.Add("runeDawn");
             }
-            if (Time >= 300f && !merchantSpawned)
+            if (Time >= BalanceFactory.MerchantAt && !merchantSpawned)
             {
                 merchantSpawned = true;
                 Drops.Add(new Drop { id = NextId(), kind = "merchant", x = PlayerX + 260f, y = PlayerY - 120f, radius = 26f, life = 9999f });
                 Log.Add("merchant:spawn");
             }
-            if (Time >= 420f && !blessingSpawned && !Infinite)
+            if (Time >= BalanceFactory.BlessingAt && !blessingSpawned && !Infinite)
             {
                 blessingSpawned = true;
                 PendingChoices = new List<Card>
@@ -537,11 +537,11 @@ namespace Nocxur.Sim
             hitInvulnTimer = Math.Max(0f, hitInvulnTimer - dt);
             if (input.dash && dashCd <= 0f && DashAllowed)
             {
-                dashTimer = 0.18f;
+                dashTimer = BalanceFactory.DashDuration;
                 if (len > 0.1f) { DashDirX = mx / len; DashDirY = my / len; }
                 else { DashDirX = (float)Math.Cos(FaceAngle); DashDirY = (float)Math.Sin(FaceAngle); }
                 if (HasRelic("runeOfTides")) Mana = Math.Min(100f, Mana + 4f * RelicMul("runeOfTides"));
-                dashCd = 6f * dashCdMulEffective * (HasRelic("dashEcho") ? 1f / (1f + 0.08f * RelicMul("dashEcho")) : 1f);
+                dashCd = BalanceFactory.DashCooldown * dashCdMulEffective * (HasRelic("dashEcho") ? 1f / (1f + 0.08f * RelicMul("dashEcho")) : 1f);
                 invuln = Math.Max(invuln, 0.2f);
                 if (HasRelic("dashTrail"))
                     Zones.Add(new Zone { id = NextId(), kind = "dashTrail", x = PlayerX, y = PlayerY, radius = 54f, life = 2.5f });
@@ -1990,7 +1990,7 @@ namespace Nocxur.Sim
                 level = Level,
                 coins = (int)Math.Round((RunCoins + Kills / 5 + clearBonus) * trialMul * (HasRelic("greedSigil") ? 1f + 0.15f * RelicMul("greedSigil") : 1f)),
                 researchPoints = (int)Math.Round((Level / 2 + elites + clearBonus / 5f) * trialMul),
-                classPoints = BossDefeated ? 3 : (Time >= 300f ? 1 : 0),
+                classPoints = BossDefeated ? 3 : (Time >= BalanceFactory.ClassPointAt ? 1 : 0),
                 seed = Seed,
                 character = Character.id,
                 area = Area.id,
