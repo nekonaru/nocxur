@@ -400,6 +400,10 @@ namespace Nocxur.Presentation
                 string cause = string.IsNullOrEmpty(sim.DeathCause) ? "unknown" : sim.DeathCause;
                 var causeText = UiFactory.MakeText(list.transform, T("deadBy_" + cause), 26, new Color(0.85f, 0.75f, 0.85f), TextAnchor.MiddleCenter);
                 causeText.GetComponent<LayoutElement>().preferredHeight = 40f;
+                bool hasArmor = sim.Passives.ContainsKey("moonArmor") && sim.Passives["moonArmor"] > 0;
+                string tipKey = cause == "meteor" ? "suggestMeteor" : (cause == "enemy" || cause == "bullet") && !hasArmor ? "suggestArmor" : cause == "enemy" ? "suggestKite" : "suggestDash";
+                var tipText = UiFactory.MakeText(list.transform, T(tipKey), 22, new Color(0.7f, 0.8f, 0.9f), TextAnchor.MiddleCenter);
+                tipText.GetComponent<LayoutElement>().preferredHeight = 34f;
             }
             foreach (var pair in new[]
             {

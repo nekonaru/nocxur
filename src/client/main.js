@@ -751,6 +751,16 @@ function applyResultsDelta(results) {
   persist();
 }
 
+function deathSuggestion(r) {
+  if (r.won) return '';
+  const cause = r.deathCause || 'unknown';
+  const hasArmor = sim && (sim.passives.moonArmor || 0) > 0;
+  if ((cause === 'enemy' || cause === 'bullet') && !hasArmor) return T('suggestArmor');
+  if (cause === 'meteor') return T('suggestMeteor');
+  if (cause === 'enemy') return T('suggestKite');
+  return T('suggestDash');
+}
+
 function showResult() {
   sound.stopMusic();
   if (!sim || resultShown) return;
@@ -765,7 +775,7 @@ function showResult() {
   const r = sim.results();
   $('result').innerHTML = `<div class="cardsBox resultBox">
     <h2 class="cardsTitle">${r.won ? T('victory') : T('defeat')}</h2>
-    ${r.won ? '' : `<p class="sub resultCause">${T('deadBy_' + (r.deathCause || 'unknown'))}</p>`}
+    ${r.won ? '' : `<p class="sub resultCause">${T('deadBy_' + (r.deathCause || 'unknown'))}</p><p class="sub">${deathSuggestion(r)}</p>`}
     <div class="resultGrid">
       <span>${T('level')}</span><b>${r.level}</b>
       <span>${T('kills')}</span><b>${r.kills}</b>
