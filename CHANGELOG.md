@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.48.0
+
+Elite readability, shipped as version 1.48.0.
+
+## Improvements
+
+- **Elite auras (web and native).** Elites and the boss get a pulsing aura under them, and elite HP bars are purple on web, so priority targets read at a glance on a crowded screen.
+
 ## v1.47.0
 
 Death tips, shipped as version 1.47.0.

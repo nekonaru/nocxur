@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.48.0
+
+Keterbacaan elite, dirilis sebagai versi 1.48.0.
+
+## Peningkatan
+
+- **Aura elite (web dan native).** Elite dan boss mendapat aura berdenyut di bawahnya, dan bar HP elite berwarna ungu di web, jadi target prioritas langsung terbaca di layar penuh.
+
 ## v1.47.0
 
 Saran setelah kematian, dirilis sebagai versi 1.47.0.
