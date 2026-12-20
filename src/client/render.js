@@ -10,8 +10,23 @@ const ELEMENT_COLORS = {
   crystal: '#e8b4ff', tempest: '#b6ff9e',
 };
 
+// Okabe-Ito inspired palette, distinguishable with deuteranopia and protanopia.
+const ELEMENT_COLORS_SAFE = {
+  fire: '#D55E00', water: '#0072B2', earth: '#8C510A', wind: '#009E73',
+  lightning: '#E69F00', light: '#F0E442', steam: '#BBBBBB', lava: '#A63603',
+  solar: '#F5A623', emberStorm: '#CC4C02', ice: '#56B4E9', storm: '#00A3D9',
+  crystal: '#CC79A7', tempest: '#4DAF4A',
+};
+
+let colorblindSafe = false;
+
+export function setColorblindSafe(on) {
+  colorblindSafe = !!on;
+}
+
 export function elementColor(element) {
-  return ELEMENT_COLORS[element] || '#ffffff';
+  const map = colorblindSafe ? ELEMENT_COLORS_SAFE : ELEMENT_COLORS;
+  return map[element] || '#ffffff';
 }
 
 function makeSprite(rows, palette, scale = 3) {

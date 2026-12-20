@@ -25,6 +25,20 @@ export const STAT_LIMITS = {
 // Base player movement speed before character and passive modifiers.
 export const PLAYER_BASE_SPEED = 168;
 
+// Shared run timing and event thresholds, kept out of system code.
+export const TIMING = {
+  dashCooldown: 6,
+  dashDuration: 0.18,
+  fogAt: 180,
+  merchantAt: 300,
+  meteorAt: 360,
+  blessingAt: 420,
+  dawnAt: 480,
+  meteorDamageBase: 18,
+  meteorDamagePerMinute: 2,
+  classPointAt: 300,
+};
+
 export function resolveStat(id, base, add, mul) {
   const lim = STAT_LIMITS[id];
   const value = (base + add) * mul;

@@ -3,7 +3,7 @@
 
 import {
   AREAS, BLESSINGS, CAPS, CHARACTERS, ELEMENT_STATUS, ELITE_SCHEDULE, ENEMIES, EVOLUTIONS, FUSIONS, MERCHANT_ITEMS,
-  PASSIVES, PLAYER_BASE_SPEED, RELIC_GRADES, RELIC_GRADE_MUL, RELICS, STAT_LIMITS, TRIALS, WEAPONS,
+  PASSIVES, PLAYER_BASE_SPEED, RELIC_GRADES, RELIC_GRADE_MUL, RELICS, STAT_LIMITS, TIMING, TRIALS, WEAPONS,
   damageAfterArmor, fusionKey, resolveStat, scaledEnemyStats, spawnBandFor,
   weaponLevelStats, xpForLevel,
 } from './data.js';
@@ -262,12 +262,12 @@ export class Sim {
         this.log.push(`elite:${ev.type}`);
       }
     }
-    if (this.time >= 180 && !this.nextEvent.fog) {
+    if (this.time >= TIMING.fogAt && !this.nextEvent.fog) {
       this.nextEvent.fog = true;
       this.fogTimer = 45;
       this.log.push('fog:start');
     }
-    if (this.time >= 360 && !this.nextEvent.meteorRain) {
+    if (this.time >= TIMING.meteorAt && !this.nextEvent.meteorRain) {
       this.nextEvent.meteorRain = true;
       this.meteorTimer = 20;
       this.log.push('meteorRain:start');
@@ -278,22 +278,22 @@ export class Sim {
       this.meteorSpawnTimer -= dt;
       if (this.meteorSpawnTimer <= 0) {
         this.meteorSpawnTimer = 0.8;
-        this.hazards.push({ id: this.nextId(), x: p.x + this.rng.range(-320, 320), y: p.y + this.rng.range(-320, 320), radius: 70, timer: 0.9, damage: 18 + this.minute() * 2 });
+        this.hazards.push({ id: this.nextId(), x: p.x + this.rng.range(-320, 320), y: p.y + this.rng.range(-320, 320), radius: 70, timer: 0.9, damage: TIMING.meteorDamageBase + this.minute() * TIMING.meteorDamagePerMinute });
       }
     }
-    if (this.time >= 480 && !this.dawnUsed && this.hasRelic('runeOfDawn')) {
+    if (this.time >= TIMING.dawnAt && !this.dawnUsed && this.hasRelic('runeOfDawn')) {
       this.dawnUsed = true;
       const stNow = this.playerStats();
       p.hp = Math.min(stNow.maxHp, p.hp + stNow.maxHp * 0.3);
       p.invuln = Math.max(p.invuln, 2);
       this.log.push('runeDawn');
     }
-    if (this.time >= 300 && !this.nextEvent.merchant) {
+    if (this.time >= TIMING.merchantAt && !this.nextEvent.merchant) {
       this.nextEvent.merchant = true;
       this.drops.push({ id: this.nextId(), kind: 'merchant', x: p.x + 260, y: p.y - 120, radius: 26, life: 9999 });
       this.log.push('merchant:spawn');
     }
-    if (this.time >= 420 && !this.nextEvent.blessing && !this.infinite) {
+    if (this.time >= TIMING.blessingAt && !this.nextEvent.blessing && !this.infinite) {
       this.nextEvent.blessing = true;
       this.pendingChoices = BLESSINGS.map((b) => ({ kind: 'blessing', id: b.id }));
       this.state = 'blessing';
@@ -344,11 +344,11 @@ export class Sim {
     p.hitInvulnTimer = Math.max(0, p.hitInvulnTimer - dt);
     const wantsDash = input.dash && p.dashCd <= 0 && this.dashAllowed();
     if (wantsDash) {
-      p.dashTimer = 0.18;
+      p.dashTimer = TIMING.dashDuration;
       if (len > 0.1) { p.dashDirX = mx / len; p.dashDirY = my / len; }
       else { p.dashDirX = Math.cos(p.facedAngle || 0); p.dashDirY = Math.sin(p.facedAngle || 0); }
       if (this.hasRelic('runeOfTides')) this.mana = Math.min(100, this.mana + 4 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'runeOfTides').grade]);
-      p.dashCd = 6 * p.dashCdMul * (this.hasRelic('dashEcho') ? 1 / (1 + 0.08 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'dashEcho').grade]) : 1);
+      p.dashCd = TIMING.dashCooldown * p.dashCdMul * (this.hasRelic('dashEcho') ? 1 / (1 + 0.08 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'dashEcho').grade]) : 1);
       p.invuln = Math.max(p.invuln, 0.2);
       if (this.hasRelic('dashTrail')) {
         this.zones.push({ id: this.nextId(), kind: 'dashTrail', x: p.x, y: p.y, radius: 54, life: 2.5, tick: 0 });
@@ -1500,7 +1500,7 @@ export class Sim {
       level: this.level,
       coins: Math.round((this.runCoins + Math.floor(this.kills / 5) + clearBonus) * trialMul * (this.hasRelic('greedSigil') ? 1 + 0.15 * RELIC_GRADE_MUL[this.relics.find((r) => r.id === 'greedSigil').grade] : 1)),
       researchPoints: Math.round((Math.floor(this.level / 2) + this.elitesSpawned.size + clearBonus / 5) * trialMul),
-      classPoints: this.bossDefeated ? 3 : (this.time >= 300 ? 1 : 0),
+      classPoints: this.bossDefeated ? 3 : (this.time >= TIMING.classPointAt ? 1 : 0),
       seed: this.seed,
       deathCause: this.deathCause,
       character: this.character.id,
@@ -1537,8 +1537,8 @@ export class Sim {
     this.bossDefeated = !!snap.bossDefeated;
     this.finalWaveSpawned = !!snap.finalWaveSpawned;
     this.bossSpawned = !!snap.bossSpawned && this.bossDefeated;
-    this.nextEvent.merchant = this.time >= 300;
-    this.nextEvent.blessing = this.time >= 420;
+    this.nextEvent.merchant = this.time >= TIMING.merchantAt;
+    this.nextEvent.blessing = this.time >= TIMING.blessingAt;
     this.chestKillsMark = Math.floor(this.kills / this.area.chestKillEvery) * this.area.chestKillEvery;
   }
 }

@@ -8,7 +8,7 @@ import {
 import { Sim } from '../sim.js';
 import { browserStorage, loadSave, persistSave } from '../save.js';
 import { t } from './strings.js';
-import { Renderer, elementColor } from './render.js';
+import { Renderer, elementColor, setColorblindSafe } from './render.js';
 import { InputState } from './input.js';
 import { SoundBank } from './audio.js';
 
@@ -28,6 +28,7 @@ const input = new InputState(canvas);
 const sound = new SoundBank();
 sound.enabled = save.settings.sound !== false;
 sound.setVolumes(save.settings.musicVol ?? 0.7, save.settings.sfxVol ?? 0.8);
+setColorblindSafe(save.settings.colorblind === true);
 input.stickSize = save.settings.joystickSize || 1;
 input.onPause = () => togglePause();
 
@@ -362,6 +363,8 @@ function openSettingsPanel() {
       <button class="btn small" data-action="setShake">${s.shake === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsDamage')}</span>
       <button class="btn small" data-action="setDamage">${s.showDamage === false ? T('off') : T('on')}</button></div>
+    <div class="setRow"><span>${T('settingsColorblind')}</span>
+      <button class="btn small" data-action="setColorblind">${s.colorblind ? T('on') : T('off')}</button></div>
     <div class="setRow"><span>${T('settingsMusic')}</span>
       <button class="btn small" data-action="setMusic">${s.music === false ? T('off') : T('on')}</button></div>
     <div class="setRow"><span>${T('settingsMusicVol')}</span>
@@ -1110,6 +1113,11 @@ $('panel').addEventListener('click', (e) => {
     openSettingsPanel();
   } else if (action === 'setDamage') {
     save.settings.showDamage = save.settings.showDamage === false ? true : false;
+    persist();
+    openSettingsPanel();
+  } else if (action === 'setColorblind') {
+    save.settings.colorblind = !save.settings.colorblind;
+    setColorblindSafe(save.settings.colorblind);
     persist();
     openSettingsPanel();
   } else if (action === 'setMusic') {

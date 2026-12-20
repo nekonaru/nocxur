@@ -26,6 +26,7 @@ export function defaultSave() {
       sfxVol: 0.8,
       shake: true,
       showDamage: true,
+      colorblind: false,
       music: true,
       joystickSize: 1,
       textScale: 1,
