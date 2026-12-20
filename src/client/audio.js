@@ -85,13 +85,48 @@ export class SoundBank {
       step = (step + 1) % chords.length;
       oscs.forEach((osc, i) => osc.frequency.exponentialRampToValueAtTime(chords[step][i], ctx.currentTime + 1.2));
     }, 4000);
-    this.music = { gain, oscs, timer };
+    this.music = { gain, oscs, timer, beatTimer: null, drone: null };
+    this.mood = null;
+    this.setMood('calm');
+  }
+
+  // Layers percussion and a boss drone over the chord bed. Cheap oscillators only.
+  setMood(mood) {
+    if (this.mood === mood) return;
+    this.mood = mood;
+    if (!this.music) return;
+    const ctx = this.ctx;
+    if (this.music.beatTimer) { clearInterval(this.music.beatTimer); this.music.beatTimer = null; }
+    if (this.music.drone) {
+      try { this.music.drone.osc.stop(); } catch { /* already stopped */ }
+      this.music.drone = null;
+    }
+    if (mood === 'calm') {
+      this.music.gain.gain.value = 0.05 * this.musicVol;
+    } else if (mood === 'drive') {
+      this.music.gain.gain.value = 0.06 * this.musicVol;
+      this.music.beatTimer = setInterval(() => this.play(110, 0.05, 'sine', 0.02), 1000);
+    } else if (mood === 'boss') {
+      this.music.gain.gain.value = 0.06 * this.musicVol;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 98;
+      const g = ctx.createGain();
+      g.gain.value = 0.018;
+      osc.connect(g).connect(ctx.destination);
+      osc.start();
+      this.music.drone = { osc };
+      this.music.beatTimer = setInterval(() => this.play(110, 0.05, 'sine', 0.02), 700);
+    }
   }
 
   stopMusic() {
     if (!this.music) return;
     clearInterval(this.music.timer);
+    if (this.music.beatTimer) clearInterval(this.music.beatTimer);
+    if (this.music.drone) { try { this.music.drone.osc.stop(); } catch { /* already stopped */ } }
     for (const osc of this.music.oscs) { try { osc.stop(); } catch { /* already stopped */ } }
     this.music = null;
+    this.mood = null;
   }
 }

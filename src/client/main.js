@@ -1019,6 +1019,7 @@ function loop(ts) {
   input.drawStick(ctx);
   updateHUD();
   updateTutorial();
+  if (save.settings.music !== false) sound.setMood(sim.bossSpawned && !sim.bossDefeated ? 'boss' : sim.time >= 300 ? 'drive' : 'calm');
   if (sim.state === 'levelup') showLevelUp();
   else if (sim.state === 'chest') showRelicSheet();
   else if (sim.state === 'kurnia') showKurnia();

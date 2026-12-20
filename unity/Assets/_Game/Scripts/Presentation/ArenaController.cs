@@ -796,7 +796,9 @@ namespace Nocxur.Presentation
                 }
             }
 
-            if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? 0.07f * save.settings.musicVol : 0f;
+            bool bossNow = sim.BossSpawned && !sim.BossDefeated;
+            if (musicSourceA != null) musicSourceA.volume = (bossNow ? 0.12f : 0.10f) * save.settings.musicVol;
+            if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? (bossNow ? 0.085f : 0.07f) * save.settings.musicVol : 0f;
             SyncViews();
             UpdateDamageTexts();
             UpdateHud();
