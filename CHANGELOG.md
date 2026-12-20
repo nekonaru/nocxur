@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.43.0
+
+Central balance constants and colorblind-safe colors, shipped as version 1.43.0.
+
+## Improvements
+
+- **Balance constants in one place.** Dash timing, the event schedule and meteor damage live in the balance data now (web `TIMING`, native `BalanceFactory`), not inside system code.
+- **Colorblind-safe element colors (web).** A settings toggle switches element colors to an Okabe-Ito inspired palette that stays distinguishable with deuteranopia and protanopia.
+
 ## v1.42.0
 
 Adaptive music layers, shipped as version 1.42.0.

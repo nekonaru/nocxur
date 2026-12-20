@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.43.0
+
+Konstanta balance terpusat dan warna aman buta warna, dirilis sebagai versi 1.43.0.
+
+## Peningkatan
+
+- **Konstanta balance di satu tempat.** Timing dash, jadwal event dan damage meteor kini ada di data balance (web `TIMING`, native `BalanceFactory`), bukan di dalam kode sistem.
+- **Warna elemen aman buta warna (web).** Toggle di pengaturan mengganti warna elemen ke palet terinspirasi Okabe-Ito yang tetap bisa dibedakan dengan deuteranopia dan protanopia.
+
 ## v1.42.0
 
 Lapisan musik adaptif, dirilis sebagai versi 1.42.0.
