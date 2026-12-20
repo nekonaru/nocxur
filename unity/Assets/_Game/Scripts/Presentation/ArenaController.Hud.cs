@@ -65,6 +65,13 @@ namespace Nocxur.Presentation
             bossBanner.rectTransform.anchoredPosition = new Vector2(0f, -110f);
             bossBanner.rectTransform.sizeDelta = new Vector2(700f, 90f);
             bossBanner.gameObject.SetActive(false);
+            tutorialText = UiFactory.MakeText(root, "", 24, UiFactory.Cyan);
+            tutorialText.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+            tutorialText.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            tutorialText.rectTransform.pivot = new Vector2(0.5f, 0f);
+            tutorialText.rectTransform.anchoredPosition = new Vector2(0f, 150f);
+            tutorialText.rectTransform.sizeDelta = new Vector2(900f, 40f);
+            tutorialText.gameObject.SetActive(false);
             bossPanel.SetActive(false);
             bossBarRoot = bossPanel;
 
@@ -293,6 +300,17 @@ namespace Nocxur.Presentation
             {
                 hudManaShown = manaShown;
                 manaText.text = sim.Mana >= 100f ? T("ultimateReady") : T("mana") + " " + manaShown + "%";
+            }
+            if (tutorialText != null)
+            {
+                bool showTut = !save.tutorialDone && sim.State == SimState.Running && sim.Time < 12f;
+                if (showTut)
+                {
+                    string tutKey = sim.Time < 4f ? "tutMove" : sim.Time < 8f ? "tutAuto" : "tutGem";
+                    string tutTxt = T(tutKey);
+                    if (tutorialText.text != tutTxt) tutorialText.text = tutTxt;
+                }
+                if (tutorialText.gameObject.activeSelf != showTut) tutorialText.gameObject.SetActive(showTut);
             }
             if (sim.PlayerHp > 0f && sim.PlayerHp < stats.maxHp * 0.25f && Time.time - lastBeatAt > 0.95f)
             {

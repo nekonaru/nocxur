@@ -15,6 +15,7 @@ namespace Nocxur.Save
         public bool shake = true;
         public bool showDamage = true;
         public bool music = true;
+        public bool colorblind;
         public float musicVol = 0.7f;
         public float sfxVol = 0.8f;
         public float joystickSize = 1f;

@@ -14,6 +14,21 @@ namespace Nocxur.Presentation
     {
         private Color ElementColor(ElementId element)
         {
+            if (save.settings.colorblind)
+            {
+                // Okabe-Ito inspired palette, distinguishable with red-green color blindness.
+                switch (element)
+                {
+                    case ElementId.Fire: return new Color(0.84f, 0.37f, 0f);
+                    case ElementId.Water: return new Color(0f, 0.45f, 0.70f);
+                    case ElementId.Earth: return new Color(0.55f, 0.32f, 0.04f);
+                    case ElementId.Wind: return new Color(0f, 0.62f, 0.45f);
+                    case ElementId.Lightning: return new Color(0.90f, 0.62f, 0f);
+                    case ElementId.Light: return new Color(0.94f, 0.89f, 0.26f);
+                    case ElementId.Ice: return new Color(0.34f, 0.71f, 0.91f);
+                    default: return Color.white;
+                }
+            }
             switch (element)
             {
                 case ElementId.Fire: return new Color(1f, 0.48f, 0.24f);

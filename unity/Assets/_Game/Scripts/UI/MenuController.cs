@@ -597,6 +597,12 @@ namespace Nocxur.UI
                     Persist();
                     OpenSettingsPanel();
                 }, 64f);
+                UiFactory.MakeButton(list, $"{T("settingsColorblind")}: {(save.settings.colorblind ? T("on") : T("off"))}", () =>
+                {
+                    save.settings.colorblind = !save.settings.colorblind;
+                    Persist();
+                    OpenSettingsPanel();
+                }, 64f);
                 UiFactory.MakeButton(list, $"{T("settingsMusic")}: {(save.settings.music ? T("on") : T("off"))}", () =>
                 {
                     save.settings.music = !save.settings.music;

@@ -63,6 +63,7 @@ namespace Nocxur.Presentation
         private GameObject bossBarRoot;
         private Text bossLabel;
         private Text bossBanner;
+        private Text tutorialText;
         private float bossBannerTime;
         private bool ultWasReady;
         private Transform weaponIconsRoot;
