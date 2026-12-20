@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.44.0
+
+Controller native yang lebih kecil, dirilis sebagai versi 1.44.0.
+
+## Peningkatan
+
+- **ArenaController dipecah (native).** Controller 2500 baris kini class partial di lima file: loop inti, HUD, efek, overlay dan sinkronisasi dunia, plus tipe snapshot restore di file sendiri. Perilaku tidak berubah; semua tes Unity tetap lulus.
+
 ## v1.43.0
 
 Konstanta balance terpusat dan warna aman buta warna, dirilis sebagai versi 1.43.0.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.44.0
+
+A smaller native controller, shipped as version 1.44.0.
+
+## Improvements
+
+- **ArenaController split (native).** The 2500 line controller is now a partial class across five files: core loop, HUD, effects, overlays and world sync, plus the restore snapshot types in their own file. Behaviour is unchanged; every Unity test still passes.
+
 ## v1.43.0
 
 Central balance constants and colorblind-safe colors, shipped as version 1.43.0.
