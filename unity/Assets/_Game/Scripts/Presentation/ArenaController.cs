@@ -46,6 +46,9 @@ namespace Nocxur.Presentation
         private readonly Dictionary<int, SpriteRenderer> hazardSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, SpriteRenderer> orbSrs = new Dictionary<int, SpriteRenderer>();
         private readonly Dictionary<int, GameObject> shadowViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> auraViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, SpriteRenderer> auraSrs = new Dictionary<int, SpriteRenderer>();
+        private readonly List<Enemy> scratchElites = new List<Enemy>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> bulletViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> gemViews = new Dictionary<int, GameObject>();

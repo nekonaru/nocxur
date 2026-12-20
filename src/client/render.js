@@ -919,6 +919,14 @@ export class Renderer {
     ctx.beginPath();
     ctx.ellipse(e.x, e.y + e.radius * 0.75, e.radius * 1.15, e.radius * 0.42, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (e.elite || e.type === 'boss') {
+      const pulse = 0.6 + 0.4 * Math.sin(sim.time * 5 + e.id);
+      ctx.strokeStyle = e.type === 'boss' ? `rgba(255,216,77,${0.35 + pulse * 0.3})` : `rgba(201,154,255,${0.3 + pulse * 0.25})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y + e.radius * 0.75, e.radius * 1.4, e.radius * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     const statusColor = e.statuses.frozen > 0 ? '#a5ecff' : e.statuses.burn > 0 ? '#ff9a5e' : e.statuses.wet > 0 ? '#7ad7ff' : spec[0];
     this.stickFigure(ctx, e.x, e.y + e.radius * 0.82, figH, e.hitFlash > 0.4 ? '#ffffff' : statusColor, '#eef2ff', sim.time * 9 + e.id * 1.7, spec[1], spec[2], e.elite || e.type === 'boss');
     if (e.chargeState === 'windup') {
@@ -934,7 +942,7 @@ export class Renderer {
       const bw = Math.max(34, e.radius * 2.2);
       ctx.fillStyle = 'rgba(0,0,0,0.55)';
       ctx.fillRect(e.x - bw / 2, e.y - e.radius - 18, bw, 6);
-      ctx.fillStyle = e.type === 'boss' ? '#ff5a6e' : '#7ee787';
+      ctx.fillStyle = e.type === 'boss' ? '#ff5a6e' : e.elite ? '#c99aff' : '#7ee787';
       ctx.fillRect(e.x - bw / 2, e.y - e.radius - 18, bw * hpRatio, 6);
     }
     if (e.statuses.burn > 0) { ctx.fillStyle = '#ff7a3c'; ctx.fillRect(e.x - 14, e.y - e.radius - 26, 7, 7); }

@@ -266,6 +266,21 @@ namespace Nocxur.Presentation
                 sr.sortingOrder = 1;
             });
 
+            scratchElites.Clear();
+            foreach (var e in sim.Enemies) if (e.elite || e.type == "boss") scratchElites.Add(e);
+            SyncDictionary(auraViews, scratchElites, e => e.id, (e, go) =>
+            {
+                if (!auraSrs.TryGetValue(e.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); auraSrs[e.id] = sr; }
+                sr.sprite = circleSprite;
+                float pulse = 0.6f + 0.4f * Mathf.Sin(Time.time * 5f + e.id);
+                bool boss = e.type == "boss";
+                sr.color = boss ? new Color(1f, 0.85f, 0.3f, 0.2f + pulse * 0.18f) : new Color(0.79f, 0.6f, 1f, 0.16f + pulse * 0.14f);
+                float aw = (e.radius * 3.2f) / Scale;
+                go.transform.localScale = new Vector3(aw, aw * 0.5f, 1f);
+                go.transform.position = ToWorld(e.x, e.y) + new Vector3(0f, -e.radius / Scale, 0f);
+                sr.sortingOrder = 2;
+            });
+
             SyncDictionary(enemyViews, sim.Enemies, e => e.id, (e, go) =>
             {
                 if (!enemySrs.TryGetValue(e.id, out var sr)) { sr = go.GetComponent<SpriteRenderer>(); enemySrs[e.id] = sr; }
@@ -499,6 +514,7 @@ namespace Nocxur.Presentation
             PruneCache(dropSrs, sim.Drops, d => d.id);
             PruneCache(mineSrs, sim.Mines, m => m.id);
             PruneCache(hazardSrs, sim.Hazards, h => h.id);
+            PruneCache(auraSrs, scratchElites, e => e.id);
 
             // Orbit orbs
             var wantedOrbs = new List<Vector2Like>();
