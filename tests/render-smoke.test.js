@@ -49,3 +49,25 @@ test('renderer smoke: every area draws for 12 simulated seconds', () => {
 test('renderer smoke: menu scene draws', () => {
   renderer.drawMenuScene(ctx, 800, 600, 3.2);
 });
+
+test('renderer smoke: boss window and its explosion draw', () => {
+  const sim = new Sim({ areaId: 'hutanSenja', seed: 21 });
+  sim.time = 599;
+  sim.nextEvent.blessing = true;
+  let sawBoss = false;
+  for (let i = 0; i < 40; i++) {
+    sim.update(0.05, { moveX: 0.2, moveY: 0.1 });
+    if (sim.state === 'levelup' || sim.state === 'blessing') sim.applyChoice(sim.pendingChoices[0]);
+    else if (sim.state === 'chest') sim.chooseRelic(0);
+    if (sim.enemies.some((e) => e.type === 'boss')) sawBoss = true;
+    renderer.draw(ctx, sim, 800, 600, { shake: 0.4 });
+  }
+  assert.ok(sawBoss, 'boss must appear after night length');
+  const boss = sim.enemies.find((e) => e.type === 'boss');
+  sim.damageEnemy(boss, 999999, 'fire');
+  for (let i = 0; i < 24; i++) {
+    sim.update(0.05, {});
+    renderer.draw(ctx, sim, 800, 600, {});
+  }
+  assert.ok(sim.bossDefeated);
+});
