@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.45.0
+
+Accessibility and onboarding parity, shipped as version 1.45.0.
+
+## Improvements
+
+- **Colorblind-safe colors on native.** The colorblind setting now applies on native too: all element colors switch to the Okabe-Ito inspired palette.
+- **Tutorial hints on native.** The first run shows the move, auto-fire and gem hints in the HUD, matching the web tutorial.
+
 ## v1.44.0
 
 A smaller native controller, shipped as version 1.44.0.

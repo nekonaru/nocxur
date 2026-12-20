@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.45.0
+
+Paritas aksesibilitas dan onboarding, dirilis sebagai versi 1.45.0.
+
+## Peningkatan
+
+- **Warna aman buta warna di native.** Pengaturan buta warna kini berlaku di native juga: semua warna elemen beralih ke palet terinspirasi Okabe-Ito.
+- **Petunjuk tutorial di native.** Run pertama menampilkan petunjuk bergerak, tembakan otomatis dan permata di HUD, sama dengan tutorial web.
+
 ## v1.44.0
 
 Controller native yang lebih kecil, dirilis sebagai versi 1.44.0.
