@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.47.0
+
+Saran setelah kematian, dirilis sebagai versi 1.47.0.
+
+## Peningkatan
+
+- **Saran setelah setiap kekalahan (web dan native).** Layar hasil kini menyarankan satu perbaikan konkret berdasarkan cara run berakhir dan build-nya: armor untuk menahan hit, keluar dari lingkaran meteor, kite, atau dash dari kerumunan.
+
 ## v1.46.0
 
 Cakupan boss di render smoke test, dirilis sebagai versi 1.46.0.

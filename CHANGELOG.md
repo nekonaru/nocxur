@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.47.0
+
+Death tips, shipped as version 1.47.0.
+
+## Improvements
+
+- **A tip after every defeat (web and native).** The result screen now suggests one concrete improvement based on how the run ended and the build: armor against hits, stepping out of meteor circles, kiting, or dashing out of a crowd.
+
 ## v1.46.0
 
 Boss coverage in the render smoke test, shipped as version 1.46.0.
