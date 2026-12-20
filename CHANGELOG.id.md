@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.46.0
+
+Cakupan boss di render smoke test, dirilis sebagai versi 1.46.0.
+
+## Peningkatan
+
+- **Jendela boss tercakup tes (web).** Render smoke test kini mempercepat simulasi ke boss, menggambar jendela boss dan ledakan kalahnya, jadi error render boss menggagalkan suite, bukan ikut rilis.
+
 ## v1.45.0
 
 Paritas aksesibilitas dan onboarding, dirilis sebagai versi 1.45.0.

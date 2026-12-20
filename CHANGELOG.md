@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.46.0
+
+Boss coverage in the render smoke test, shipped as version 1.46.0.
+
+## Improvements
+
+- **Boss window covered by tests (web).** The render smoke test now fast-forwards to the boss, draws the boss window and its defeat explosion, so boss rendering errors fail the suite instead of shipping.
+
 ## v1.45.0
 
 Accessibility and onboarding parity, shipped as version 1.45.0.
