@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.42.0
+
+Lapisan musik adaptif, dirilis sebagai versi 1.42.0.
+
+## Peningkatan
+
+- **Musik adaptif (web).** Musik menambah pulsa perkusi setelah menit 5 dan drone rendah dengan pulsa lebih cepat saat boss hidup, semuanya dari osilator murah.
+- **Intensitas musik boss (native).** Volume musik naik sedikit saat boss hidup.
+
 ## v1.41.0
 
 Umpan balik dampak dan pembersihan, dirilis sebagai versi 1.41.0.

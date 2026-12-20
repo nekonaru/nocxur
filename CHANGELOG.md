@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.42.0
+
+Adaptive music layers, shipped as version 1.42.0.
+
+## Improvements
+
+- **Adaptive music (web).** The music adds a percussion pulse after minute 5 and a low drone with a faster pulse while the boss is alive, all from cheap oscillators.
+- **Boss music intensity (native).** Music volume rises slightly while the boss is alive.
+
 ## v1.41.0
 
 Impact feedback and cleanup, shipped as version 1.41.0.
