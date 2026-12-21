@@ -58,6 +58,7 @@ let lastTextSim = null;
 let snapshotMark = 0;
 let resultShown = false;
 let hitStopUntil = 0;
+let dailyRun = false;
 
 const RESTORE_KEY = 'nocxur_restore_v1';
 let rotateDismissed = false;
@@ -160,8 +161,7 @@ function startRun(restoreSnap = null, seedOverride = null) {
     sim = newSim(seed, selectedCharacter, selectedArea, selectedTrial);
     if (!save.tutorialDone) sim.player.invuln = 10;
   }
-  const xpNext = sim.xpNext;
-  void xpNext;
+  dailyRun = sim.seed === dailySeed();
   appliedResults = null;
   resultShown = false;
   shownCardsFor = null;
@@ -761,20 +761,27 @@ function deathSuggestion(r) {
   return T('suggestDash');
 }
 
+function runResults() {
+  const r = sim.results();
+  if (dailyRun) r.coins = Math.round(r.coins * 1.5);
+  return r;
+}
+
 function showResult() {
   sound.stopMusic();
   if (!sim || resultShown) return;
   resultShown = true;
-  applyResultsDelta(sim.results());
+  applyResultsDelta(runResults());
   save.stats.runs += 1;
-  const lastResult = sim.results();
+  const lastResult = runResults();
   save.deaths.unshift({ area: lastResult.area, character: lastResult.character, time: lastResult.timeSurvived, level: lastResult.level, cause: lastResult.deathCause || 'unknown' });
   if (save.deaths.length > 10) save.deaths.length = 10;
   persist();
   clearRestore();
-  const r = sim.results();
+  const r = runResults();
   $('result').innerHTML = `<div class="cardsBox resultBox">
     <h2 class="cardsTitle">${r.won ? T('victory') : T('defeat')}</h2>
+    ${dailyRun ? `<p class="sub">${T('dailyBonus')}</p>` : ''}
     ${r.won ? '' : `<p class="sub resultCause">${T('deadBy_' + (r.deathCause || 'unknown'))}</p><p class="sub">${deathSuggestion(r)}</p>`}
     <div class="resultGrid">
       <span>${T('level')}</span><b>${r.level}</b>
@@ -803,7 +810,7 @@ function showResult() {
 
 function finishRunToMenu() {
   if (sim && (sim.state === 'won' || sim.state === 'lost' || sim.state === 'paused' || sim.state === 'running')) {
-    applyResultsDelta(sim.results());
+    applyResultsDelta(runResults());
   }
   clearRestore();
   showMenu();

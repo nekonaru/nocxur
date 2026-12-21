@@ -377,6 +377,7 @@ namespace Nocxur.Presentation
             if (resultApplied && resultRoot.activeSelf) return;
             resultApplied = true;
             var results = sim.Results();
+            if (SessionConfig.DailyNight) results.coins = Mathf.RoundToInt(results.coins * 1.5f);
             ApplyResultsDelta(results);
             save.totalRuns += 1;
             SaveSystem.Persist(save);
@@ -395,6 +396,11 @@ namespace Nocxur.Presentation
             portraitImg.raycastTarget = false;
             var title = UiFactory.MakeText(list.transform, results.won ? T("victory") : T("defeat"), 38, results.won ? UiFactory.Gold : new Color(0.95f, 0.45f, 0.45f));
             title.GetComponent<LayoutElement>().preferredHeight = 64f;
+            if (SessionConfig.DailyNight)
+            {
+                var dailyText = UiFactory.MakeText(list.transform, T("dailyBonus"), 24, UiFactory.Gold, TextAnchor.MiddleCenter);
+                dailyText.GetComponent<LayoutElement>().preferredHeight = 34f;
+            }
             if (!results.won)
             {
                 string cause = string.IsNullOrEmpty(sim.DeathCause) ? "unknown" : sim.DeathCause;
