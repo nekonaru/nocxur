@@ -812,6 +812,7 @@ function finishRunToMenu() {
 const hudCache = {};
 
 let tutorialDoneMarked = false;
+let tutorialShownKey = null;
 function updateTutorial() {
   const el = $('tutorialHint');
   if (!el) return;
@@ -819,9 +820,13 @@ function updateTutorial() {
   const t = sim.time;
   const step = t < 4 ? 'tutMove' : t < 8 ? 'tutAuto' : t < 12 ? 'tutGem' : null;
   if (step) {
-    el.textContent = T(step);
+    if (tutorialShownKey !== step) {
+      tutorialShownKey = step;
+      el.textContent = T(step);
+    }
     el.hidden = false;
   } else {
+    tutorialShownKey = null;
     el.hidden = true;
   }
   if (!tutorialDoneMarked && sim.level > 1) {
