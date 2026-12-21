@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.49.0
+
+Optimasi mikro berbasis pengukuran, dirilis sebagai versi 1.49.0.
+
+## Peningkatan
+
+- **Petunjuk tutorial hanya ditulis saat berubah (web).** Profil CPU 12 detik gameplay menunjukkan game memakai sekitar 2.5 persen CPU di desktop, dengan petunjuk tutorial sebagai satu-satunya tulisan DOM berulang. Teks petunjuk kini diperbarui hanya saat petunjuknya berganti.
+
 ## v1.48.0
 
 Keterbacaan elite, dirilis sebagai versi 1.48.0.

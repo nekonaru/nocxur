@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.49.0
+
+A measured micro-optimization, shipped as version 1.49.0.
+
+## Improvements
+
+- **Tutorial hint writes only on change (web).** A CPU profile of 12 seconds of gameplay showed the game using about 2.5 percent CPU on desktop, with the tutorial hint as the only repeated DOM write. The hint text now updates only when the hint changes.
+
 ## v1.48.0
 
 Elite readability, shipped as version 1.48.0.
