@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.50.0
+
+A daily night reward, shipped as version 1.50.0.
+
+## New features
+
+- **Daily night bonus (web and native).** Runs on the daily seed now pay 50% more coins, and the result screen says so. The daily night finally has a reward beyond a shared seed.
+
 ## v1.49.0
 
 A measured micro-optimization, shipped as version 1.49.0.

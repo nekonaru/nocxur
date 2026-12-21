@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.50.0
+
+Hadiah Malam Harian, dirilis sebagai versi 1.50.0.
+
+## Fitur baru
+
+- **Bonus Malam Harian (web dan native).** Run dengan seed harian kini membayar 50% koin lebih banyak, dan layar hasil menyebutkannya. Malam Harian akhirnya punya hadiah lebih dari sekadar seed bersama.
+
 ## v1.49.0
 
 Optimasi mikro berbasis pengukuran, dirilis sebagai versi 1.49.0.
