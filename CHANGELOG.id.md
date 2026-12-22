@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.51.0
+
+Paritas fitur di native, dirilis sebagai versi 1.51.0.
+
+## Peningkatan
+
+- **Paritas dengan web (native).** Build native kini menampilkan passive pasangan di kartu senjata, petunjuk tutorial di layar kartu pertama, baris target berikutnya di menu, dan panel Feedback yang menyalin ringkasan run ke clipboard.
+- **Beat adaptif (native).** Lapisan perkusi bergabung setelah menit 5 dan menguat saat boss hidup, sejalan dengan lapisan mood web.
+
 ## v1.50.0
 
 Hadiah Malam Harian, dirilis sebagai versi 1.50.0.

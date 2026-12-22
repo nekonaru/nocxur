@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.51.0
+
+Feature parity on native, shipped as version 1.51.0.
+
+## Improvements
+
+- **Parity with web (native).** The native build now shows the paired passive on weapon cards, the tutorial hint on the first card screen, the next goal line in the menu, and a Feedback panel that copies a run summary to the clipboard.
+- **Adaptive beat (native).** A percussion layer joins the music after minute 5 and grows while the boss is alive, matching the web mood layers.
+
 ## v1.50.0
 
 A daily night reward, shipped as version 1.50.0.
