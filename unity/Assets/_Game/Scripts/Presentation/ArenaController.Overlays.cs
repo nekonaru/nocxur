@@ -15,15 +15,7 @@ namespace Nocxur.Presentation
     {
         private void HandleStateOverlays()
         {
-            if (sim.State == SimState.LevelUp)
-            {
-                if (!save.tutorialDone)
-                {
-                    save.tutorialDone = true;
-                    SaveSystem.Persist(save);
-                }
-                ShowLevelUp();
-            }
+            if (sim.State == SimState.LevelUp) ShowLevelUp();
             else if (sim.State == SimState.Chest) ShowRelicSheet();
             else if (sim.State == SimState.Blessing) ShowBlessing();
             else if (sim.State == SimState.Kurnia) ShowKurnia();
@@ -153,7 +145,8 @@ namespace Nocxur.Presentation
                 int lv = owned != null ? owned.level : 1;
                 int nextLv = card.kind == "weaponUp" ? Math.Min(8, lv + 1) : 1;
                 float dmg = wd.damage * (1f + 0.24f * (nextLv - 1));
-                return $"{T("el_" + ElementKey(wd.element))} · Lv {lv} -> {nextLv} · DMG {dmg:0} · CD {wd.cooldown:0.0}s";
+                string pair = string.IsNullOrEmpty(wd.pairedPassive) ? "" : $" · {T("pairHint")}: {T("p_" + wd.pairedPassive)}";
+                return $"{T("el_" + ElementKey(wd.element))} · Lv {lv} -> {nextLv} · DMG {dmg:0} · CD {wd.cooldown:0.0}s{pair}";
             }
             if (card.kind == "passive") return PassiveDesc(card.passive);
             if (card.kind == "heal") return T("healCardDesc");
@@ -200,7 +193,9 @@ namespace Nocxur.Presentation
             if (shownChoicesRef == sim.PendingChoices) return;
             shownChoicesRef = sim.PendingChoices;
             sound.LevelUp();
-            ShowCards(T("chooseUpgrade"), sim.PendingChoices, null, null);
+            bool firstTips = !save.tutorialDone;
+            if (firstTips) { save.tutorialDone = true; SaveSystem.Persist(save); }
+            ShowCards(T("chooseUpgrade") + (firstTips ? "\n" + T("tutCard") : ""), sim.PendingChoices, null, null);
         }
 
         private void ShowKurnia()

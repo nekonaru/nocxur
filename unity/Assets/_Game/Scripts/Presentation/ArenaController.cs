@@ -122,6 +122,7 @@ namespace Nocxur.Presentation
         private readonly List<Text> damageTexts = new List<Text>();
         private AudioSource musicSourceA;
         private AudioSource musicSourceB;
+        private AudioSource musicSourceC;
         private AudioClip musicClip;
         private object shownChoicesRef;
         private object shownRelicsRef;
@@ -298,6 +299,29 @@ namespace Nocxur.Presentation
             musicSourceB.volume = 0f;
             musicSourceB.pitch = 1.5f;
             musicSourceB.Play();
+            musicSourceC = gameObject.AddComponent<AudioSource>();
+            musicSourceC.clip = MakeBeatClip();
+            musicSourceC.loop = true;
+            musicSourceC.volume = 0f;
+            musicSourceC.Play();
+        }
+
+        private AudioClip MakeBeatClip()
+        {
+            int rate = 22050;
+            int samples = rate;
+            var clip = AudioClip.Create("nocxur_beat", samples, 1, rate, false);
+            var data = new float[samples];
+            for (int i = 0; i < samples; i++)
+            {
+                float t = i / (float)rate;
+                float kick = Mathf.Sin(2f * Mathf.PI * 75f * t) * Mathf.Exp(-t * 25f) * 0.5f;
+                float tt = t - 0.5f;
+                float tick = tt > 0f ? Mathf.Sin(2f * Mathf.PI * 1600f * tt) * Mathf.Exp(-tt * 60f) * 0.15f : 0f;
+                data[i] = kick + tick;
+            }
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private AudioClip MakePadClip()
@@ -577,6 +601,7 @@ namespace Nocxur.Presentation
             bool bossNow = sim.BossSpawned && !sim.BossDefeated;
             if (musicSourceA != null) musicSourceA.volume = (bossNow ? 0.12f : 0.10f) * save.settings.musicVol;
             if (musicSourceB != null) musicSourceB.volume = sim.Time >= 300f ? (bossNow ? 0.085f : 0.07f) * save.settings.musicVol : 0f;
+            if (musicSourceC != null) musicSourceC.volume = sim.Time >= 300f ? (bossNow ? 0.09f : 0.05f) * save.settings.musicVol : 0f;
             SyncViews();
             UpdateDamageTexts();
             UpdateHud();

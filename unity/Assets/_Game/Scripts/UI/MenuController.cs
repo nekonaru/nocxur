@@ -111,6 +111,7 @@ namespace Nocxur.UI
             UiFactory.MakeButton(list.transform, T("trial"), OpenTrialPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "skull"));
             UiFactory.MakeButton(list.transform, T("book"), OpenBookPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "book"));
             UiFactory.MakeButton(list.transform, T("journal"), OpenJournalPanel, 72f, SpriteFactory.MenuIcon(menuSprites, "scroll"));
+            UiFactory.MakeButton(list.transform, T("feedback"), OpenFeedbackPanel, 64f, SpriteFactory.MenuIcon(menuSprites, "scroll"));
             UiFactory.MakeButton(list.transform, T("settings"), OpenSettingsPanel, 64f, SpriteFactory.MenuIcon(menuSprites, "gear"));
 
             string hintText = T("menuHintTouch") + (UnityEngine.InputSystem.Keyboard.current != null ? " · " + T("menuHintKeys") : "");
@@ -150,6 +151,22 @@ namespace Nocxur.UI
             }
         }
 
+        private string NextGoalText()
+        {
+            foreach (var c in db.characters)
+            {
+                if (save.unlockedCharacters.Contains(c.id)) continue;
+                int cost = c.id == "brann" ? 300 : c.id == "sefa" ? 600 : 0;
+                if (cost > 0) return $"{T("nextGoal")}: {c.id} ({cost} {T("coins")})";
+            }
+            foreach (var a in db.areas)
+            {
+                if (AreaUnlocked(a.id)) continue;
+                return $"{T("nextGoal")}: {AreaDisplayName(a.id)} ({T("clearPrev")})";
+            }
+            return "";
+        }
+
         private void RefreshMenuTexts()
         {
             if (walletText != null)
@@ -158,6 +175,8 @@ namespace Nocxur.UI
             {
                 var area = db.Area(save.selectedArea);
                 selectionText.text = $"{T("area")}: {AreaDisplayName(save.selectedArea)} · {T("character")}: {save.selectedCharacter}";
+                string goal = NextGoalText();
+                if (!string.IsNullOrEmpty(goal)) selectionText.text += " · " + goal;
                 if (area == null) selectionText.text = string.Empty;
             }
             if (continueButton != null)
@@ -559,6 +578,39 @@ namespace Nocxur.UI
                 if (key != null) return killed ? T(key) + " " + T("journalDefeated") : T(key);
             }
             return Humanize(id);
+        }
+
+        private void OpenFeedbackPanel()
+        {
+            ShowPanel(T("feedbackTitle"), (list) =>
+            {
+                var hint = UiFactory.MakeText(list, T("feedbackHint"), 24, new Color(0.66f, 0.72f, 0.87f), TextAnchor.MiddleLeft);
+                hint.GetComponent<LayoutElement>().preferredHeight = 60f;
+                string summary = FeedbackSummary();
+                var body = UiFactory.MakeText(list, summary, 20, UiFactory.TextWhite, TextAnchor.UpperLeft);
+                body.GetComponent<LayoutElement>().preferredHeight = 220f;
+                UiFactory.MakeButton(list, T("feedbackCopy"), () =>
+                {
+                    GUIUtility.systemCopyBuffer = summary;
+                    OpenFeedbackPanel();
+                }, 64f);
+            });
+        }
+
+        private string FeedbackSummary()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Nocxur v" + Application.version);
+            sb.AppendLine(SystemInfo.deviceModel + " · " + SystemInfo.operatingSystem);
+            sb.AppendLine(T("feedbackRuns") + ": " + save.totalRuns);
+            int shown = 0;
+            foreach (var kv in save.areaBest)
+            {
+                sb.AppendLine("- " + kv.Key + " " + kv.Value + "s");
+                if (++shown >= 4) break;
+            }
+            if (shown == 0) sb.Append(T("feedbackEmpty"));
+            return sb.ToString();
         }
 
         private void OpenSettingsPanel()
