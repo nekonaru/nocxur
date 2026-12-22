@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.52.0
+
+Run terakhir di feedback native, dirilis sebagai versi 1.52.0.
+
+## Peningkatan
+
+- **Run terakhir di ringkasan feedback native.** 10 run terakhir (area, karakter, waktu, level, penyebab mati) disimpan dan ditampilkan di panel Feedback, sama dengan ringkasan web.
+
 ## v1.51.0
 
 Paritas fitur di native, dirilis sebagai versi 1.51.0.

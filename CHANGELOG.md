@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.52.0
+
+Recent runs on native feedback, shipped as version 1.52.0.
+
+## Improvements
+
+- **Recent runs in the native feedback summary.** The last 10 runs (area, character, time, level, cause of death) are saved and listed in the Feedback panel, matching the web summary.
+
 ## v1.51.0
 
 Feature parity on native, shipped as version 1.51.0.
