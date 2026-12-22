@@ -25,6 +25,13 @@ namespace Nocxur.Save
     }
 
     [Serializable]
+    public class RecentRun
+    {
+        public string area, character, cause;
+        public int time, level;
+    }
+
+    [Serializable]
     public class SaveData
     {
         public int version = 1;
@@ -42,6 +49,7 @@ namespace Nocxur.Save
         public SettingsData settings = new SettingsData();
         public int totalRuns;
         public bool tutorialDone;
+        public List<RecentRun> recentRuns = new List<RecentRun>();
         public int totalKills;
         public int totalWins;
         public string selectedCharacter = "lira";

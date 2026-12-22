@@ -375,6 +375,15 @@ namespace Nocxur.Presentation
             if (SessionConfig.DailyNight) results.coins = Mathf.RoundToInt(results.coins * 1.5f);
             ApplyResultsDelta(results);
             save.totalRuns += 1;
+            save.recentRuns.Insert(0, new RecentRun
+            {
+                area = sim.Area.id,
+                character = sim.Character.id,
+                cause = string.IsNullOrEmpty(sim.DeathCause) ? "unknown" : sim.DeathCause,
+                time = results.timeSurvived,
+                level = results.level,
+            });
+            if (save.recentRuns.Count > 10) save.recentRuns.RemoveAt(10);
             SaveSystem.Persist(save);
             SaveSystem.ClearRestore();
 

@@ -603,13 +603,11 @@ namespace Nocxur.UI
             sb.AppendLine("Nocxur v" + Application.version);
             sb.AppendLine(SystemInfo.deviceModel + " · " + SystemInfo.operatingSystem);
             sb.AppendLine(T("feedbackRuns") + ": " + save.totalRuns);
-            int shown = 0;
-            foreach (var kv in save.areaBest)
+            foreach (var run in save.recentRuns)
             {
-                sb.AppendLine("- " + kv.Key + " " + kv.Value + "s");
-                if (++shown >= 4) break;
+                sb.AppendLine("- " + run.area + " / " + run.character + " / " + (run.time / 60).ToString("00") + ":" + (run.time % 60).ToString("00") + " / Lv " + run.level + " / " + T("deadBy_" + run.cause));
             }
-            if (shown == 0) sb.Append(T("feedbackEmpty"));
+            if (save.recentRuns.Count == 0) sb.Append(T("feedbackEmpty"));
             return sb.ToString();
         }
 
