@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.53.0
+
+A soak guard for the simulation, shipped as version 1.53.0.
+
+## Improvements
+
+- **Soak guard in the test suite (web).** The suite now plays every area, character and trial combination for 90 seconds and a full run to the boss in every area, checking that positions stay finite, caps hold, and result rewards stay valid. A deep audit run found no violations, so this locks the current stability in place.
+
 ## v1.52.0
 
 Recent runs on native feedback, shipped as version 1.52.0.

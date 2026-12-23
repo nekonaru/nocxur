@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.53.0
+
+Guard soak untuk simulasi, dirilis sebagai versi 1.53.0.
+
+## Peningkatan
+
+- **Guard soak di suite tes (web).** Suite kini memainkan setiap kombinasi area, karakter dan percobaan selama 90 detik plus satu run penuh sampai boss di setiap area, memeriksa posisi tetap finite, cap terjaga, dan hadiah hasil tetap valid. Audit mendalam tidak menemukan pelanggaran, jadi stabilitas saat ini dikunci sebagai tes.
+
 ## v1.52.0
 
 Run terakhir di feedback native, dirilis sebagai versi 1.52.0.
