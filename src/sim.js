@@ -919,6 +919,7 @@ export class Sim {
     }
     if (reacted) {
       enemy.reactionCd = 0.5;
+      this.explosions.push({ x: enemy.x, y: enemy.y, radius: 46, life: 0.3, maxLife: 0.3, element });
       this.log.push(`reaction:${element}`);
     }
   }

@@ -959,6 +959,7 @@ function handleLogSounds() {
     else if (entry === 'levelup') { sound.levelup(); flashScreen(); }
     else if (entry === 'bossDown') { hitStopUntil = performance.now() + 60; shakeImpulse = Math.max(shakeImpulse, 0.7); }
     else if (entry === 'eliteDown') { hitStopUntil = performance.now() + 45; shakeImpulse = Math.max(shakeImpulse, 0.45); }
+    else if (entry.startsWith('reaction:')) { sound.reaction(); }
     else if (entry === 'boss:spawn') { sound.boss(); showBossBanner('BOSS\n' + T(sim.area.nameKey || sim.area.id), false); shakeImpulse = Math.max(shakeImpulse, 0.6); }
     else if (entry.startsWith('elite:')) { sound.boss(); const eliteNames = { eliteCharger: 'elite_ashKnight', eliteSummoner: 'elite_mistWitch', eliteTank: 'elite_crackedGolem', eliteBatQueen: 'elite_batQueen' }; showBossBanner(T(eliteNames[entry.slice(6)] || entry.slice(6)), true); }
     else if (entry === 'finalWave:spawn') sound.boss();

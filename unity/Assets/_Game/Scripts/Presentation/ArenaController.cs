@@ -637,6 +637,7 @@ namespace Nocxur.Presentation
                 else if (entry.StartsWith("elite:")) { sound.BossAlarm(); ShowBossBanner(EliteName(entry.Substring(6)), new Color(0.79f, 0.55f, 1f)); }
                 else if (entry == "bossDown") { hitStopUntil = Time.unscaledTime + 0.06f; shakeMag = Mathf.Max(shakeMag, 0.7f); }
                 else if (entry == "eliteDown") { hitStopUntil = Time.unscaledTime + 0.045f; shakeMag = Mathf.Max(shakeMag, 0.45f); }
+                else if (entry.StartsWith("reaction:")) sound.Pickup();
                 else if (entry == "finalWave:spawn") sound.BossAlarm();
                 else if (entry == "merchant:spawn") sound.Pickup();
                 else if (entry == "explode" || entry == "bomber:explode") shakeMag = Mathf.Max(shakeMag, 0.22f);

@@ -1264,6 +1264,7 @@ namespace Nocxur.Sim
             if (reacted)
             {
                 enemy.reactionCd = 0.5f;
+                ExplosionFxList.Add(new ExplosionFx { x = enemy.x, y = enemy.y, radius = 46f, life = 0.3f, maxLife = 0.3f, element = element });
                 Log.Add("reaction:" + element.ToString().ToLowerInvariant());
             }
         }

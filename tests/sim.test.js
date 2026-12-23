@@ -166,6 +166,7 @@ test('element reaction conduction chains from wet enemies', () => {
   sim.damageEnemy(a, 5, 'lightning');
   assert.ok(b.hp < hpBefore, 'conduction should damage the wet neighbor');
   assert.ok(sim.log.some((l) => l.startsWith('reaction:')));
+  assert.ok(sim.explosions.some((fx) => fx.element === 'lightning'), 'reaction should add a visual burst');
 });
 
 test('mana balls fill the ultimate meter and release resets it', () => {

@@ -58,6 +58,7 @@ export class SoundBank {
   heartbeat() { this.play(72, 0.13, 'sine', 0.07); setTimeout(() => this.play(65, 0.11, 'sine', 0.05), 160); }
   boss() { [98, 98, 147].forEach((f, i) => setTimeout(() => this.play(f, 0.22, 'sawtooth', 0.07), i * 140)); }
   click() { this.play(440, 0.04, 'sine', 0.03); }
+  reaction() { this.play(660, 0.05, 'triangle', 0.035); setTimeout(() => this.play(990, 0.06, 'triangle', 0.03), 50); }
 
   startMusic() {
     if (!this.enabled) return;
