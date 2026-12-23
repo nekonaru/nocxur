@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.56.0
+
+Main layar penuh di APK WebView, dirilis sebagai versi 1.56.0.
+
+## Peningkatan
+
+- **Mode immersive dan layar tetap menyala (NocxurWeb.apk).** Shell WebView menyembunyikan bilah sistem saat bermain dan menjaga layar tetap menyala, jadi pengalaman di ponsel sama dengan main localhost layar penuh.
+
 ## v1.55.0
 
 Build web sebagai APK, dirilis sebagai versi 1.55.0.

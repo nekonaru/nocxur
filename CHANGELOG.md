@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.56.0
+
+Full screen play on the WebView APK, shipped as version 1.56.0.
+
+## Improvements
+
+- **Immersive mode and screen wake (NocxurWeb.apk).** The WebView shell hides the system bars while playing and keeps the screen on, so the phone experience matches full screen localhost play.
+
 ## v1.55.0
 
 The web build as an APK, shipped as version 1.55.0.
