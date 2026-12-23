@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.54.0
+
+A sharper web canvas, shipped as version 1.54.0.
+
+## Improvements
+
+- **Sharp canvas on high density screens (web).** The canvas now renders at the device pixel ratio, capped at 2 and forced to 1 on minimal quality, so text and shapes are crisp on phones and retina screens. The joystick keeps drawing in CSS pixels so touch feedback stays aligned.
+
 ## v1.53.0
 
 A soak guard for the simulation, shipped as version 1.53.0.

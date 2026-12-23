@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.54.0
+
+Kanvas web yang lebih tajam, dirilis sebagai versi 1.54.0.
+
+## Peningkatan
+
+- **Kanvas tajam di layar kepadatan tinggi (web).** Kanvas kini merender pada device pixel ratio, dibatasi 2 dan dipaksa 1 pada kualitas minimal, jadi teks dan bentuk tajam di ponsel dan layar retina. Joystick tetap digambar dalam piksel CSS agar umpan balik sentuh tetap sejajar.
+
 ## v1.53.0
 
 Guard soak untuk simulasi, dirilis sebagai versi 1.53.0.
