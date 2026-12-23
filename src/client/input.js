@@ -89,16 +89,14 @@ export class InputState {
 
   drawStick(ctx) {
     if (!this.stick) return;
-    const r = this.canvas.getBoundingClientRect();
-    const scaleX = this.canvas.width / r.width;
-    const scaleY = this.canvas.height / r.height;
-    const cx = this.stick.cx * scaleX;
-    const cy = this.stick.cy * scaleY;
-    const max = 60 * this.stickSize * scaleX;
+    // Drawn in CSS pixels; the canvas base transform already applies the device ratio.
+    const cx = this.stick.cx;
+    const cy = this.stick.cy;
+    const max = 60 * this.stickSize;
     ctx.strokeStyle = 'rgba(94,230,230,0.7)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(cx, cy, max, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = 'rgba(246,196,83,0.85)';
-    ctx.beginPath(); ctx.arc(cx + this.stick.dx * max, cy + this.stick.dy * max, 20 * scaleX, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + this.stick.dx * max, cy + this.stick.dy * max, 20, 0, Math.PI * 2); ctx.fill();
   }
 }

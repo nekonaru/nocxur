@@ -63,11 +63,16 @@ let dailyRun = false;
 const RESTORE_KEY = 'nocxur_restore_v1';
 let rotateDismissed = false;
 
+let viewW = 0, viewH = 0, renderDpr = 1;
 function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  canvas.style.width = `${window.innerWidth}px`;
-  canvas.style.height = `${window.innerHeight}px`;
+  renderDpr = save.settings.effectQuality === 'minimal' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  viewW = window.innerWidth;
+  viewH = window.innerHeight;
+  canvas.width = Math.round(viewW * renderDpr);
+  canvas.height = Math.round(viewH * renderDpr);
+  canvas.style.width = `${viewW}px`;
+  canvas.style.height = `${viewH}px`;
+  ctx.imageSmoothingEnabled = false;
   updateRotateHint();
 }
 window.addEventListener('resize', resize);
@@ -1015,7 +1020,8 @@ function loop(ts) {
     fpsFrames = 0; fpsAccum = 0;
   }
   if (!sim) {
-    renderer.drawMenuScene(ctx, canvas.width, canvas.height, ts / 1000);
+    ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
+    renderer.drawMenuScene(ctx, viewW, viewH, ts / 1000);
     return;
   }
   const step = save.settings.fpsCap === 30 ? 1 / 30 : 1 / 60;
@@ -1039,7 +1045,8 @@ function loop(ts) {
       }
     }
   }
-  renderer.draw(ctx, sim, canvas.width, canvas.height, { minimalTexts: save.settings.effectQuality === 'minimal', shake: save.settings.shake === false ? 0 : shakeImpulse, showDamage: save.settings.showDamage !== false });
+  ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
+  renderer.draw(ctx, sim, viewW, viewH, { minimalTexts: save.settings.effectQuality === 'minimal', shake: save.settings.shake === false ? 0 : shakeImpulse, showDamage: save.settings.showDamage !== false });
   shakeImpulse = 0;
   input.drawStick(ctx);
   updateHUD();
@@ -1163,6 +1170,7 @@ $('panel').addEventListener('click', (e) => {
   } else if (action === 'setQuality') {
     save.settings.effectQuality = id;
     persist();
+    resize();
     openSettingsPanel();
   }
 });
