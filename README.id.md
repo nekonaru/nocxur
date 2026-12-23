@@ -104,7 +104,7 @@
 | **Browser modern** | Chrome, Edge, Firefox, atau Safari terkini | Wajib untuk bermain, sentuh atau keyboard didukung |
 
 > [!TIP]
-> Jika kamu hanya ingin bermain, clone atau download repo ini lalu jalankan `npm start`. Tidak ada langkah build dan tidak ada yang perlu dipasang.
+> Jika kamu hanya ingin bermain, buka build live di https://nekonaru.github.io/nocxur/ di browser, atau clone repo ini lalu jalankan `npm start`. Tidak ada langkah build dan tidak ada yang perlu dipasang.
 
 ### Belum pernah memakai terminal? Mulai dari sini
 
@@ -121,6 +121,10 @@
 
 ## Instalasi
 
+### Main online (paling cepat)
+
+Buka https://nekonaru.github.io/nocxur/ di browser modern. Ini build web yang sama dengan menjalankan `npm start` lokal, selalu diperbarui dari rilis terbaru.
+
 ### Opsi A: Jalankan game (paling mudah)
 
 1. Ambil kode lewat langkah 1 Opsi B di bawah, atau download ZIP dari halaman repo
@@ -131,13 +135,20 @@
 > [!IMPORTANT]
 > Biarkan jendela terminal tetap terbuka selama kamu bermain. Tutup jendela itu atau tekan `Ctrl+C` di dalamnya untuk menghentikan server lokal. Progres disimpan di browser, jadi pakai browser dan alamat localhost yang sama agar save kamu tetap ada.
 
-### Build Android (Unity)
+### Build Android
 
-1. Download `Nocxur.apk` dari halaman [Rilis](https://github.com/nekonaru/nocxur/releases)
+Ada dua unduhan Android:
+
+- `Nocxur.apk`: port Unity
+- `NocxurWeb.apk`: build web persis yang di-host di WebView
+
+1. Download salah satu APK dari halaman [Rilis](https://github.com/nekonaru/nocxur/releases)
 2. Pasang di Android 7.1 (API 25) atau lebih baru lalu buka Nocxur
-3. APK ini adalah build uji dengan signature debug, dimaksudkan untuk sideload testing. Rilis Play Store membutuhkan upload keystore milikmu sendiri
+3. Kedua APK adalah build uji dengan signature debug, dimaksudkan untuk sideload testing. Rilis Play Store membutuhkan upload keystore milikmu sendiri
 
-Untuk membangun sendiri, pasang Unity 6.3.30f1 dengan modul Android dari Unity Hub, lalu jalankan skrip setup, tes, dan build dari langkah 2 Opsi B secara berurutan: `scripts/unity-setup.ps1`, `scripts/unity-test.ps1`, `scripts/unity-build.ps1`. Hasilnya adalah `Builds/Nocxur.apk`.
+Untuk membangun APK Unity sendiri, pasang Unity 6.3.30f1 dengan modul Android dari Unity Hub, lalu jalankan skrip setup, tes, dan build dari langkah 2 Opsi B secara berurutan: `scripts/unity-setup.ps1`, `scripts/unity-test.ps1`, `scripts/unity-build.ps1`. Hasilnya adalah `Builds/Nocxur.apk`.
+
+Untuk membangun APK WebView, set `ANDROID_SDK_ROOT` dan `JAVA_HOME`, lalu jalankan `scripts/build-web-apk.ps1`. Hasilnya adalah `Builds/NocxurWeb.apk`.
 
 ### Opsi B: Build dari sumber (untuk pengembangan / untuk membaca atau mengubah kode)
 
@@ -227,8 +238,12 @@ nocxur/
 ├── index.html                    # kerangka halaman dan wadah layar
 ├── style.css                     # HUD lanskap, menu, kartu, dan panel
 ├── assets/
+│   ├── cc0/                      # seni sprite CC0, sheet, dan teks lisensi
 │   ├── icon.png                  # ikon aplikasi (lentera piksel dan bulan)
-│   └── nocxur-mark.png           # logo yang dipakai di header README ini
+│   ├── nocxur-mark.png           # logo yang dipakai di header README ini
+│   └── ASSET_LICENSES.md          # kredit aset pihak ketiga
+├── android-web/                  # shell WebView yang menjalankan build web persis
+│   └── src/com/nekonaru/nocxurweb/MainActivity.java  # menyajikan aset lewat origin https lokal
 ├── src/
 │   ├── data.js                   # semua data keseimbangan: senjata, musuh, area, research
 │   ├── sim.js                    # inti simulasi: combat, spawn, reaksi, hasil
@@ -239,24 +254,30 @@ nocxur/
 │       ├── input.js              # input keyboard dan joystick sentuh
 │       ├── audio.js              # efek suara WebAudio mungil dengan batas bersamaan
 │       └── strings.js            # string UI Inggris (sumber) dan Indonesia
-└── docs/
-    └── specs/
+├── docs/
+│   └── specs/
 │       └── mvp.md                # spesifikasi MVP yang bisa dimainkan dengan kriteria teruji mesin
 ├── scripts/
 │   ├── serve.mjs                 # server lokal tanpa dependensi (npm start)
 │   ├── verify.mjs                # gerbang tes plus aturan tanda baca
-│   ├── unity-setup.ps1           # setup proyek Unity dalam batchmode
+│   ├── unity-setup.ps1            # setup proyek Unity dalam batchmode
 │   ├── unity-test.ps1            # tes EditMode Unity dalam batchmode
-│   └── unity-build.ps1           # build APK Android Unity dalam batchmode
+│   ├── unity-build.ps1           # build APK Android Unity dalam batchmode
+│   └── build-web-apk.ps1          # build APK WebView (aapt2, javac, d8, apksigner)
 ├── tests/
 │   ├── sim.test.js               # tes aturan simulasi dan keseimbangan
 │   ├── save.test.js              # tes round trip save dan tamper
-│   └── version-tag.test.js       # tag versi menu web sama dengan versi paket
-├── unity/                      # proyek Unity 6.3 (port Android native, ARM64 IL2CPP)
+│   ├── version-tag.test.js       # tag versi menu web sama dengan versi paket
+│   ├── balance-parity.test.js    # data balance web sama dengan database Unity
+│   ├── render-smoke.test.js      # renderer menggambar semua area dan boss tanpa error
+│   ├── soak.test.js              # run panjang di banyak konfigurasi tetap sehat
+│   └── assets.test.js            # aset seni yang dirujuk benar-benar ada
+├── unity/                        # proyek Unity 6.3 (port Android native, ARM64 IL2CPP)
 │   └── Assets/_Game/             # skrip C#, scene, dan aset database hasil generate
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                # cek sintaks, tes, dan gerbang tanda baca di setiap push
+│       ├── ci.yml                # cek sintaks, tes, dan gerbang tanda baca di setiap push
+│       └── pages.yml             # deploy build web ke GitHub Pages
 ├── package.json
 ├── LICENSE
 ├── README.md                     # dokumentasi utama (English)
@@ -315,6 +336,7 @@ Nocxur tidak punya akun, tidak punya backend, dan tidak membuat panggilan jaring
 | Workflow | Tujuan |
 |----------|--------|
 | `ci.yml` | Cek sintaks, unit tes, dan gerbang tanda baca di setiap push, pull request, dan tag versi |
+| `pages.yml` | Deploy build web ke GitHub Pages di setiap push ke main |
 
 Workflow berjalan di Node 24 dan menggagalkan push bila cek mana pun berubah merah.
 
@@ -332,7 +354,7 @@ Browser memblokir audio sampai interaksi pertama. Mengklik Mulai Malam membuka s
 <details>
 <summary><b>Progres saya hilang?</b></summary>
 
-Progres disimpan per browser dan per alamat localhost. Berganti browser, menghapus data situs, atau membuka port lain berarti save baru. Pakai browser yang sama di http://localhost:8080 agar progresmu tetap ada.
+Progres disimpan per browser dan per alamat situs (misalnya http://localhost:8080 atau https://nekonaru.github.io/nocxur/). Berganti browser, menghapus data situs, atau membuka alamat lain berarti save baru. Pakai browser dan alamat yang sama agar progresmu tetap ada.
 
 </details>
 

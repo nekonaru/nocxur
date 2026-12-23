@@ -104,7 +104,7 @@
 | **Modern browser** | Current Chrome, Edge, Firefox, or Safari | Required to play, touch or keyboard supported |
 
 > [!TIP]
-> If you only want to play, clone or download the repository and run `npm start`. There is no build step and nothing to install.
+> If you only want to play, open the live build at https://nekonaru.github.io/nocxur/ in your browser, or clone the repository and run `npm start`. There is no build step and nothing to install.
 
 ### Never used a terminal? Start here
 
@@ -121,6 +121,10 @@
 
 ## Installation
 
+### Play online (fastest)
+
+Open https://nekonaru.github.io/nocxur/ in a modern browser. It is the same web build as running `npm start` locally, always updated from the latest release.
+
 ### Option A: Run the game (easiest)
 
 1. Get the code with Option B step 1 below, or download the ZIP from the repository page
@@ -131,13 +135,20 @@
 > [!IMPORTANT]
 > Keep the terminal window open while you play. Close it or press `Ctrl+C` in it to stop the local server. Progress is saved in the browser, so use the same browser and the same localhost address to keep your save.
 
-### Android build (Unity)
+### Android build
 
-1. Download `Nocxur.apk` from the [Releases](https://github.com/nekonaru/nocxur/releases) page
+Two Android downloads are available:
+
+- `Nocxur.apk`: the Unity port
+- `NocxurWeb.apk`: the exact web build hosted in a WebView
+
+1. Download either APK from the [Releases](https://github.com/nekonaru/nocxur/releases) page
 2. Install it on Android 7.1 (API 25) or newer and open Nocxur
-3. The APK is a debug signed test build, meant for sideload testing. A Play Store release needs your own upload keystore
+3. Both APKs are debug signed test builds, meant for sideload testing. A Play Store release needs your own upload keystore
 
-To build it yourself, install Unity 6.3.30f1 with the Android module from Unity Hub, then run the setup, test, and build scripts from Option B step 2 in order: `scripts/unity-setup.ps1`, `scripts/unity-test.ps1`, `scripts/unity-build.ps1`. The result is `Builds/Nocxur.apk`.
+To build the Unity APK yourself, install Unity 6.3.30f1 with the Android module from Unity Hub, then run the setup, test, and build scripts from Option B step 2 in order: `scripts/unity-setup.ps1`, `scripts/unity-test.ps1`, `scripts/unity-build.ps1`. The result is `Builds/Nocxur.apk`.
+
+To build the WebView APK, set `ANDROID_SDK_ROOT` and `JAVA_HOME`, then run `scripts/build-web-apk.ps1`. The result is `Builds/NocxurWeb.apk`.
 
 ### Option B: Build from source (for development / to read or change the code)
 
@@ -227,8 +238,12 @@ nocxur/
 ├── index.html                    # page shell and screen containers
 ├── style.css                     # landscape HUD, menus, cards, and panels
 ├── assets/
+│   ├── cc0/                      # CC0 sprite art, sheets, and license texts
 │   ├── icon.png                  # app icon (pixel lantern and moon)
-│   └── nocxur-mark.png           # logo used in this README header
+│   ├── nocxur-mark.png           # logo used in this README header
+│   └── ASSET_LICENSES.md          # third party asset credits
+├── android-web/                  # WebView shell hosting the exact web build
+│   └── src/com/nekonaru/nocxurweb/MainActivity.java  # serves assets over a local https origin
 ├── src/
 │   ├── data.js                   # all balance data: weapons, enemies, areas, research
 │   ├── sim.js                    # simulation core: combat, spawns, reactions, results
@@ -239,24 +254,30 @@ nocxur/
 │       ├── input.js              # keyboard and touch joystick input
 │       ├── audio.js              # tiny WebAudio sound effects with a concurrency cap
 │       └── strings.js            # English (source) and Indonesian UI strings
-└── docs/
-    └── specs/
+├── docs/
+│   └── specs/
 │       └── mvp.md                # playable MVP spec with machine checkable criteria
 ├── scripts/
 │   ├── serve.mjs                 # zero dependency local server (npm start)
 │   ├── verify.mjs                # tests plus punctuation rule gate
 │   ├── unity-setup.ps1           # Unity batchmode project setup
 │   ├── unity-test.ps1            # Unity EditMode tests in batchmode
-│   └── unity-build.ps1           # Unity Android APK build in batchmode
+│   ├── unity-build.ps1           # Unity Android APK build in batchmode
+│   └── build-web-apk.ps1         # WebView APK build (aapt2, javac, d8, apksigner)
 ├── tests/
 │   ├── sim.test.js               # simulation rules and balance tests
 │   ├── save.test.js              # save round trip and tamper tests
-│   └── version-tag.test.js       # web menu version tag matches package version
-├── unity/                      # Unity 6.3 project (native Android port, ARM64 IL2CPP)
+│   ├── version-tag.test.js       # web menu version tag matches package version
+│   ├── balance-parity.test.js    # web balance data matches the Unity database
+│   ├── render-smoke.test.js      # renderer draws every area and the boss without errors
+│   ├── soak.test.js              # long runs across configurations stay sane
+│   └── assets.test.js            # referenced art assets exist
+├── unity/                        # Unity 6.3 project (native Android port, ARM64 IL2CPP)
 │   └── Assets/_Game/             # C# scripts, scenes, and the generated database asset
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                # syntax check, tests, and punctuation gate on every push
+│       ├── ci.yml                # syntax check, tests, and punctuation gate on every push
+│       └── pages.yml             # deploys the web build to GitHub Pages
 ├── package.json
 ├── LICENSE
 ├── README.md                     # main documentation (English)
@@ -315,6 +336,7 @@ Nocxur has no accounts, no backend, and makes no network calls from game code. I
 | Workflow | Purpose |
 |----------|---------|
 | `ci.yml` | Syntax check, unit tests, and punctuation gate on every push, pull request, and version tag |
+| `pages.yml` | Deploys the web build to GitHub Pages on every push to main |
 
 The workflow runs on Node 24 and fails the push if any check turns red.
 
@@ -332,7 +354,7 @@ Browsers block audio until the first interaction. Clicking Start Night unlocks s
 <details>
 <summary><b>My progress disappeared?</b></summary>
 
-Progress is stored per browser and per localhost address. Switching browser, clearing site data, or opening a different port starts a fresh save. Use the same browser at http://localhost:8080 to keep your progress.
+Progress is stored per browser and per site address (for example http://localhost:8080 or https://nekonaru.github.io/nocxur/). Switching browser, clearing site data, or opening a different address starts a fresh save. Use the same browser and address to keep your progress.
 
 </details>
 
