@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.55.0
+
+Build web sebagai APK, dirilis sebagai versi 1.55.0.
+
+## Fitur baru
+
+- **NocxurWeb.apk: build web persis di Android.** Shell WebView menjalankan build web dari aset yang dibundel melalui origin https lokal, jadi ES module, localStorage dan WebAudio berperilaku sama seperti di localhost. Dibangun dengan pipeline aapt2, javac, d8, zipalign dan apksigner biasa (`scripts/build-web-apk.ps1`, tanpa Gradle) dan dikirim bersama APK Unity sebagai `NocxurWeb.apk`.
+
 ## v1.54.0
 
 Kanvas web yang lebih tajam, dirilis sebagai versi 1.54.0.

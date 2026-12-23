@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.55.0
+
+The web build as an APK, shipped as version 1.55.0.
+
+## New features
+
+- **NocxurWeb.apk: the exact web build on Android.** A WebView shell hosts the web build from bundled assets over a local https origin, so ES modules, localStorage and WebAudio behave exactly like on localhost. It is built with a plain aapt2, javac, d8, zipalign and apksigner pipeline (`scripts/build-web-apk.ps1`, no Gradle) and ships next to the Unity APK as `NocxurWeb.apk`.
+
 ## v1.54.0
 
 A sharper web canvas, shipped as version 1.54.0.
