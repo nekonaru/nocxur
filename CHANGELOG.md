@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.57.0
+
+Visible element reactions, shipped as version 1.57.0.
+
+## Improvements
+
+- **Reaction bursts (web and native).** An element reaction now draws a short element-colored burst at the enemy and plays a two-tone chime, so steam, conduction and the other reactions are visible and audible, not just logged.
+
 ## v1.56.0
 
 Full screen play on the WebView APK, shipped as version 1.56.0.

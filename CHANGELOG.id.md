@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.57.0
+
+Reaksi elemen yang terlihat, dirilis sebagai versi 1.57.0.
+
+## Peningkatan
+
+- **Ledakan reaksi (web dan native).** Reaksi elemen kini menggambar ledakan pendek berwarna elemen di musuh dan memainkan nada dua-tone, jadi steam, konduksi dan reaksi lain terlihat dan terdengar, bukan hanya tercatat di log.
+
 ## v1.56.0
 
 Main layar penuh di APK WebView, dirilis sebagai versi 1.56.0.
